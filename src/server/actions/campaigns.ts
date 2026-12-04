@@ -1,0 +1,159 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { generateBrief, type BriefResult } from "@/lib/ai/brief";
+import { getBriefModel } from "@/lib/ai/brief-model";
+import { describeAiError } from "@/lib/ai/client";
+import { assertRole } from "@/lib/auth/guards";
+import {
+  briefRequestSchema,
+  campaignInputSchema,
+  campaignIntentSchema,
+} from "@/lib/campaigns/schema";
+import { rateLimit } from "@/lib/rate-limit";
+import {
+  cancelUnfundedCampaign,
+  createCampaign,
+  deleteDraft,
+  pauseCampaign,
+  resumeCampaign,
+  updateCampaign,
+} from "@/server/campaigns/service";
+import { createDeposit } from "@/server/deposits/service";
+import { saveProof } from "@/server/storage";
+import { toActionError } from "./errors";
+import type { ActionState } from "./types";
+
+const idSchema = z
+  .string()
+  .min(1)
+  .max(64)
+  .regex(/^[a-z0-9]+$/i);
+
+// ─── Brief Builder ───────────────────────────────────────────────
+
+export type BriefActionState =
+  | { ok: true; result: BriefResult }
+  | { ok: false; message: string; fieldErrors?: Record<string, string[] | undefined> };
+
+export async function generateBriefAction(payload: unknown): Promise<BriefActionState> {
+  try {
+    const user = await assertRole("ADVERTISER");
+    const parsed = briefRequestSchema.safeParse(payload);
+    if (!parsed.success) {
+      return {
+        ok: false,
+        message: "Completa el objetivo de la campaña antes de generar el brief.",
+        fieldErrors: z.flattenError(parsed.error).fieldErrors,
+      };
+    }
+    if (!rateLimit(`brief:${user.id}`, 10, 10 * 60_000)) {
+      return { ok: false, message: "Generaste muchos briefs seguidos. Espera unos minutos." };
+    }
+    const result = await generateBrief(parsed.data, getBriefModel(), (e) =>
+      console.error("[brief]", describeAiError(e)),
+    );
+    return { ok: true, result };
+  } catch (e) {
+    const err = toActionError(e, "brief");
+    return { ok: false, message: err.message ?? "Error" };
+  }
+}
+
+// ─── Crear / editar ──────────────────────────────────────────────
+
+export async function saveCampaignAction(input: {
+  campaignId?: string;
+  intent: unknown;
+  values: unknown;
+}): Promise<ActionState> {
+  let target: string;
+  try {
+    const user = await assertRole("ADVERTISER");
+    const intent = campaignIntentSchema.parse(input.intent);
+    const parsed = campaignInputSchema(intent).safeParse(input.values);
+    if (!parsed.success) {
+      return {
+        ok: false,
+        message: "Revisa los campos marcados.",
+        fieldErrors: z.flattenError(parsed.error).fieldErrors,
+      };
+    }
+    const campaign = input.campaignId
+      ? await updateCampaign(idSchema.parse(input.campaignId), user.id, parsed.data, intent)
+      : await createCampaign(user.id, parsed.data, intent);
+    revalidatePath("/anunciante", "layout");
+    target =
+      intent === "submit"
+        ? `/anunciante/campanas/${campaign.id}/fondear`
+        : `/anunciante/campanas/${campaign.id}`;
+  } catch (e) {
+    return toActionError(e, "campaign.save");
+  }
+  redirect(target);
+}
+
+// ─── Cambios de estado ───────────────────────────────────────────
+
+async function statusAction(
+  formData: FormData,
+  fn: (id: string, advertiserId: string) => Promise<unknown>,
+  context: string,
+  success: string,
+): Promise<ActionState> {
+  try {
+    const user = await assertRole("ADVERTISER");
+    const id = idSchema.parse(formData.get("campaignId"));
+    await fn(id, user.id);
+    revalidatePath("/anunciante", "layout");
+    return { ok: true, message: success };
+  } catch (e) {
+    return toActionError(e, context);
+  }
+}
+
+export async function pauseCampaignAction(_p: ActionState, fd: FormData) {
+  return statusAction(fd, pauseCampaign, "campaign.pause", "Campaña pausada");
+}
+export async function resumeCampaignAction(_p: ActionState, fd: FormData) {
+  return statusAction(fd, resumeCampaign, "campaign.resume", "Campaña reanudada");
+}
+export async function cancelCampaignAction(_p: ActionState, fd: FormData) {
+  return statusAction(fd, cancelUnfundedCampaign, "campaign.cancel", "Campaña cancelada");
+}
+
+export async function deleteCampaignAction(_p: ActionState, fd: FormData): Promise<ActionState> {
+  const res = await statusAction(fd, deleteDraft, "campaign.delete", "Borrador eliminado");
+  if (res.ok) redirect("/anunciante/campanas");
+  return res;
+}
+
+// ─── Fondeo (transferencia + comprobante) ────────────────────────
+
+export async function submitDepositAction(_p: ActionState, fd: FormData): Promise<ActionState> {
+  let campaignId: string;
+  try {
+    const user = await assertRole("ADVERTISER");
+    campaignId = idSchema.parse(fd.get("campaignId"));
+    const file = fd.get("proof");
+    if (!(file instanceof File) || file.size === 0) {
+      return {
+        ok: false,
+        message: "Adjunta el comprobante.",
+        fieldErrors: { proof: ["Adjunta el comprobante de la transferencia"] },
+      };
+    }
+    if (!rateLimit(`deposit:${user.id}`, 10, 10 * 60_000)) {
+      return { ok: false, message: "Demasiados intentos. Espera unos minutos." };
+    }
+    const proofUrl = await saveProof(file);
+    await createDeposit({ campaignId, advertiserId: user.id, proofUrl });
+    revalidatePath("/anunciante", "layout");
+    revalidatePath("/admin/depositos");
+  } catch (e) {
+    return toActionError(e, "deposit.create");
+  }
+  redirect(`/anunciante/campanas/${campaignId}?fondeo=enviado`);
+}

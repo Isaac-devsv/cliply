@@ -20,6 +20,7 @@
     "ledger:check": "tsx scripts/ledger-check.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "@auth/prisma-adapter": "^2.11.3",
     "@prisma/client": "^6.19.3",
     "class-variance-authority": "^0.7.1",

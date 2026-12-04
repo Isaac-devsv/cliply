@@ -24,8 +24,8 @@ export type NavItem = {
 export const NAV: Record<Role, NavItem[]> = {
   ADVERTISER: [
     { href: "/anunciante", label: "Inicio", icon: "home" },
-    { href: "/anunciante/campanas", label: "Campañas", icon: "megaphone", soon: true },
-    { href: "/anunciante/campanas/nueva", label: "Nueva", icon: "plus", soon: true },
+    { href: "/anunciante/campanas", label: "Campañas", icon: "megaphone" },
+    { href: "/anunciante/campanas/nueva", label: "Nueva", icon: "plus" },
   ],
   CLIPPER: [
     { href: "/clipero", label: "Inicio", icon: "home" },
@@ -35,7 +35,8 @@ export const NAV: Record<Role, NavItem[]> = {
   ],
   ADMIN: [
     { href: "/admin", label: "Inicio", icon: "home" },
-    { href: "/admin/depositos", label: "Depósitos", icon: "banknote", soon: true },
+    { href: "/admin/depositos", label: "Depósitos", icon: "banknote" },
+    { href: "/admin/campanas", label: "Campañas", icon: "megaphone" },
     { href: "/admin/revision", label: "Revisión", icon: "shield", soon: true },
     { href: "/admin/fraude", label: "Fraude", icon: "flag", soon: true },
     { href: "/admin/retiros", label: "Retiros", icon: "wallet", soon: true },

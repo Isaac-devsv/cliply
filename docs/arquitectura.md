@@ -1,6 +1,6 @@
 # Arquitectura de Cliply
 
-> Documento vivo: se completa en cada fase. Estado actual: **fase 2 (ledger)**.
+> Documento vivo: se completa en cada fase. Estado actual: **fase 3 (campañas)**.
 
 ## Módulos
 
@@ -18,6 +18,11 @@
      ┌────────────────────────────────────────────────────────────┐
      │ src/server/actions/*   (Zod + assertRole en cada action)   │
      └────────────────────────────────────────────────────────────┘
+                              ▼
+ ┌────────────────────────────────────────────────────────────────────┐
+ │ src/server/campaigns · deposits · storage  (reglas de negocio,     │
+ │ bloqueos de fila, auditoría)                                       │
+ └────────────────────────────────────────────────────────────────────┘
                               ▼
  ┌────────────┬─────────────┬────────────┬────────────┬──────────────┐
  │ lib/auth   │ lib/ledger  │ lib/tiktok │ lib/ai     │ lib/payments │
@@ -110,3 +115,64 @@ Cada cuenta tiene una clave única legible (`CAMPAIGN_ESCROW:<campaignId>`) y se
    estado de negocio (p. ej. `Deposit.status = CONFIRMED`) se confirmen juntos.
 
 El balance de comprobación se ve en `/admin/ledger` y por consola con `pnpm ledger:check`.
+
+## Campañas y fondeo (fase 3)
+
+### Estados
+
+```
+            guardar borrador            continuar al fondeo
+  (nueva) ───────────────▶ DRAFT ◀──────────────────────▶ PENDING_FUNDING ──┐
+                             │  editar (vuelve a borrador)        │         │ admin confirma
+                             │                                    │         │ depósito y el escrow
+                    eliminar / cancelar                       cancelar      │ cubre el presupuesto
+                             ▼                                    ▼         ▼
+                        (borrada) / CANCELLED               CANCELLED     ACTIVE ⇄ PAUSED
+                                                                            │
+                                                                            ▼ (fase 5)
+                                                                        COMPLETED
+```
+
+- La lógica vive en `src/server/campaigns/service.ts`; cada operación bloquea la fila de la campaña
+  (`SELECT … FOR UPDATE`) y verifica que el anunciante sea el dueño.
+- Las transiciones válidas están en `src/lib/campaigns/status.ts` (`canTransition`, `isEditable`).
+- El mismo esquema Zod (`src/lib/campaigns/schema.ts`) valida el asistente en el navegador y la server action.
+
+### Flujo del fondeo manual
+
+```
+ Anunciante                         Cliply                                   Admin
+ ──────────                         ──────                                   ─────
+ Continuar al fondeo ─────────────▶ PaymentProvider(manual).createIntent
+                                    → datos bancarios + concepto CLP-XXXXXXXX
+ Transfiere en su banco
+ Sube comprobante ────────────────▶ validateProof (magic bytes, ≤ 5 MB)
+                                    saveProof → storage/proofs/<uuid>.<ext>
+                                    createDeposit → Deposit PENDING
+                                    (uno por campaña, monto = presupuesto − depositado)
+                                                                    ◀──────── Ve comprobante (/api/archivos, solo admin/dueño)
+                                                                    ◀──────── Confirma con referencia bancaria
+                                    confirmDeposit (UNA transacción de BD):
+                                      · bloquea el depósito
+                                      · Deposit CONFIRMED + providerRef (única)
+                                      · recordDeposit → EXTERNAL → ADVERTISER_CASH → CAMPAIGN_ESCROW
+                                      · escrow ≥ presupuesto ⇒ Campaign ACTIVE
+                                      · AuditLog
+                                                                    ◀──────── o rechaza con motivo → FAILED
+```
+
+Confirmar es idempotente (repetir devuelve `created: false` sin mover dinero) y seguro ante clics
+simultáneos (bloqueo de fila + clave de idempotencia del ledger). El adaptador `wompi` implementa la misma
+interfaz y, cuando se conecte, su webhook llamará a `confirmDeposit`.
+
+### Brief Builder (`src/lib/ai`)
+
+```
+ generateBriefAction ── Zod + rateLimit ──▶ generateBrief(req, model)
+                                              │ model = getBriefModel() (null sin API key)
+                                              ├─ Claude: messages.parse + esquema Zod ─▶ normalizeAiBrief
+                                              └─ error / sin clave / salida inválida ──▶ buildTemplateBrief
+```
+
+El brief se guarda en `Campaign.aiBrief` después de que el anunciante lo edita. Los datos del anunciante van
+dentro de etiquetas `<campana>` y el prompt indica tratarlos como información, no como instrucciones.

@@ -26,9 +26,17 @@ const schema = z.object({
   TIKTOK_REDIRECT_URI: z.string().optional().default(""),
 
   ANTHROPIC_API_KEY: z.string().optional().default(""),
-  ANTHROPIC_MODEL: z.string().default("claude-sonnet-5-5"),
+  ANTHROPIC_MODEL: z.string().default("claude-opus-5-5"),
 
   PAYMENT_PROVIDER: z.enum(["manual", "wompi"]).default("manual"),
+  MANUAL_BANK_NAME: z.string().default("Banco (configurar MANUAL_BANK_NAME)"),
+  MANUAL_BANK_ACCOUNT_HOLDER: z.string().default("Cliply S.A. de C.V."),
+  MANUAL_BANK_ACCOUNT_NUMBER: z.string().default("(configurar MANUAL_BANK_ACCOUNT_NUMBER)"),
+  MANUAL_BANK_ACCOUNT_TYPE: z.string().default("Cuenta corriente"),
+  WOMPI_APP_ID: z.string().optional().default(""),
+  WOMPI_API_SECRET: z.string().optional().default(""),
+
+  UPLOAD_DIR: z.string().default("storage"),
 
   HOLD_DAYS: z.coerce.number().int().min(0).default(7),
   MIN_PAYOUT_CENTS: z.coerce.number().int().min(0).default(2000),

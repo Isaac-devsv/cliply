@@ -13,3 +13,29 @@ export function uid(prefix: string) {
   seq += 1;
   return `${prefix}_${Date.now().toString(36)}_${seq}`;
 }
+
+/** Vacía todas las tablas de la aplicación (solo en la base de tests). */
+export async function resetAll() {
+  await db.$executeRawUnsafe(`TRUNCATE TABLE
+    "LedgerEntry", "LedgerTransaction", "LedgerAccount",
+    "FraudFlag", "Earning", "ViewSnapshot", "Submission", "Deposit", "Payout",
+    "Campaign", "SocialAccount", "ClipperProfile", "AdvertiserProfile",
+    "AuditLog", "Session", "Account", "VerificationToken", "User"
+    RESTART IDENTITY CASCADE`);
+}
+
+export async function createUser(roles: ("ADVERTISER" | "CLIPPER" | "ADMIN")[]) {
+  const id = uid("usr");
+  return db.user.create({
+    data: {
+      id,
+      email: `${id}@test.local`,
+      name: "Test",
+      roles,
+      onboardedAt: new Date(),
+      ...(roles.includes("ADVERTISER")
+        ? { advertiserProfile: { create: { companyName: "Empresa", vertical: "BRAND" } } }
+        : {}),
+    },
+  });
+}

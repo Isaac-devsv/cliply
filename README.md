@@ -3,7 +3,7 @@
 Marketplace de clipping para El Salvador: los anunciantes pagan solo por vistas verificadas con la API
 oficial de TikTok y los cliperos ganan por cada mil vistas.
 
-> Estado: **fase 2 (ledger)**. El README completo (jobs, TikTok live, e2e) llega en la fase 7.
+> Estado: **fase 3 (campañas)**. El README completo (jobs, TikTok live, e2e) llega en la fase 7.
 
 ## Requisitos
 
@@ -20,6 +20,23 @@ pnpm db:up                    # Postgres en :5432 y Mailpit en :8025
 pnpm db:migrate               # aplica migraciones
 pnpm dev                      # http://localhost:3000
 ```
+
+### Flujo disponible hasta ahora
+
+1. Entra como **Anunciante**, completa el onboarding y crea una campaña en `/anunciante/campanas/nueva`
+   (asistente de 6 pasos con brief de IA).
+2. En **Continuar al fondeo** verás los datos bancarios y el concepto `CLP-XXXXXXXX`; sube el comprobante.
+3. Entra como **Admin** → `/admin/depositos`, revisa el comprobante y confirma con la referencia bancaria.
+   El dinero entra al escrow (`/admin/ledger`) y la campaña queda **activa** (`/campanas`).
+
+### IA y pagos
+
+- **IA (Brief Builder):** define `ANTHROPIC_API_KEY`. El modelo se elige con `ANTHROPIC_MODEL`
+  (por defecto `claude-opus-5-5`). Sin clave, la app usa una plantilla editable y el flujo sigue igual.
+- **Transferencias:** `MANUAL_BANK_*` define los datos bancarios que ve el anunciante.
+- **Comprobantes:** se guardan en `UPLOAD_DIR` (por defecto `storage/`, ignorada por git). No están en
+  `public/`: solo los ve el anunciante dueño y los admins.
+- **Wompi:** el adaptador es un stub (`src/lib/payments/wompi.ts`) con los pasos para conectarlo.
 
 ### Cómo entrar
 

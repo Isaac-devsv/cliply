@@ -33,11 +33,17 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   users: Users,
 };
 
-function isActive(pathname: string, href: string, items: NavItem[]) {
+function matches(pathname: string, href: string, items: NavItem[]) {
   if (pathname === href) return true;
   // El ítem raíz ("/clipero") solo está activo en su ruta exacta.
   const isRoot = items[0]?.href === href;
   return !isRoot && pathname.startsWith(`${href}/`);
+}
+
+/** Activo = el ítem más específico que coincide (así /campanas/nueva no marca también /campanas). */
+function isActive(pathname: string, href: string, items: NavItem[]) {
+  if (!matches(pathname, href, items)) return false;
+  return !items.some((i) => i.href.length > href.length && matches(pathname, i.href, items));
 }
 
 export function SideNav({ items }: { items: NavItem[] }) {

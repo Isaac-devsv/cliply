@@ -259,3 +259,19 @@ export async function getTrialBalance(client: LedgerClient = db): Promise<TrialB
     entryCount,
   };
 }
+
+/** Saldos de un tipo de cuenta para varios dueños (p. ej. el escrow de varias campañas). */
+export async function getBalancesByOwners(
+  type: LedgerAccountType,
+  ownerIds: string[],
+  client: LedgerClient = db,
+): Promise<Map<string, number>> {
+  if (ownerIds.length === 0) return new Map();
+  const rows = await client.$queryRaw<{ ownerId: string; balance: bigint }[]>`
+    SELECT a."ownerId", COALESCE(SUM(e."amountCents"), 0)::bigint AS balance
+      FROM "LedgerAccount" a
+      LEFT JOIN "LedgerEntry" e ON e."accountId" = a."id"
+     WHERE a."type" = ${type}::"LedgerAccountType" AND a."ownerId" IN (${Prisma.join(ownerIds)})
+     GROUP BY a."ownerId"`;
+  return new Map(rows.map((r) => [r.ownerId, Number(r.balance)]));
+}

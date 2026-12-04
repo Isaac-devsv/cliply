@@ -386,7 +386,8 @@ model Deposit {
   amountCents   Int
   provider      PaymentProviderKind @default(MANUAL)
   providerRef   String?
-  proofUrl      String?
+  proofUrl      String? // clave del archivo en el almacenamiento privado (no una URL pública)
+  failureReason String?
   status        DepositStatus       @default(PENDING)
   confirmedById String?
   confirmedAt   DateTime?

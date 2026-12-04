@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight, Banknote } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth/guards";
@@ -6,14 +8,16 @@ import { db } from "@/lib/db";
 import { formatNumber } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Admin" };
+export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
   await requireRole("ADMIN");
-  const [users, advertisers, clippers, campaigns] = await Promise.all([
+  const [users, advertisers, clippers, campaigns, pendingDeposits] = await Promise.all([
     db.user.count(),
     db.user.count({ where: { roles: { has: "ADVERTISER" } } }),
     db.user.count({ where: { roles: { has: "CLIPPER" } } }),
     db.campaign.count(),
+    db.deposit.count({ where: { status: "PENDING" } }),
   ]);
   const stats = [
     { label: "Usuarios", value: users },
@@ -24,6 +28,19 @@ export default async function AdminPage() {
   return (
     <>
       <PageHeader title="Administración" description="Resumen general de la plataforma." />
+      {pendingDeposits > 0 && (
+        <Link
+          href="/admin/depositos"
+          className="border-warning/50 bg-warning/10 hover:bg-warning/20 mb-6 flex items-center gap-3 rounded-2xl border p-4 text-sm transition-colors"
+        >
+          <Banknote className="size-5 shrink-0" aria-hidden="true" />
+          <span className="flex-1">
+            <strong>{formatNumber(pendingDeposits)}</strong>{" "}
+            {pendingDeposits === 1 ? "depósito espera" : "depósitos esperan"} confirmación
+          </span>
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
+      )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map((s) => (
           <Card key={s.label}>
