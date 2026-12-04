@@ -24,6 +24,7 @@ const schema = z.object({
   TIKTOK_CLIENT_KEY: z.string().optional().default(""),
   TIKTOK_CLIENT_SECRET: z.string().optional().default(""),
   TIKTOK_REDIRECT_URI: z.string().optional().default(""),
+  TIKTOK_SCOPES: z.string().default("user.info.basic,user.info.profile,user.info.stats,video.list"),
 
   ANTHROPIC_API_KEY: z.string().optional().default(""),
   ANTHROPIC_MODEL: z.string().default("claude-opus-5-5"),

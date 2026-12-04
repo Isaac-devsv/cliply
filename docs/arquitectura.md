@@ -176,3 +176,44 @@ interfaz y, cuando se conecte, su webhook llamará a `confirmDeposit`.
 
 El brief se guarda en `Campaign.aiBrief` después de que el anunciante lo edita. Los datos del anunciante van
 dentro de etiquetas `<campana>` y el prompt indica tratarlos como información, no como instrucciones.
+
+## Cliperos y TikTok (fase 4)
+
+### Cliente de TikTok (`src/lib/tiktok`)
+
+`getTikTokClient()` devuelve una implementación de `TikTokClient` según `TIKTOK_MODE`:
+
+- **live** (`live.ts`): Login Kit for Web (`/v2/auth/authorize/`, `/v2/oauth/token/`, `/v2/oauth/revoke/`) y
+  Display API (`/v2/user/info/`, `/v2/video/query/`). Respuestas validadas con Zod, timeout de 15 s y errores
+  como `TikTokApiError(code, message, logId)`.
+- **mock** (`mock.ts`): cuenta determinista por usuario y vistas que crecen con el tiempo
+  (`techo × (1 − e^(−horas/48))`), nunca decrecientes. Sirve para la fase 5 (snapshots).
+
+### Conexión de la cuenta
+
+```
+ Conectar ─▶ connectTikTokAction
+              ├─ mock: connectMockAccount → SocialAccount (token "mock:…" cifrado)
+              └─ live: cookie state (httpOnly, 10 min) ─▶ TikTok ─▶ /api/tiktok/callback
+                         valida state + sesión ─▶ exchangeCode ─▶ getUser ─▶ saveLiveAccount
+```
+
+`getAccessToken` renueva el token cuando faltan menos de 5 minutos (TikTok rota el refresh token) y marca la
+cuenta como EXPIRED si la renovación falla.
+
+### Envío y revisión de clips (`src/server/submissions`)
+
+```
+ submitClipAction ─ Zod + rateLimit ─▶ createSubmission
+   disclosure ✔ · enlace completo ✔ · campaña ACTIVE y vigente ✔ · cuenta activa ✔ · seguidores ✔
+   video.query con el token del clipero (propiedad) ✔ · publicado después del inicio ✔ · no repetido ✔
+        └─▶ Submission PENDING_AI ──after()──▶ moderateSubmission (IA + reglas)
+                                                ├─ político ─▶ FLAGGED
+                                                └─ resto ───▶ PENDING_REVIEW
+ /admin/revision ─▶ approveSubmission (FLAGGED exige confirmación) │ rejectSubmission (motivo)
+                    requeueForModeration + moderateSubmission ("Volver a analizar")
+```
+
+Todas las transiciones bloquean la fila (`FOR UPDATE`), validan el estado actual y escriben en `AuditLog`.
+La moderación (`src/lib/ai/moderation.ts`) usa salida estructurada con Zod; la recomendación de la IA es solo
+informativa y nunca aprueba por sí sola.

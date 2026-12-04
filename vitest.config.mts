@@ -19,7 +19,14 @@ export default defineConfig({
     include: ["tests/unit/**/*.test.ts", "tests/integration/**/*.test.ts"],
     setupFiles: ["tests/setup.ts"],
     globalSetup: ["tests/global-setup.ts"],
-    env: { DATABASE_URL: TEST_DATABASE_URL, NODE_ENV: "test" },
+    env: {
+      DATABASE_URL: TEST_DATABASE_URL,
+      NODE_ENV: "test",
+      // Clave fija solo para tests (32 bytes en base64).
+      ENCRYPTION_KEY: "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
+      TIKTOK_MODE: "mock",
+      ANTHROPIC_API_KEY: "",
+    },
     // Los tests de integración comparten la base: se ejecutan en serie.
     fileParallelism: false,
     testTimeout: 30_000,

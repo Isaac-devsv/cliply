@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Banknote } from "lucide-react";
+import { ArrowRight, Banknote, ShieldCheck } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth/guards";
@@ -12,13 +12,17 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
   await requireRole("ADMIN");
-  const [users, advertisers, clippers, campaigns, pendingDeposits] = await Promise.all([
-    db.user.count(),
-    db.user.count({ where: { roles: { has: "ADVERTISER" } } }),
-    db.user.count({ where: { roles: { has: "CLIPPER" } } }),
-    db.campaign.count(),
-    db.deposit.count({ where: { status: "PENDING" } }),
-  ]);
+  const [users, advertisers, clippers, campaigns, pendingDeposits, pendingClips] =
+    await Promise.all([
+      db.user.count(),
+      db.user.count({ where: { roles: { has: "ADVERTISER" } } }),
+      db.user.count({ where: { roles: { has: "CLIPPER" } } }),
+      db.campaign.count(),
+      db.deposit.count({ where: { status: "PENDING" } }),
+      db.submission.count({
+        where: { status: { in: ["PENDING_REVIEW", "FLAGGED", "PENDING_AI"] } },
+      }),
+    ]);
   const stats = [
     { label: "Usuarios", value: users },
     { label: "Anunciantes", value: advertisers },
@@ -37,6 +41,19 @@ export default async function AdminPage() {
           <span className="flex-1">
             <strong>{formatNumber(pendingDeposits)}</strong>{" "}
             {pendingDeposits === 1 ? "depósito espera" : "depósitos esperan"} confirmación
+          </span>
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
+      )}
+      {pendingClips > 0 && (
+        <Link
+          href="/admin/revision"
+          className="border-warning/50 bg-warning/10 hover:bg-warning/20 mb-6 flex items-center gap-3 rounded-2xl border p-4 text-sm transition-colors"
+        >
+          <ShieldCheck className="size-5 shrink-0" aria-hidden="true" />
+          <span className="flex-1">
+            <strong>{formatNumber(pendingClips)}</strong>{" "}
+            {pendingClips === 1 ? "clip espera" : "clips esperan"} revisión
           </span>
           <ArrowRight className="size-4" aria-hidden="true" />
         </Link>

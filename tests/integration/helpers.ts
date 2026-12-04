@@ -36,6 +36,7 @@ export async function createUser(roles: ("ADVERTISER" | "CLIPPER" | "ADMIN")[]) 
       ...(roles.includes("ADVERTISER")
         ? { advertiserProfile: { create: { companyName: "Empresa", vertical: "BRAND" } } }
         : {}),
+      ...(roles.includes("CLIPPER") ? { clipperProfile: { create: {} } } : {}),
     },
   });
 }

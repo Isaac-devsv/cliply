@@ -29,15 +29,15 @@ export const NAV: Record<Role, NavItem[]> = {
   ],
   CLIPPER: [
     { href: "/clipero", label: "Inicio", icon: "home" },
-    { href: "/clipero/campanas", label: "Explorar", icon: "compass", soon: true },
-    { href: "/clipero/clips", label: "Mis clips", icon: "clapperboard", soon: true },
+    { href: "/clipero/campanas", label: "Explorar", icon: "compass" },
+    { href: "/clipero/clips", label: "Mis clips", icon: "clapperboard" },
     { href: "/clipero/billetera", label: "Billetera", icon: "wallet", soon: true },
   ],
   ADMIN: [
     { href: "/admin", label: "Inicio", icon: "home" },
     { href: "/admin/depositos", label: "Depósitos", icon: "banknote" },
     { href: "/admin/campanas", label: "Campañas", icon: "megaphone" },
-    { href: "/admin/revision", label: "Revisión", icon: "shield", soon: true },
+    { href: "/admin/revision", label: "Revisión", icon: "shield" },
     { href: "/admin/fraude", label: "Fraude", icon: "flag", soon: true },
     { href: "/admin/retiros", label: "Retiros", icon: "wallet", soon: true },
     { href: "/admin/ledger", label: "Ledger", icon: "book" },

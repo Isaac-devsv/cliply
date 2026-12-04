@@ -28,6 +28,11 @@ pnpm dev                      # http://localhost:3000
 2. En **Continuar al fondeo** verás los datos bancarios y el concepto `CLP-XXXXXXXX`; sube el comprobante.
 3. Entra como **Admin** → `/admin/depositos`, revisa el comprobante y confirma con la referencia bancaria.
    El dinero entra al escrow (`/admin/ledger`) y la campaña queda **activa** (`/campanas`).
+4. Entra como **Clipero** → `/clipero` y conecta TikTok (en modo mock se conecta una cuenta simulada).
+5. En **Explorar** abre la campaña, usa **Usar un video de prueba**, confirma la etiqueta de contenido de
+   marca y envía. La moderación corre en segundo plano (prueba una descripción con "vota por" para ver
+   cómo se marca como política).
+6. Como **Admin** → `/admin/revision`: revisa el análisis y aprueba o rechaza con motivo.
 
 ### IA y pagos
 
@@ -37,6 +42,16 @@ pnpm dev                      # http://localhost:3000
 - **Comprobantes:** se guardan en `UPLOAD_DIR` (por defecto `storage/`, ignorada por git). No están en
   `public/`: solo los ve el anunciante dueño y los admins.
 - **Wompi:** el adaptador es un stub (`src/lib/payments/wompi.ts`) con los pasos para conectarlo.
+
+### TikTok
+
+- `TIKTOK_MODE=mock` (por defecto) simula la cuenta, los videos y vistas crecientes; no hace llamadas externas.
+- `TIKTOK_MODE=live` usa Login Kit + Display API. Crea una app en developers.tiktok.com, agrega el redirect
+  `TIKTOK_REDIRECT_URI` (por defecto `http://localhost:3000/api/tiktok/callback`) y define
+  `TIKTOK_CLIENT_KEY` / `TIKTOK_CLIENT_SECRET`. `TIKTOK_SCOPES` controla los permisos pedidos.
+- Los tokens se guardan cifrados con `ENCRYPTION_KEY` (32 bytes en base64:
+  `node -e "console.log(crypto.randomBytes(32).toString('base64'))"`).
+- La moderación de clips usa la misma `ANTHROPIC_API_KEY`; sin ella se aplican solo reglas y un humano decide.
 
 ### Cómo entrar
 
