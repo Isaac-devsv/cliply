@@ -3,7 +3,8 @@
 Marketplace de clipping para El Salvador: los anunciantes pagan solo por vistas verificadas con la API
 oficial de TikTok y los cliperos ganan por cada mil vistas.
 
-> Estado: **fase 3 (campañas)**. El README completo (jobs, TikTok live, e2e) llega en la fase 7.
+> Estado: **MVP completo** (fases 1–7). Funciona de punta a punta en modo mock; para operar con TikTok real
+> sigue [docs/puesta-en-marcha.md](docs/puesta-en-marcha.md).
 
 ## Requisitos
 
@@ -18,10 +19,26 @@ cp .env.example .env          # y completa AUTH_SECRET y ENCRYPTION_KEY (openssl
 pnpm install
 pnpm db:up                    # Postgres en :5432 y Mailpit en :8025
 pnpm db:migrate               # aplica migraciones
+pnpm db:seed                  # datos de demostración (opcional; --reset para volver a sembrar)
 pnpm dev                      # http://localhost:3000
 ```
 
-### Flujo disponible hasta ahora
+### Datos de demostración
+
+`pnpm db:seed` crea 2 anunciantes, 10 cliperos, 3 campañas fondeadas, 13 clips en distintos estados,
+10 días de vistas, ganancias retenidas y liberadas, un retiro pagado, uno pendiente y una alerta de fraude.
+Todo pasa por los servicios reales: el ledger cuadra en 0. Con el login de desarrollo entra como
+`admin@cliply.local`, `anunciante@cliply.local` (Podcast Cuscatleco) o `clipero@cliply.local`.
+`pnpm db:seed --reset` **borra** la base antes de sembrar (bloqueado en producción).
+
+### Tu cuenta
+
+El menú de cuenta (al pie de la barra lateral, o el avatar en celular) tiene **Perfil**, **Ajustes**,
+**Privacidad**, **Dinero**, cambio de rol / **Agregar cuenta**, **Modo oscuro** y **Cerrar sesión**.
+Cada usuario tiene un código público (`C1234567`) que se usa en el ranking y en soporte en lugar del correo.
+En Privacidad puedes ocultarte del ranking, descargar tus datos (JSON) o pedir la eliminación de la cuenta.
+
+### Flujo completo
 
 1. Entra como **Anunciante**, completa el onboarding y crea una campaña en `/anunciante/campanas/nueva`
    (asistente de 6 pasos con brief de IA).
@@ -36,17 +53,18 @@ pnpm dev                      # http://localhost:3000
 7. Corre los jobs: `pnpm jobs:run snapshots` (o el formulario de herramientas de desarrollo en `/admin`). Se crean
    ganancias en retención y baja el escrow. Para ver crecer las vistas del mock: `pnpm jobs:run snapshots --advance-hours=24`.
 8. Fuerza la retención: `pnpm jobs:run release --force-release`. El clipero ve su saldo disponible en
-   `/clipero/billetera`, agrega datos de pago y pide un retiro; el admin lo marca pagado en `/admin/retiros`.
-9. El anunciante cancela la campaña (o espera a que venza y corre `pnpm jobs:run close`): el escrow sobrante vuelve
-   a su saldo. `pnpm ledger:check` confirma que el ledger suma 0.
+   **Dinero** (`/clipero/billetera`), agrega datos de pago y pide un retiro; el admin lo marca pagado en `/admin/retiros`.
+9. El anunciante ve sus vistas por día y pulsa **Resumen de campaña** (IA, o resumen automático sin clave).
+10. El anunciante cancela la campaña (o espera a que venza y corre `pnpm jobs:run close`): el escrow sobrante vuelve
+    a su saldo. `pnpm ledger:check` confirma que el ledger suma 0.
 
 ### IA y pagos
 
 - **IA (Brief Builder):** define `ANTHROPIC_API_KEY`. El modelo se elige con `ANTHROPIC_MODEL`
   (por defecto `claude-opus-5-5`). Sin clave, la app usa una plantilla editable y el flujo sigue igual.
 - **Transferencias:** `MANUAL_BANK_*` define los datos bancarios que ve el anunciante.
-- **Comprobantes:** se guardan en `UPLOAD_DIR` (por defecto `storage/`, ignorada por git). No están en
-  `public/`: solo los ve el anunciante dueño y los admins.
+- **Comprobantes:** con `STORAGE_DRIVER=fs` se guardan en `UPLOAD_DIR` (por defecto `storage/`, ignorada por git);
+  con `STORAGE_DRIVER=db`, en Postgres (para Vercel). Nunca son públicos: solo los ve el anunciante dueño y los admins.
 - **Wompi:** el adaptador es un stub (`src/lib/payments/wompi.ts`) con los pasos para conectarlo.
 
 ### TikTok
@@ -70,21 +88,24 @@ pnpm dev                      # http://localhost:3000
 
 ## Scripts
 
-| Script                                                 | Qué hace                                  |
-| ------------------------------------------------------ | ----------------------------------------- |
-| `pnpm dev`                                             | Servidor de desarrollo                    |
-| `pnpm build`                                           | Build de producción                       |
-| `pnpm lint` / `pnpm typecheck`                         | ESLint / TypeScript                       |
-| `pnpm test`                                            | Tests unitarios y de integración (Vitest) |
-| `pnpm ledger:check`                                    | Verifica que el ledger cuadre (suma 0)    |
-| `pnpm jobs:run [snapshots\|close\|release\|all]`       | Corre los jobs en local (ver abajo)       |
-| `pnpm format`                                          | Prettier                                  |
-| `pnpm db:up` / `db:migrate` / `db:reset` / `db:studio` | Base de datos                             |
+| Script                                                 | Qué hace                                    |
+| ------------------------------------------------------ | ------------------------------------------- |
+| `pnpm dev`                                             | Servidor de desarrollo                      |
+| `pnpm build`                                           | Build de producción                         |
+| `pnpm build:prod`                                      | Migraciones + build (para el hosting)       |
+| `pnpm db:seed [--reset]`                               | Datos de demostración                       |
+| `pnpm test:e2e`                                        | Flujo completo en el navegador (Playwright) |
+| `pnpm lint` / `pnpm typecheck`                         | ESLint / TypeScript                         |
+| `pnpm test`                                            | Tests unitarios y de integración (Vitest)   |
+| `pnpm ledger:check`                                    | Verifica que el ledger cuadre (suma 0)      |
+| `pnpm jobs:run [snapshots\|close\|release\|all]`       | Corre los jobs en local (ver abajo)         |
+| `pnpm format`                                          | Prettier                                    |
+| `pnpm db:up` / `db:migrate` / `db:reset` / `db:studio` | Base de datos                               |
 
 ## Jobs
 
 En producción, Vercel Cron llama a `/api/cron/snapshots` (cada 6 h), `/api/cron/close` y `/api/cron/release`
-(diarios), según `vercel.json`, con `Authorization: Bearer $CRON_SECRET`. Sin `CRON_SECRET` las rutas responden 503.
+(diarios), según `vercel.json` (en Vercel Hobby usa `.github/workflows/cron.yml`), con `Authorization: Bearer $CRON_SECRET`. Sin `CRON_SECRET` las rutas responden 503.
 En local:
 
 ```bash
@@ -101,6 +122,10 @@ Todos los jobs son idempotentes. Variables: `HOLD_DAYS` (7), `MIN_PAYOUT_CENTS` 
 (`TEST_DATABASE_URL`, por defecto `cliply_test` en el mismo Postgres de Docker). Antes de correr se aplican las
 migraciones con `prisma migrate deploy`, y cada test vacía las tablas que usa. Necesitas `pnpm db:up` antes.
 
+`pnpm test:e2e` corre el flujo completo en el navegador (Playwright con el Edge/Chrome instalado): levanta un
+servidor en el puerto 3100 contra la base `cliply_e2e`, la siembra y recorre anunciante → admin → clipero → jobs →
+dinero → resumen → ledger. Corre `pnpm test` y `pnpm test:e2e` por separado.
+
 > En Windows usa `127.0.0.1` en lugar de `localhost` en las URLs de Postgres: `localhost` intenta IPv6
 > primero y abrir conexiones se vuelve muy lento.
 
@@ -108,3 +133,5 @@ migraciones con `prisma migrate deploy`, y cada test vacía las tablas que usa. 
 
 - [docs/arquitectura.md](docs/arquitectura.md): módulos y flujo del dinero
 - [docs/decisiones.md](docs/decisiones.md): decisiones tomadas ante ambigüedades
+- [docs/seguridad.md](docs/seguridad.md): defensas implementadas y checklist de producción
+- [docs/puesta-en-marcha.md](docs/puesta-en-marcha.md): hosting, correo, TikTok real, jobs y primer día de operación

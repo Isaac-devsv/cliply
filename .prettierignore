@@ -3,3 +3,7 @@ node_modules
 pnpm-lock.yaml
 prisma/migrations
 src/components/ui
+.next-e2e
+test-results
+playwright-report
+storage

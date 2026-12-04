@@ -45,3 +45,6 @@ next-env.d.ts
 /test-results
 .claude/settings.local.json
 /storage
+.next-e2e/
+test-results/
+playwright-report/

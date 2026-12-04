@@ -1,0 +1,41 @@
+# Jobs programados de Cliply para hosting sin crons frecuentes (p. ej. Vercel Hobby).
+# Configura en el repo: Settings → Secrets → Actions
+#   CLIPLY_URL   = https://tu-dominio.com
+#   CRON_SECRET  = el mismo valor que en el hosting
+name: cliply-jobs
+
+on:
+  schedule:
+    - cron: "0 */6 * * *" # snapshots + ganancias cada 6 h
+    - cron: "15 12 * * *" # cierre de campañas y liberación (06:15 en El Salvador)
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "snapshots | close | release | all"
+        default: "all"
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Elegir job
+        id: pick
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "jobs=${{ inputs.job }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "15 12 * * *" ]; then
+            echo "jobs=close release" >> "$GITHUB_OUTPUT"
+          else
+            echo "jobs=snapshots" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Llamar a Cliply
+        env:
+          CLIPLY_URL: ${{ secrets.CLIPLY_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          for job in ${{ steps.pick.outputs.jobs }}; do
+            echo "→ $job"
+            curl --fail-with-body -sS -m 300 -H "Authorization: Bearer $CRON_SECRET" "$CLIPLY_URL/api/cron/$job"
+            echo
+          done

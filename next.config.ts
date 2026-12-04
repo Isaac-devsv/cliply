@@ -44,6 +44,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Permite correr un segundo servidor (tests e2e) sin pisar el de desarrollo.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   experimental: {
     // Los comprobantes pesan hasta 5 MB (validado en el servidor).
     serverActions: { bodySizeLimit: "6mb" },

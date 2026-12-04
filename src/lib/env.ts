@@ -38,6 +38,7 @@ const schema = z.object({
   WOMPI_API_SECRET: z.string().optional().default(""),
 
   UPLOAD_DIR: z.string().default("storage"),
+  STORAGE_DRIVER: z.enum(["fs", "db"]).default("fs"),
 
   HOLD_DAYS: z.coerce.number().int().min(0).default(7),
   MIN_PAYOUT_CENTS: z.coerce.number().int().min(0).default(2000),

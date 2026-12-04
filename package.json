@@ -18,7 +18,10 @@
     "db:studio": "prisma studio",
     "postinstall": "prisma generate",
     "ledger:check": "tsx scripts/ledger-check.ts",
-    "jobs:run": "tsx --conditions=react-server scripts/jobs.ts"
+    "jobs:run": "tsx --conditions=react-server scripts/jobs.ts",
+    "db:seed": "tsx --conditions=react-server prisma/seed.ts",
+    "test:e2e": "playwright test",
+    "build:prod": "prisma migrate deploy && next build"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
@@ -44,6 +47,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/nodemailer": "^8.0.2",

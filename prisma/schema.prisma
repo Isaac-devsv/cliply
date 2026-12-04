@@ -470,3 +470,11 @@ model RateLimitBucket {
 
   @@index([windowStart])
 }
+
+/// Archivos privados (comprobantes) cuando STORAGE_DRIVER=db: sirve en hosting sin disco persistente.
+model StoredFile {
+  key       String   @id
+  data      Bytes
+  size      Int
+  createdAt DateTime @default(now())
+}
