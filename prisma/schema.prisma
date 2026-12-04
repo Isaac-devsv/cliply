@@ -1,0 +1,453 @@
+// Cliply — esquema de datos.
+// Regla: todos los montos son centavos enteros (Int). Los saldos NO se guardan:
+// se calculan sumando LedgerEntry.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ──────────────────────────────────────────────
+
+enum Role {
+  ADVERTISER
+  CLIPPER
+  ADMIN
+}
+
+enum Vertical {
+  STREAMER
+  PODCASTER
+  INFLUENCER
+  ARTIST
+  BRAND
+  SME
+  COMPANY
+  EVENT
+  PUBLIC_FIGURE
+  OTHER
+}
+
+enum ClipperLevel {
+  BRONZE
+  SILVER
+  GOLD
+}
+
+enum PayoutMethod {
+  BANK_TRANSFER
+  MOBILE_WALLET
+}
+
+enum SocialPlatform {
+  TIKTOK
+  INSTAGRAM
+  YOUTUBE
+}
+
+enum SocialAccountStatus {
+  ACTIVE
+  EXPIRED
+  REVOKED
+}
+
+enum CampaignStatus {
+  DRAFT
+  PENDING_FUNDING
+  ACTIVE
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+enum SubmissionStatus {
+  PENDING_AI
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  FLAGGED
+}
+
+enum EarningStatus {
+  HOLDING
+  AVAILABLE
+  VOIDED
+}
+
+enum LedgerAccountType {
+  ADVERTISER_CASH
+  CAMPAIGN_ESCROW
+  CLIPPER_HOLDING
+  CLIPPER_AVAILABLE
+  PLATFORM_REVENUE
+  PAYOUTS_PENDING
+  EXTERNAL
+}
+
+enum LedgerTxType {
+  DEPOSIT
+  ESCROW_FUNDING
+  EARNING
+  RELEASE
+  VOID
+  PAYOUT_REQUEST
+  PAYOUT_PAID
+  PAYOUT_REJECTED
+  REFUND
+  ADJUSTMENT
+}
+
+enum PaymentProviderKind {
+  MANUAL
+  WOMPI
+}
+
+enum DepositStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+}
+
+enum PayoutStatus {
+  REQUESTED
+  PROCESSING
+  PAID
+  REJECTED
+}
+
+enum FraudSeverity {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+// ─── Usuarios y Auth.js ─────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  emailVerified DateTime?
+  name          String?
+  image         String?
+  roles         Role[]    @default([])
+  country       String    @default("SV")
+  onboardedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts          Account[]
+  sessions          Session[]
+  advertiserProfile AdvertiserProfile?
+  clipperProfile    ClipperProfile?
+  campaigns         Campaign[]
+  submissions       Submission[]       @relation("SubmissionClipper")
+  reviewedSubs      Submission[]       @relation("SubmissionReviewer")
+  earnings          Earning[]
+  deposits          Deposit[]          @relation("DepositAdvertiser")
+  confirmedDeposits Deposit[]          @relation("DepositConfirmer")
+  payouts           Payout[]           @relation("PayoutClipper")
+  processedPayouts  Payout[]           @relation("PayoutProcessor")
+  resolvedFlags     FraudFlag[]
+  auditLogs         AuditLog[]
+}
+
+// Cuentas de proveedores de login (Google). NO es la cuenta de TikTok del clipero.
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model AdvertiserProfile {
+  userId      String   @id
+  companyName String
+  vertical    Vertical
+  taxId       String?
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ClipperProfile {
+  userId           String        @id
+  level            ClipperLevel  @default(BRONZE)
+  trustScore       Int           @default(50) // 0–100
+  payoutMethod     PayoutMethod?
+  payoutDetailsEnc String?       @db.Text // AES-256-GCM
+  createdAt        DateTime      @default(now())
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  socialAccounts SocialAccount[]
+}
+
+model SocialAccount {
+  id               String              @id @default(cuid())
+  clipperId        String
+  platform         SocialPlatform
+  externalUserId   String
+  username         String
+  followerCount    Int                 @default(0)
+  accessTokenEnc   String?             @db.Text // AES-256-GCM
+  refreshTokenEnc  String?             @db.Text // AES-256-GCM
+  expiresAt        DateTime?
+  refreshExpiresAt DateTime?
+  status           SocialAccountStatus @default(ACTIVE)
+  isMock           Boolean             @default(false)
+  connectedAt      DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  clipper     ClipperProfile @relation(fields: [clipperId], references: [userId], onDelete: Cascade)
+  submissions Submission[]
+
+  @@unique([platform, externalUserId])
+  @@index([clipperId])
+}
+
+// ─── Campañas ───────────────────────────────────────────
+
+model Campaign {
+  id                      String         @id @default(cuid())
+  advertiserId            String
+  title                   String
+  objective               String
+  description             String         @db.Text
+  vertical                Vertical
+  sourceAssets            String[]
+  rules                   String         @db.Text
+  hashtags                String[]
+  cpmCents                Int // lo que paga el anunciante por mil vistas
+  clipperShareBps         Int            @default(7500) // 75 %
+  budgetCents             Int
+  perClipCapCents         Int
+  minFollowers            Int            @default(0)
+  startsAt                DateTime
+  endsAt                  DateTime
+  status                  CampaignStatus @default(DRAFT)
+  aiBrief                 Json?
+  notPoliticalDeclaration Boolean        @default(false)
+  createdAt               DateTime       @default(now())
+  updatedAt               DateTime       @updatedAt
+
+  advertiser  User         @relation(fields: [advertiserId], references: [id])
+  submissions Submission[]
+  deposits    Deposit[]
+
+  @@index([status])
+  @@index([advertiserId])
+}
+
+model Submission {
+  id                  String           @id @default(cuid())
+  campaignId          String
+  clipperId           String
+  socialAccountId     String
+  videoUrl            String
+  externalVideoId     String?
+  caption             String?          @db.Text
+  thumbnailUrl        String?
+  disclosureConfirmed Boolean
+  status              SubmissionStatus @default(PENDING_AI)
+  aiReview            Json?
+  reviewerId          String?
+  reviewedAt          DateTime?
+  rejectionReason     String?
+  submittedAt         DateTime         @default(now())
+
+  campaign      Campaign       @relation(fields: [campaignId], references: [id])
+  clipper       User           @relation("SubmissionClipper", fields: [clipperId], references: [id])
+  socialAccount SocialAccount  @relation(fields: [socialAccountId], references: [id])
+  reviewer      User?          @relation("SubmissionReviewer", fields: [reviewerId], references: [id])
+  snapshots     ViewSnapshot[]
+  earnings      Earning[]
+  fraudFlags    FraudFlag[]
+
+  @@unique([campaignId, externalVideoId])
+  @@index([status])
+  @@index([clipperId])
+  @@index([externalVideoId])
+}
+
+model ViewSnapshot {
+  id           String   @id @default(cuid())
+  submissionId String
+  viewCount    Int
+  likeCount    Int      @default(0)
+  capturedAt   DateTime @default(now())
+  capturedHour DateTime // capturedAt truncado a la hora: garantiza un snapshot por hora
+
+  submission Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  @@unique([submissionId, capturedHour])
+}
+
+// ─── Dinero ─────────────────────────────────────────────
+
+model Earning {
+  id            String        @id @default(cuid())
+  submissionId  String
+  clipperId     String
+  periodStart   DateTime
+  periodEnd     DateTime
+  verifiedViews Int
+  grossCents    Int
+  clipperCents  Int
+  platformCents Int
+  status        EarningStatus @default(HOLDING)
+  releaseAt     DateTime
+  fraudScore    Int           @default(0)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  submission Submission  @relation(fields: [submissionId], references: [id])
+  clipper    User        @relation(fields: [clipperId], references: [id])
+  fraudFlags FraudFlag[]
+
+  @@unique([submissionId, periodEnd])
+  @@index([status, releaseAt])
+  @@index([clipperId])
+}
+
+model LedgerAccount {
+  id        String            @id @default(cuid())
+  // Clave única legible, p. ej. "CAMPAIGN_ESCROW:<campaignId>" o "PLATFORM_REVENUE"
+  key       String            @unique
+  type      LedgerAccountType
+  ownerId   String? // userId o campaignId según el tipo; null para cuentas del sistema
+  createdAt DateTime          @default(now())
+
+  entries LedgerEntry[]
+
+  @@index([type, ownerId])
+}
+
+model LedgerTransaction {
+  id             String       @id @default(cuid())
+  type           LedgerTxType
+  reference      String?
+  idempotencyKey String       @unique
+  metadata       Json?
+  createdAt      DateTime     @default(now())
+
+  entries LedgerEntry[]
+}
+
+model LedgerEntry {
+  id            String   @id @default(cuid())
+  transactionId String
+  accountId     String
+  amountCents   Int // con signo; las entradas de una transacción suman 0
+  createdAt     DateTime @default(now())
+
+  transaction LedgerTransaction @relation(fields: [transactionId], references: [id])
+  account     LedgerAccount     @relation(fields: [accountId], references: [id])
+
+  @@index([accountId])
+  @@index([transactionId])
+}
+
+model Deposit {
+  id            String              @id @default(cuid())
+  advertiserId  String
+  campaignId    String
+  amountCents   Int
+  provider      PaymentProviderKind @default(MANUAL)
+  providerRef   String?
+  proofUrl      String?
+  status        DepositStatus       @default(PENDING)
+  confirmedById String?
+  confirmedAt   DateTime?
+  createdAt     DateTime            @default(now())
+
+  advertiser  User     @relation("DepositAdvertiser", fields: [advertiserId], references: [id])
+  campaign    Campaign @relation(fields: [campaignId], references: [id])
+  confirmedBy User?    @relation("DepositConfirmer", fields: [confirmedById], references: [id])
+
+  @@unique([provider, providerRef])
+  @@index([status])
+}
+
+model Payout {
+  id              String       @id @default(cuid())
+  clipperId       String
+  amountCents     Int
+  method          PayoutMethod
+  status          PayoutStatus @default(REQUESTED)
+  reference       String?
+  rejectionReason String?
+  processedById   String?
+  processedAt     DateTime?
+  createdAt       DateTime     @default(now())
+
+  clipper     User  @relation("PayoutClipper", fields: [clipperId], references: [id])
+  processedBy User? @relation("PayoutProcessor", fields: [processedById], references: [id])
+
+  @@index([status])
+}
+
+model FraudFlag {
+  id           String        @id @default(cuid())
+  submissionId String
+  earningId    String?
+  reason       String
+  severity     FraudSeverity
+  score        Int?
+  resolved     Boolean       @default(false)
+  resolution   String?
+  resolvedById String?
+  resolvedAt   DateTime?
+  createdAt    DateTime      @default(now())
+
+  submission Submission @relation(fields: [submissionId], references: [id])
+  earning    Earning?   @relation(fields: [earningId], references: [id])
+  resolvedBy User?      @relation(fields: [resolvedById], references: [id])
+
+  @@index([resolved])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String?
+  data      Json?
+  createdAt DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@index([entity, entityId])
+}

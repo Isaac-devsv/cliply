@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cliply-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cliply
+      POSTGRES_PASSWORD: cliply
+      POSTGRES_DB: cliply
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cliply"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Captura los correos (magic links) en local: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: cliply-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  pgdata:
