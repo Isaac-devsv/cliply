@@ -9,6 +9,7 @@ import {
   Compass,
   Flag,
   Home,
+  Menu,
   Megaphone,
   Plus,
   ShieldCheck,
@@ -16,6 +17,14 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import type { NavIcon, NavItem } from "./nav-config";
 
@@ -92,16 +101,17 @@ export function SideNav({ items }: { items: NavItem[] }) {
 /** Barra inferior para celular: máximo 5 destinos. */
 export function BottomNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
-  const visible = items.slice(0, 5);
+  const overflow = items.length > 5;
+  const visible = overflow ? items.slice(0, 4) : items;
+  const rest = overflow ? items.slice(4) : [];
+  const restActive = rest.some((i) => isActive(pathname, i.href, items));
+  const columns = visible.length + (overflow ? 1 : 0);
   return (
     <nav
       aria-label="Panel"
       className="border-border bg-background/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
-      <ul
-        className="grid"
-        style={{ gridTemplateColumns: `repeat(${visible.length}, minmax(0, 1fr))` }}
-      >
+      <ul className="grid" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
         {visible.map((item) => {
           const Icon = ICONS[item.icon];
           const active = isActive(pathname, item.href, items);
@@ -136,6 +146,49 @@ export function BottomNav({ items }: { items: NavItem[] }) {
             </li>
           );
         })}
+        {overflow && (
+          <li>
+            <Sheet>
+              <SheetTrigger
+                className={cn(
+                  "flex h-16 w-full flex-col items-center justify-center gap-1",
+                  restActive ? "text-foreground font-semibold" : "text-muted-foreground",
+                )}
+              >
+                <Menu className="size-5" />
+                <span className="text-[11px] leading-none">Más</span>
+              </SheetTrigger>
+              <SheetContent side="bottom" className="pb-[env(safe-area-inset-bottom)]">
+                <SheetHeader>
+                  <SheetTitle>Más secciones</SheetTitle>
+                </SheetHeader>
+                <ul className="grid gap-1 px-4 pb-4">
+                  {rest.map((item) => {
+                    const Icon = ICONS[item.icon];
+                    const active = isActive(pathname, item.href, items);
+                    return (
+                      <li key={item.href}>
+                        <SheetClose asChild>
+                          <Link
+                            href={item.href}
+                            aria-current={active ? "page" : undefined}
+                            className={cn(
+                              "flex items-center gap-3 rounded-lg px-3 py-3 text-sm",
+                              active ? "bg-primary text-primary-foreground" : "hover:bg-muted",
+                            )}
+                          >
+                            <Icon className="size-4" />
+                            {item.label}
+                          </Link>
+                        </SheetClose>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </SheetContent>
+            </Sheet>
+          </li>
+        )}
       </ul>
     </nav>
   );
