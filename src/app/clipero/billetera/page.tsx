@@ -44,6 +44,7 @@ export default async function BilleteraPage() {
     .filter((e) => e.status === "HOLDING")
     .sort((a, b) => a.releaseAt.getTime() - b.releaseAt.getTime())[0];
 
+  const paidClips = byCampaign.reduce((a, c) => a + c.clips, 0);
   let disabledReason: string | null = null;
   if (!details) disabledReason = "Agrega tus datos de pago para poder retirar.";
   else if (openPayout)
@@ -131,7 +132,7 @@ export default async function BilleteraPage() {
             {formatNumber(stats.paidViews)}
           </dd>
           <p className="text-muted-foreground mt-1 text-xs">
-            De {formatNumber(byCampaign.reduce((a, c) => a + c.clips, 0))} clips
+            De {formatNumber(paidClips)} {paidClips === 1 ? "clip" : "clips"}
           </p>
         </div>
       </dl>

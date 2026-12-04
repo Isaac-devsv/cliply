@@ -102,14 +102,19 @@ export async function getClipperRanking(
 
 /** Vistas por día de los clips aprobados que cumplan el filtro. */
 export async function getDailyViews(
-  filter: { campaignId?: string; clipperId?: string },
+  filter: { campaignId?: string; clipperId?: string; advertiserId?: string },
   days = 14,
   now = new Date(),
   client: PrismaClient = db,
 ): Promise<DailyPoint[]> {
   const snapshots = await client.viewSnapshot.findMany({
     where: {
-      submission: { status: "APPROVED", ...filter },
+      submission: {
+        status: "APPROVED",
+        ...(filter.campaignId ? { campaignId: filter.campaignId } : {}),
+        ...(filter.clipperId ? { clipperId: filter.clipperId } : {}),
+        ...(filter.advertiserId ? { campaign: { advertiserId: filter.advertiserId } } : {}),
+      },
       capturedAt: { lte: now },
     },
     select: { submissionId: true, viewCount: true, capturedAt: true },

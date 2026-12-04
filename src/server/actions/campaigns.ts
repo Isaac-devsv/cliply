@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { generateBrief, type BriefResult } from "@/lib/ai/brief";
 import { getBriefModel } from "@/lib/ai/brief-model";
+import { getSummaryModel } from "@/lib/ai/summary-model";
 import { describeAiError } from "@/lib/ai/client";
 import { assertRole } from "@/lib/auth/guards";
 import {
@@ -22,6 +23,7 @@ import {
   resumeCampaign,
   updateCampaign,
 } from "@/server/campaigns/service";
+import { generateCampaignSummary } from "@/server/campaigns/summary";
 import { createDeposit } from "@/server/deposits/service";
 import { saveProof } from "@/server/storage";
 import { toActionError } from "./errors";
@@ -167,4 +169,30 @@ export async function submitDepositAction(_p: ActionState, fd: FormData): Promis
     return toActionError(e, "deposit.create");
   }
   redirect(`/anunciante/campanas/${campaignId}?fondeo=enviado`);
+}
+
+const summarySchema = z.object({ campaignId: z.string().min(1).max(40) });
+
+/** "Resumen de campaña": la IA redacta sobre métricas calculadas; sin IA, plantilla. */
+export async function generateSummaryAction(_p: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const user = await assertRole("ADVERTISER");
+    const { campaignId } = summarySchema.parse({ campaignId: fd.get("campaignId") });
+    if (!rateLimit(`summary:${user.id}`, 20, 3_600_000)) {
+      return { ok: false, message: "Generaste muchos resúmenes. Intenta en un rato." };
+    }
+    const { cached } = await generateCampaignSummary(
+      { campaignId, advertiserId: user.id },
+      { model: getSummaryModel() },
+    );
+    revalidatePath(`/anunciante/campanas/${campaignId}`);
+    return {
+      ok: true,
+      message: cached
+        ? "Este es el resumen más reciente (se actualiza cada 10 minutos)."
+        : "Resumen listo.",
+    };
+  } catch (e) {
+    return toActionError(e, "generateSummary");
+  }
 }

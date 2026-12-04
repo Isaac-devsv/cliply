@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Megaphone, Plus } from "lucide-react";
 import { CampaignStatusBadge } from "@/components/campaigns/status-badge";
+import { DailyBarChart } from "@/components/charts/daily-bar-chart";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,7 @@ import { requireRole } from "@/lib/auth/guards";
 import { db } from "@/lib/db";
 import { getBalancesByOwners } from "@/lib/ledger";
 import { formatNumber, formatUSD } from "@/lib/money";
+import { getDailyViews } from "@/server/stats/service";
 
 export const metadata: Metadata = { title: "Panel de anunciante" };
 export const dynamic = "force-dynamic";
@@ -19,10 +21,17 @@ export default async function AnunciantePage() {
     db.advertiserProfile.findUnique({ where: { userId: user.id } }),
     db.campaign.findMany({ where: { advertiserId: user.id }, orderBy: { createdAt: "desc" } }),
   ]);
-  const escrows = await getBalancesByOwners(
-    "CAMPAIGN_ESCROW",
-    campaigns.map((c) => c.id),
-  );
+  const [escrows, daily, spent] = await Promise.all([
+    getBalancesByOwners(
+      "CAMPAIGN_ESCROW",
+      campaigns.map((c) => c.id),
+    ),
+    getDailyViews({ advertiserId: user.id }, 14),
+    db.earning.aggregate({
+      where: { status: { not: "VOIDED" }, submission: { campaign: { advertiserId: user.id } } },
+      _sum: { grossCents: true, verifiedViews: true },
+    }),
+  ]);
   const inEscrow = campaigns.reduce((s, c) => s + (escrows.get(c.id) ?? 0), 0);
   const active = campaigns.filter((c) => c.status === "ACTIVE").length;
   const pending = campaigns.filter((c) => c.status === "PENDING_FUNDING").length;
@@ -55,11 +64,12 @@ export default async function AnunciantePage() {
         />
       ) : (
         <div className="space-y-8">
-          <dl className="grid gap-3 sm:grid-cols-3">
+          <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[
               ["Campañas activas", formatNumber(active)],
               ["Pendientes de fondeo", formatNumber(pending)],
               ["Saldo en escrow", formatUSD(inEscrow)],
+              ["Vistas pagadas", formatNumber(spent._sum.verifiedViews ?? 0)],
             ].map(([k, v]) => (
               <div key={k} className="border-border bg-card rounded-2xl border p-4">
                 <dt className="text-muted-foreground text-sm">{k}</dt>
@@ -67,6 +77,24 @@ export default async function AnunciantePage() {
               </div>
             ))}
           </dl>
+          <section
+            className="border-border bg-card rounded-2xl border p-5"
+            aria-labelledby="views-title"
+          >
+            <h2 id="views-title" className="mb-4 font-semibold">
+              Vistas verificadas por día{" "}
+              <span className="text-muted-foreground text-sm font-normal">
+                · todas tus campañas · 14 días · {formatUSD(spent._sum.grossCents ?? 0)} invertidos
+                en total
+              </span>
+            </h2>
+            <DailyBarChart
+              data={daily.map((d) => ({ day: d.day, value: d.views }))}
+              format={formatNumber}
+              label="Vistas verificadas"
+              emptyText="Cuando tus campañas tengan clips aprobados, verás aquí sus vistas día a día."
+            />
+          </section>
           <section>
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-lg font-semibold">Campañas recientes</h2>

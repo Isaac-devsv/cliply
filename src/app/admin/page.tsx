@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Banknote, Flag, ShieldCheck, Wallet } from "lucide-react";
+import { DailyBarChart } from "@/components/charts/daily-bar-chart";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth/guards";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
-import { formatNumber } from "@/lib/money";
+import { accounts, getBalance } from "@/lib/ledger";
+import { formatNumber, formatUSD } from "@/lib/money";
+import { getDailyViews } from "@/server/stats/service";
 import { DevTools } from "./dev-tools";
 
 export const metadata: Metadata = { title: "Admin" };
@@ -23,6 +26,9 @@ export default async function AdminPage() {
     pendingClips,
     openFlags,
     openPayouts,
+    revenue,
+    deposited,
+    daily,
   ] = await Promise.all([
     db.user.count(),
     db.user.count({ where: { roles: { has: "ADVERTISER" } } }),
@@ -34,12 +40,19 @@ export default async function AdminPage() {
     }),
     db.fraudFlag.count({ where: { resolved: false } }),
     db.payout.count({ where: { status: { in: ["REQUESTED", "PROCESSING"] } } }),
+    getBalance(accounts.platformRevenue()),
+    db.deposit.aggregate({ where: { status: "CONFIRMED" }, _sum: { amountCents: true } }),
+    getDailyViews({}, 14),
   ]);
   const stats = [
     { label: "Usuarios", value: users },
     { label: "Anunciantes", value: advertisers },
     { label: "Cliperos", value: clippers },
     { label: "Campañas", value: campaigns },
+  ];
+  const money = [
+    { label: "Depositado por anunciantes", value: formatUSD(deposited._sum.amountCents ?? 0) },
+    { label: "Ingresos de la plataforma", value: formatUSD(revenue) },
   ];
   return (
     <>
@@ -110,6 +123,30 @@ export default async function AdminPage() {
           </Card>
         ))}
       </div>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        {money.map((m) => (
+          <div key={m.label} className="border-border bg-card rounded-2xl border p-4">
+            <p className="text-muted-foreground text-sm">{m.label}</p>
+            <p className="font-heading mt-1 text-2xl font-bold tabular-nums">{m.value}</p>
+          </div>
+        ))}
+      </div>
+      <section
+        className="border-border bg-card mt-6 rounded-2xl border p-5"
+        aria-labelledby="views-title"
+      >
+        <h2 id="views-title" className="mb-4 font-semibold">
+          Vistas verificadas por día{" "}
+          <span className="text-muted-foreground text-sm font-normal">
+            · toda la plataforma · 14 días
+          </span>
+        </h2>
+        <DailyBarChart
+          data={daily.map((d) => ({ day: d.day, value: d.views }))}
+          format={formatNumber}
+          label="Vistas verificadas"
+        />
+      </section>
       {env.NODE_ENV !== "production" && (
         <div className="mt-8">
           <DevTools />

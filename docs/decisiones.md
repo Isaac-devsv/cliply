@@ -112,3 +112,9 @@ Registro de decisiones tomadas cuando la especificación era ambigua. Regla: ant
 81. **"Dinero" (antes Billetera)**: 6 indicadores (disponible, reteniendo, retirado, ganado de por vida, últimos 30 días, vistas pagadas), evolución diaria y desglose por campaña. Anunciante: nueva página **Pagos** (depósitos, invertido, saldo a favor).
 82. **Vistas por día**: las vistas de TikTok son acumuladas; por clip se toma el máximo de cada día (zona America/El_Salvador) y se resta el anterior. Si un snapshot bajara, no se resta (las vistas nunca bajan).
 83. **Gráficas sin librería**: barras en HTML/CSS (una serie, un tono `--viz` con su variante oscura, tooltip al pasar el mouse y tabla oculta para lectores de pantalla). Menos peso y sin dependencias nuevas.
+
+## Fase 6b — Métricas e IA de resumen
+
+84. **Resumen de campaña (IA #3)**: botón en el detalle de la campaña del anunciante. La IA recibe métricas ya calculadas (gasto, vistas pagadas, CPM efectivo, clips por estado, top clips, vistas por día) y solo redacta: titular, 2–4 puntos clave y 2–3 recomendaciones. Sin API key o si falla, resumen determinista con las mismas cifras. Se guarda en `Campaign.aiSummary` y se reutiliza 10 minutos (controla costo); límite de 20 por hora por anunciante.
+85. **Paneles con vistas por día**: clipero (sus clips), anunciante (todas sus campañas y cada campaña) y admin (toda la plataforma), 14 días.
+86. **Admin → Usuarios**: búsqueda por correo, nombre o código, filtro por rol y lista de solicitudes de eliminación pendientes.

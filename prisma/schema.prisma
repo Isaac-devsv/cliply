@@ -263,6 +263,8 @@ model Campaign {
   endsAt                  DateTime
   status                  CampaignStatus @default(DRAFT)
   aiBrief                 Json?
+  aiSummary               Json? // último "Resumen de campaña" (IA o plantilla)
+  aiSummaryAt             DateTime?
   notPoliticalDeclaration Boolean        @default(false)
   createdAt               DateTime       @default(now())
   updatedAt               DateTime       @updatedAt

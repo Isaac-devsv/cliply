@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CircleCheck, Clock, ExternalLink, Pencil, Wallet, XCircle } from "lucide-react";
 import { BriefCard } from "@/components/campaigns/brief-card";
+import { SummaryButton } from "@/components/campaigns/summary-button";
+import { DailyBarChart } from "@/components/charts/daily-bar-chart";
 import { CampaignActionButton } from "@/components/campaigns/campaign-actions";
 import { CampaignStatusBadge } from "@/components/campaigns/status-badge";
 import { Button } from "@/components/ui/button";
@@ -15,6 +17,8 @@ import { formatNumber, formatUSD } from "@/lib/money";
 import { VERTICAL_LABELS } from "@/lib/validation/auth";
 import { getCampaignResults } from "@/server/campaigns/results";
 import { getFundingStatus } from "@/server/campaigns/service";
+import { readSummary } from "@/server/campaigns/summary";
+import { getDailyViews } from "@/server/stats/service";
 
 export const metadata: Metadata = { title: "Campaña" };
 export const dynamic = "force-dynamic";
@@ -35,10 +39,12 @@ export default async function CampanaDetallePage({
   });
   if (!campaign) notFound();
 
-  const [funding, results] = await Promise.all([
+  const [funding, results, daily] = await Promise.all([
     getFundingStatus(campaign),
     getCampaignResults(campaign.id),
+    getDailyViews({ campaignId: campaign.id }, 14),
   ]);
+  const summary = readSummary(campaign.aiSummary);
   const hasResults = ["ACTIVE", "PAUSED", "COMPLETED", "CANCELLED"].includes(campaign.status);
   const editable = isEditable(campaign.status, Boolean(funding.pendingDeposit));
   const brief = briefSchema.safeParse(campaign.aiBrief);
@@ -204,6 +210,18 @@ export default async function CampanaDetallePage({
               </dd>
             </div>
           </dl>
+          <div className="mt-6">
+            <h3 className="mb-3 text-sm font-medium">
+              Vistas verificadas por día{" "}
+              <span className="text-muted-foreground font-normal">· 14 días</span>
+            </h3>
+            <DailyBarChart
+              data={daily.map((d) => ({ day: d.day, value: d.views }))}
+              format={formatNumber}
+              label="Vistas verificadas"
+              emptyText="Las vistas aparecerán cuando haya clips aprobados con mediciones."
+            />
+          </div>
           {results.refundedCents > 0 && (
             <p className="text-muted-foreground mt-4 text-sm">
               Reembolsado a tu saldo en Cliply:{" "}
@@ -234,6 +252,54 @@ export default async function CampanaDetallePage({
                 </li>
               ))}
             </ul>
+          )}
+        </section>
+      )}
+
+      {hasResults && (
+        <section
+          className="border-border bg-card rounded-2xl border p-5"
+          aria-labelledby="summary-title"
+        >
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 id="summary-title" className="text-lg font-semibold">
+                Resumen de campaña
+              </h2>
+              <p className="text-muted-foreground text-sm">
+                {summary
+                  ? `${summary.source === "ai" ? "Redactado con IA" : "Resumen automático"} · ${formatDateTime(summary.generatedAt)}`
+                  : "Un análisis en lenguaje simple de cómo va tu campaña y qué mejorar."}
+              </p>
+            </div>
+            <SummaryButton campaignId={campaign.id} hasSummary={Boolean(summary)} />
+          </div>
+          {summary && (
+            <div className="space-y-4 text-sm">
+              <p className="text-base font-medium">{summary.headline}</p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <h3 className="text-muted-foreground mb-2 text-xs font-semibold tracking-wide uppercase">
+                    Lo más importante
+                  </h3>
+                  <ul className="list-disc space-y-1.5 pl-5">
+                    {summary.highlights.map((h) => (
+                      <li key={h}>{h}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h3 className="text-muted-foreground mb-2 text-xs font-semibold tracking-wide uppercase">
+                    Recomendaciones
+                  </h3>
+                  <ul className="list-disc space-y-1.5 pl-5">
+                    {summary.recommendations.map((r) => (
+                      <li key={r}>{r}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
           )}
         </section>
       )}
