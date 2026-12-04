@@ -29,13 +29,13 @@ export const DEPOSIT_STATUS_LABELS: Record<DepositStatus, string> = {
 
 /**
  * Transiciones permitidas. ACTIVE solo se alcanza al confirmar un depósito (admin).
- * Cancelar una campaña con dinero en escrow (ACTIVE/PAUSED) incluye reembolso: llega en la fase 5.
+ * Cerrar (COMPLETED) o cancelar una campaña con escrow devuelve el saldo al anunciante.
  */
 const TRANSITIONS: Record<CampaignStatus, CampaignStatus[]> = {
   DRAFT: ["PENDING_FUNDING", "CANCELLED"],
   PENDING_FUNDING: ["DRAFT", "ACTIVE", "CANCELLED"],
-  ACTIVE: ["PAUSED", "COMPLETED"],
-  PAUSED: ["ACTIVE", "COMPLETED"],
+  ACTIVE: ["PAUSED", "COMPLETED", "CANCELLED"],
+  PAUSED: ["ACTIVE", "COMPLETED", "CANCELLED"],
   COMPLETED: [],
   CANCELLED: [],
 };

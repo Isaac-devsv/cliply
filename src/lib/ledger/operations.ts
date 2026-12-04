@@ -23,6 +23,7 @@ import type { LedgerClient, Posting, PostResult } from "./types";
  *  Retiro pagado     PAYOUTS_PENDING   → EXTERNAL
  *  Retiro rechazado  PAYOUTS_PENDING   → CLIPPER_AVAILABLE
  *  Reembolso         CAMPAIGN_ESCROW   → ADVERTISER_CASH
+ *  Reembolso tardío  CAMPAIGN_ESCROW   → ADVERTISER_CASH (ganancia anulada tras el cierre)
  */
 
 export const ledgerKeys = {
@@ -35,6 +36,7 @@ export const ledgerKeys = {
   payoutPaid: (payoutId: string) => `payout-paid:${payoutId}`,
   payoutRejected: (payoutId: string) => `payout-rejected:${payoutId}`,
   refund: (campaignId: string) => `refund:${campaignId}`,
+  refundVoided: (earningId: string) => `refund-voided:${earningId}`,
 };
 
 function positive(name: string, cents: number) {
@@ -274,4 +276,28 @@ export async function refundCampaignEscrow(
       tx,
     );
   });
+}
+
+/**
+ * Una ganancia anulada después del cierre devuelve su bruto al escrow de una campaña ya
+ * reembolsada: ese monto vuelve también al anunciante, con su propia clave de idempotencia.
+ */
+export async function refundVoidedEarning(
+  input: { earningId: string; campaignId: string; advertiserId: string; amountCents: number },
+  client: LedgerClient = db,
+): Promise<PostResult> {
+  positive("El reembolso", input.amountCents);
+  return postTransaction(
+    {
+      type: "REFUND",
+      idempotencyKey: ledgerKeys.refundVoided(input.earningId),
+      reference: input.campaignId,
+      metadata: { earningId: input.earningId },
+      postings: [
+        { account: accounts.campaignEscrow(input.campaignId), amountCents: -input.amountCents },
+        { account: accounts.advertiserCash(input.advertiserId), amountCents: input.amountCents },
+      ],
+    },
+    client,
+  );
 }

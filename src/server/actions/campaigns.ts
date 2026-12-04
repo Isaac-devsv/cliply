@@ -15,6 +15,7 @@ import {
 import { rateLimit } from "@/lib/rate-limit";
 import {
   cancelUnfundedCampaign,
+  closeCampaign,
   createCampaign,
   deleteDraft,
   pauseCampaign,
@@ -122,6 +123,16 @@ export async function resumeCampaignAction(_p: ActionState, fd: FormData) {
 }
 export async function cancelCampaignAction(_p: ActionState, fd: FormData) {
   return statusAction(fd, cancelUnfundedCampaign, "campaign.cancel", "Campaña cancelada");
+}
+
+export async function cancelActiveCampaignAction(_p: ActionState, fd: FormData) {
+  return statusAction(
+    fd,
+    (id, advertiserId) =>
+      closeCampaign({ campaignId: id, advertiserId, actorId: advertiserId, to: "CANCELLED" }),
+    "campaign.cancel_active",
+    "Campaña cancelada. El saldo sin usar volvió a tu saldo en Cliply.",
+  );
 }
 
 export async function deleteCampaignAction(_p: ActionState, fd: FormData): Promise<ActionState> {

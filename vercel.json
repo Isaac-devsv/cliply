@@ -1,0 +1,7 @@
+{
+  "crons": [
+    { "path": "/api/cron/snapshots", "schedule": "0 */6 * * *" },
+    { "path": "/api/cron/close", "schedule": "15 6 * * *" },
+    { "path": "/api/cron/release", "schedule": "30 6 * * *" }
+  ]
+}

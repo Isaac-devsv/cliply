@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
+  cancelActiveCampaignAction,
   cancelCampaignAction,
   deleteCampaignAction,
   pauseCampaignAction,
@@ -12,7 +13,7 @@ import {
 } from "@/server/actions/campaigns";
 import { initialActionState, type ActionState } from "@/server/actions/types";
 
-type Kind = "pause" | "resume" | "cancel" | "delete";
+type Kind = "pause" | "resume" | "cancel" | "cancelActive" | "delete";
 
 const CONFIG: Record<
   Kind,
@@ -30,6 +31,13 @@ const CONFIG: Record<
     label: "Cancelar campaña",
     variant: "ghost",
     confirm: "¿Cancelar esta campaña? No se podrá reactivar.",
+  },
+  cancelActive: {
+    action: cancelActiveCampaignAction,
+    label: "Cancelar campaña",
+    variant: "ghost",
+    confirm:
+      "¿Cancelar esta campaña? Dejará de pagar vistas y el saldo sin usar del escrow volverá a tu saldo en Cliply. Las ganancias ya generadas se pagan a los cliperos.",
   },
   delete: {
     action: deleteCampaignAction,
@@ -60,7 +68,11 @@ export function CampaignActionButton({ kind, campaignId }: { kind: Kind; campaig
       <Button
         type="submit"
         variant={cfg.variant}
-        className={kind === "cancel" || kind === "delete" ? "text-destructive h-10" : "h-10"}
+        className={
+          kind === "cancel" || kind === "cancelActive" || kind === "delete"
+            ? "text-destructive h-10"
+            : "h-10"
+        }
         disabled={pending}
       >
         {pending && <Loader2 className="animate-spin" />}

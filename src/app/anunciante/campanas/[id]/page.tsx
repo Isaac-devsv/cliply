@@ -13,6 +13,7 @@ import { formatDate, formatDateTime } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { formatNumber, formatUSD } from "@/lib/money";
 import { VERTICAL_LABELS } from "@/lib/validation/auth";
+import { getCampaignResults } from "@/server/campaigns/results";
 import { getFundingStatus } from "@/server/campaigns/service";
 
 export const metadata: Metadata = { title: "Campaña" };
@@ -34,7 +35,11 @@ export default async function CampanaDetallePage({
   });
   if (!campaign) notFound();
 
-  const funding = await getFundingStatus(campaign);
+  const [funding, results] = await Promise.all([
+    getFundingStatus(campaign),
+    getCampaignResults(campaign.id),
+  ]);
+  const hasResults = ["ACTIVE", "PAUSED", "COMPLETED", "CANCELLED"].includes(campaign.status);
   const editable = isEditable(campaign.status, Boolean(funding.pendingDeposit));
   const brief = briefSchema.safeParse(campaign.aiBrief);
   const lastRejected = campaign.deposits.find((d) => d.status === "FAILED");
@@ -69,6 +74,9 @@ export default async function CampanaDetallePage({
           )}
           {campaign.status === "PAUSED" && (
             <CampaignActionButton kind="resume" campaignId={campaign.id} />
+          )}
+          {(campaign.status === "ACTIVE" || campaign.status === "PAUSED") && (
+            <CampaignActionButton kind="cancelActive" campaignId={campaign.id} />
           )}
           {campaign.status === "DRAFT" && campaign.deposits.length === 0 && (
             <CampaignActionButton kind="delete" campaignId={campaign.id} />
@@ -162,14 +170,71 @@ export default async function CampanaDetallePage({
         )}
       </section>
 
-      {/* Métricas (se llenan en las siguientes fases) */}
-      {(campaign.status === "ACTIVE" || campaign.status === "PAUSED") && (
-        <section className="border-border bg-card rounded-2xl border border-dashed p-5 text-sm">
-          <h2 className="mb-1 text-lg font-semibold">Resultados</h2>
-          <p className="text-muted-foreground">
-            Aún no hay clips aprobados. Cuando los cliperos publiquen, verás aquí las vistas
-            verificadas, el gasto y el CPM efectivo.
-          </p>
+      {hasResults && (
+        <section
+          className="border-border bg-card rounded-2xl border p-5"
+          aria-labelledby="results-title"
+        >
+          <h2 id="results-title" className="mb-4 text-lg font-semibold">
+            Resultados
+          </h2>
+          <dl className="grid gap-4 text-sm sm:grid-cols-4">
+            <div>
+              <dt className="text-muted-foreground text-xs">Gastado</dt>
+              <dd className="font-heading text-xl font-semibold tabular-nums">
+                {formatUSD(results.spentCents)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground text-xs">Vistas verificadas pagadas</dt>
+              <dd className="font-heading text-xl font-semibold tabular-nums">
+                {formatNumber(results.paidViews)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground text-xs">CPM efectivo</dt>
+              <dd className="font-heading text-xl font-semibold tabular-nums">
+                {results.effectiveCpmCents === null ? "—" : formatUSD(results.effectiveCpmCents)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground text-xs">Clips aprobados</dt>
+              <dd className="font-heading text-xl font-semibold tabular-nums">
+                {results.clips.length}
+              </dd>
+            </div>
+          </dl>
+          {results.refundedCents > 0 && (
+            <p className="text-muted-foreground mt-4 text-sm">
+              Reembolsado a tu saldo en Cliply:{" "}
+              <strong className="text-foreground">{formatUSD(results.refundedCents)}</strong>
+            </p>
+          )}
+          {results.clips.length === 0 ? (
+            <p className="text-muted-foreground mt-4 text-sm">
+              Aún no hay clips aprobados. Cuando los cliperos publiquen, verás aquí sus vistas
+              verificadas.
+            </p>
+          ) : (
+            <ul className="divide-border mt-4 divide-y text-sm">
+              {results.clips.map((c) => (
+                <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                  <a
+                    href={c.videoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="min-w-0 truncate underline underline-offset-4"
+                  >
+                    @{c.username}
+                  </a>
+                  <span className="text-muted-foreground tabular-nums">
+                    {formatNumber(c.views)} vistas
+                  </span>
+                  <span className="font-medium tabular-nums">{formatUSD(c.spentCents)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       )}
 

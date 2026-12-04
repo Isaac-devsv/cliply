@@ -217,3 +217,53 @@ cuenta como EXPIRED si la renovación falla.
 Todas las transiciones bloquean la fila (`FOR UPDATE`), validan el estado actual y escriben en `AuditLog`.
 La moderación (`src/lib/ai/moderation.ts`) usa salida estructurada con Zod; la recomendación de la IA es solo
 informativa y nunca aprueba por sí sola.
+
+## Verificación de vistas y dinero (fase 5)
+
+### Jobs (`src/server/jobs`)
+
+| Job         | Frecuencia | Qué hace                                                                                |
+| ----------- | ---------- | --------------------------------------------------------------------------------------- |
+| `snapshots` | cada 6 h   | `captureSnapshots` (API de TikTok o mock, 20 videos por llamada) + `processAllEarnings` |
+| `close`     | diario     | `closeExpiredCampaigns`: COMPLETED + reembolso del escrow                               |
+| `release`   | diario     | `releaseDue`: HOLDING vencidas y sin flags abiertos → AVAILABLE                         |
+
+Se disparan con `GET /api/cron/<job>` (Bearer `CRON_SECRET`) o con `pnpm jobs:run <job>`.
+
+### Ganancia de un periodo
+
+```
+ ViewSnapshot (único por envío y hora)
+   └─▶ processEarning  [bloquea Campaign → Submission]
+         vistas nuevas = snapshot − ya contabilizadas
+         bruto = ⌊total × CPM/1000⌋ − bruto contabilizado, ≤ tope restante, ≤ escrow
+         clipero = bruto × 75 %, plataforma = resto
+         scoreFraud(señales) ─ ≥ 70 ─▶ FraudFlag
+         Earning HOLDING (releaseAt = ahora + HOLD_DAYS)
+         ledger: CAMPAIGN_ESCROW → CLIPPER_HOLDING + PLATFORM_REVENUE
+         escrow = 0 ─▶ campaña COMPLETED
+```
+
+### Flujo completo del dinero
+
+```
+ Anunciante ──depósito──▶ ADVERTISER_CASH ──fondeo──▶ CAMPAIGN_ESCROW
+                                                         │ ganancia
+                              ┌──────────────────────────┴───────────┐
+                              ▼                                      ▼
+                       CLIPPER_HOLDING ──(7 días, sin flags)──▶ CLIPPER_AVAILABLE      PLATFORM_REVENUE
+                              │ anulación (fraude)                   │ retiro
+                              └──▶ CAMPAIGN_ESCROW                   ▼
+                                                              PAYOUTS_PENDING ──pagado──▶ EXTERNAL
+                                                                     └──rechazado──▶ CLIPPER_AVAILABLE
+ Cierre/cancelación: CAMPAIGN_ESCROW ──reembolso──▶ ADVERTISER_CASH
+```
+
+### Pantallas
+
+- Clipero: `/clipero/billetera` (reteniendo, disponible, en proceso, datos de pago, retiro, historial) y vistas y
+  ganancias en `/clipero/clips`.
+- Anunciante: resultados en el detalle de la campaña (gasto, vistas pagadas, CPM efectivo, clips) y cancelación con
+  reembolso.
+- Admin: `/admin/fraude` (liberar o anular), `/admin/retiros` (en proceso, pagado con referencia, rechazar) y
+  herramientas de desarrollo en `/admin`.

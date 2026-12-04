@@ -6,7 +6,7 @@ import { canTransition, isEditable } from "@/lib/campaigns/status";
 import { parseLocalDate } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { DomainError, NotFoundError } from "@/lib/errors";
-import { accounts, getBalance } from "@/lib/ledger";
+import { accounts, getBalance, refundCampaignEscrow, withLedgerTx } from "@/lib/ledger";
 
 /**
  * Servicio de campañas: reglas de negocio + persistencia. Las server actions solo
@@ -181,7 +181,7 @@ export function resumeCampaign(
   );
 }
 
-/** Cancela una campaña sin fondos. Con escrow, la cancelación con reembolso llega en la fase 5. */
+/** Cancela una campaña sin fondos (borrador o pendiente de fondeo). */
 export function cancelUnfundedCampaign(
   campaignId: string,
   advertiserId: string,
@@ -267,4 +267,79 @@ export async function getFundingStatus(
     remainingCents: Math.max(0, campaign.budgetCents - fundedCents),
     pendingDeposit: pending,
   };
+}
+
+/**
+ * Cierra una campaña con escrow (ACTIVE/PAUSED): COMPLETED al terminar su vigencia o
+ * CANCELLED si el anunciante la cancela. El saldo restante del escrow vuelve a la caja del
+ * anunciante en la misma transacción. Las ganancias en retención siguen su curso; si se
+ * anulan después, su monto también vuelve al anunciante. Idempotente.
+ */
+export async function closeCampaign(
+  input: {
+    campaignId: string;
+    to: "COMPLETED" | "CANCELLED";
+    actorId: string | null;
+    /** Si se indica, solo el dueño puede cerrarla. */
+    advertiserId?: string;
+    reason?: string;
+  },
+  client: PrismaClient = db,
+): Promise<{ campaign: Campaign; refundedCents: number }> {
+  return withLedgerTx(client, async (tx) => {
+    await lockCampaign(tx, input.campaignId);
+    const c = input.advertiserId
+      ? await getOwnedCampaign(input.campaignId, input.advertiserId, tx)
+      : await tx.campaign.findUnique({ where: { id: input.campaignId } });
+    if (!c) throw new NotFoundError("La campaña");
+
+    let campaign = c;
+    if (c.status === "ACTIVE" || c.status === "PAUSED") {
+      campaign = await tx.campaign.update({ where: { id: c.id }, data: { status: input.to } });
+    } else if (c.status !== "COMPLETED" && c.status !== "CANCELLED") {
+      throw new DomainError("INVALID_STATUS", "Esta campaña no está activa");
+    }
+    const refund = await refundCampaignEscrow(
+      { campaignId: c.id, advertiserId: c.advertiserId },
+      tx,
+    );
+    const refundedCents = refund?.created
+      ? (refund.transaction.entries.find((e) => e.amountCents > 0)?.amountCents ?? 0)
+      : 0;
+    if (campaign.status !== c.status || refund?.created) {
+      await audit(
+        {
+          actorId: input.actorId,
+          action: input.to === "CANCELLED" ? "campaign.cancel" : "campaign.complete",
+          entity: "Campaign",
+          entityId: c.id,
+          data: {
+            from: c.status,
+            to: campaign.status,
+            refundedCents,
+            reason: input.reason ?? null,
+          },
+        },
+        tx,
+      );
+    }
+    return { campaign, refundedCents };
+  });
+}
+
+/** Cierra las campañas cuya vigencia terminó (job). */
+export async function closeExpiredCampaigns(now: Date = new Date(), client: PrismaClient = db) {
+  const expired = await client.campaign.findMany({
+    where: { status: { in: ["ACTIVE", "PAUSED"] }, endsAt: { lt: now } },
+    select: { id: true },
+  });
+  let refundedCents = 0;
+  for (const { id } of expired) {
+    const r = await closeCampaign(
+      { campaignId: id, to: "COMPLETED", actorId: null, reason: "fin de vigencia" },
+      client,
+    );
+    refundedCents += r.refundedCents;
+  }
+  return { closed: expired.length, refundedCents };
 }

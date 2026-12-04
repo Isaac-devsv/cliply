@@ -41,7 +41,10 @@ export async function GET(req: NextRequest) {
   } catch (e) {
     if (e instanceof DomainError && e.code === "ALREADY_LINKED") return back("ya-vinculada");
     // Solo el código del error: nunca tokens ni la respuesta completa.
-    console.error("[tiktok.callback]", e instanceof TikTokApiError ? e.code : e instanceof Error ? e.name : "error");
+    console.error(
+      "[tiktok.callback]",
+      e instanceof TikTokApiError ? e.code : e instanceof Error ? e.name : "error",
+    );
     return back("error");
   }
 }

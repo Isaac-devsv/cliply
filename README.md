@@ -33,6 +33,12 @@ pnpm dev                      # http://localhost:3000
    marca y envía. La moderación corre en segundo plano (prueba una descripción con "vota por" para ver
    cómo se marca como política).
 6. Como **Admin** → `/admin/revision`: revisa el análisis y aprueba o rechaza con motivo.
+7. Corre los jobs: `pnpm jobs:run snapshots` (o el formulario de herramientas de desarrollo en `/admin`). Se crean
+   ganancias en retención y baja el escrow. Para ver crecer las vistas del mock: `pnpm jobs:run snapshots --advance-hours=24`.
+8. Fuerza la retención: `pnpm jobs:run release --force-release`. El clipero ve su saldo disponible en
+   `/clipero/billetera`, agrega datos de pago y pide un retiro; el admin lo marca pagado en `/admin/retiros`.
+9. El anunciante cancela la campaña (o espera a que venza y corre `pnpm jobs:run close`): el escrow sobrante vuelve
+   a su saldo. `pnpm ledger:check` confirma que el ledger suma 0.
 
 ### IA y pagos
 
@@ -71,8 +77,23 @@ pnpm dev                      # http://localhost:3000
 | `pnpm lint` / `pnpm typecheck`                         | ESLint / TypeScript                       |
 | `pnpm test`                                            | Tests unitarios y de integración (Vitest) |
 | `pnpm ledger:check`                                    | Verifica que el ledger cuadre (suma 0)    |
+| `pnpm jobs:run [snapshots\|close\|release\|all]`       | Corre los jobs en local (ver abajo)       |
 | `pnpm format`                                          | Prettier                                  |
 | `pnpm db:up` / `db:migrate` / `db:reset` / `db:studio` | Base de datos                             |
+
+## Jobs
+
+En producción, Vercel Cron llama a `/api/cron/snapshots` (cada 6 h), `/api/cron/close` y `/api/cron/release`
+(diarios), según `vercel.json`, con `Authorization: Bearer $CRON_SECRET`. Sin `CRON_SECRET` las rutas responden 503.
+En local:
+
+```bash
+pnpm jobs:run                         # todos
+pnpm jobs:run snapshots --advance-hours=24   # simula 24 h después (vistas del mock crecen)
+pnpm jobs:run release --force-release        # ignora la retención (respeta alertas de fraude)
+```
+
+Todos los jobs son idempotentes. Variables: `HOLD_DAYS` (7), `MIN_PAYOUT_CENTS` (2000), `SNAPSHOT_INTERVAL_HOURS` (6).
 
 ## Tests
 

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth/guards";
 import { formatDateTime } from "@/lib/dates";
 import { db } from "@/lib/db";
+import { formatNumber, formatUSD } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Mis clips" };
 export const dynamic = "force-dynamic";
@@ -17,7 +18,11 @@ export default async function MisClipsPage() {
   const submissions = await db.submission.findMany({
     where: { clipperId: user.id },
     orderBy: { submittedAt: "desc" },
-    include: { campaign: { select: { id: true, title: true } } },
+    include: {
+      campaign: { select: { id: true, title: true } },
+      snapshots: { orderBy: { capturedAt: "desc" }, take: 1 },
+      earnings: { where: { status: { not: "VOIDED" } }, select: { clipperCents: true } },
+    },
     take: 200,
   });
 
@@ -62,11 +67,26 @@ export default async function MisClipsPage() {
               {s.status === "REJECTED" && s.rejectionReason && (
                 <p className="text-destructive text-sm">Motivo: {s.rejectionReason}</p>
               )}
-              {s.status === "APPROVED" && (
-                <p className="text-muted-foreground text-sm">
-                  Aprobado: sus vistas se verifican periódicamente con TikTok.
-                </p>
-              )}
+              {s.status === "APPROVED" &&
+                (s.snapshots[0] ? (
+                  <p className="text-sm">
+                    <span className="font-medium tabular-nums">
+                      {formatNumber(s.snapshots[0].viewCount)}
+                    </span>{" "}
+                    vistas verificadas · ganado{" "}
+                    <span className="font-medium tabular-nums">
+                      {formatUSD(s.earnings.reduce((a, e) => a + e.clipperCents, 0))}
+                    </span>
+                    <span className="text-muted-foreground">
+                      {" "}
+                      · actualizado {formatDateTime(s.snapshots[0].capturedAt)}
+                    </span>
+                  </p>
+                ) : (
+                  <p className="text-muted-foreground text-sm">
+                    Aprobado: verificaremos sus vistas con TikTok en las próximas horas.
+                  </p>
+                ))}
             </li>
           ))}
         </ul>
