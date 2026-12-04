@@ -3,13 +3,14 @@ import { db } from "@/lib/db";
 import type { TikTokClient } from "@/lib/tiktok/types";
 import { closeExpiredCampaigns } from "@/server/campaigns/service";
 import { captureSnapshots, processAllEarnings, releaseDue } from "@/server/earnings/service";
+import { pruneRateLimits } from "@/server/rate-limit";
 
 /**
  * Jobs programados. Todos son idempotentes: se pueden correr en paralelo o repetir sin
  * pagar dos veces (snapshots únicos por hora, ganancias únicas por snapshot, claves del ledger).
  *
  *  snapshots  cada 6 h  → vistas + ganancias (y COMPLETED si se agota el escrow)
- *  close      diario    → cierra campañas vencidas y reembolsa el escrow
+ *  close      diario    → cierra campañas vencidas, reembolsa el escrow y limpia límites viejos
  *  release    diario    → libera ganancias con la retención vencida y sin flags
  */
 
@@ -37,6 +38,7 @@ export async function runJob(name: JobName, opts: JobOptions, client: PrismaClie
   }
   if (name === "close" || name === "all") {
     out.close = await closeExpiredCampaigns(now, client);
+    out.rateLimitsPruned = await pruneRateLimits(now, client);
   }
   if (name === "release" || name === "all") {
     out.release = await releaseDue({ now, ignoreHold: opts.ignoreHold }, client);

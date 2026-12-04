@@ -6,6 +6,8 @@ import { signIn, signOut } from "@/lib/auth";
 import { safeCallbackUrl } from "@/lib/auth/roles";
 import { devLoginEnabled, googleEnabled } from "@/lib/env";
 import { signInSchema } from "@/lib/validation/auth";
+import { limit } from "@/server/rate-limit";
+import { clientIp } from "@/server/request";
 import type { ActionState } from "./types";
 
 function continueUrl(callbackUrl?: string) {
@@ -23,6 +25,18 @@ export async function signInWithEmailAction(
   });
   if (!parsed.success) {
     return { ok: false, fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  }
+  // Evita inundar correos ajenos con enlaces y el abuso del SMTP.
+  const ip = await clientIp();
+  const email = parsed.data.email.toLowerCase();
+  if (
+    !(await limit(`signin:ip:${ip}`, 20, 15 * 60_000)) ||
+    !(await limit(`signin:email:${email}`, 5, 15 * 60_000))
+  ) {
+    return {
+      ok: false,
+      message: "Demasiados intentos. Espera unos minutos y vuelve a intentarlo.",
+    };
   }
   try {
     await signIn("nodemailer", {

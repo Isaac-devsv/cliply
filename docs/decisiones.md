@@ -118,3 +118,10 @@ Registro de decisiones tomadas cuando la especificación era ambigua. Regla: ant
 84. **Resumen de campaña (IA #3)**: botón en el detalle de la campaña del anunciante. La IA recibe métricas ya calculadas (gasto, vistas pagadas, CPM efectivo, clips por estado, top clips, vistas por día) y solo redacta: titular, 2–4 puntos clave y 2–3 recomendaciones. Sin API key o si falla, resumen determinista con las mismas cifras. Se guarda en `Campaign.aiSummary` y se reutiliza 10 minutos (controla costo); límite de 20 por hora por anunciante.
 85. **Paneles con vistas por día**: clipero (sus clips), anunciante (todas sus campañas y cada campaña) y admin (toda la plataforma), 14 días.
 86. **Admin → Usuarios**: búsqueda por correo, nombre o código, filtro por rol y lista de solicitudes de eliminación pendientes.
+
+## Seguridad
+
+87. **Límite de frecuencia en Postgres** (`RateLimitBucket`, ventana fija, una sentencia atómica). El límite en memoria queda como respaldo si la base falla. Limpieza diaria en el job `close`.
+88. **Encabezados de seguridad globales** en `next.config.ts` (CSP, HSTS en producción, etc.). CSP con `'unsafe-inline'` en scripts por la hidratación de Next (sin nonce) — ver `docs/seguridad.md`.
+89. **Sesiones JWT de 7 días** (antes 30), renovadas a diario; los roles se leen de la base en cada request.
+90. **Dependencias**: nodemailer 10 y overrides de pnpm para dependencias transitivas vulnerables de Next y Prisma.

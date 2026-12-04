@@ -1,5 +1,5 @@
 import { getCurrentUser } from "@/lib/auth/guards";
-import { rateLimit } from "@/lib/rate-limit";
+import { limit } from "@/server/rate-limit";
 import { exportUserData } from "@/server/account/service";
 
 export const dynamic = "force-dynamic";
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return new Response("No autenticado", { status: 401 });
-  if (!rateLimit(`export:${user.id}`, 5, 3_600_000)) {
+  if (!(await limit(`export:${user.id}`, 5, 3_600_000))) {
     return new Response("Demasiadas descargas. Prueba más tarde.", { status: 429 });
   }
   const data = await exportUserData(user.id);

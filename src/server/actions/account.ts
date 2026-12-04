@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { deletionSchema, privacySchema, profileSchema } from "@/lib/account/schema";
 import { assertUser } from "@/lib/auth/guards";
-import { rateLimit } from "@/lib/rate-limit";
+import { limit } from "@/server/rate-limit";
 import { requestAccountDeletion, updatePrivacy, updateProfile } from "@/server/account/service";
 import { toActionError } from "./errors";
 import type { ActionState } from "./types";
@@ -15,6 +15,9 @@ export async function updateProfileAction(
 ): Promise<ActionState> {
   try {
     const user = await assertUser();
+    if (!(await limit(`profile:${user.id}`, 30, 60 * 60_000))) {
+      return { ok: false, message: "Demasiados cambios seguidos. Intenta en un rato." };
+    }
     const parsed = profileSchema.safeParse({
       name: formData.get("name") ?? "",
       bio: formData.get("bio") ?? "",
@@ -49,7 +52,7 @@ export async function requestDeletionAction(
 ): Promise<ActionState> {
   try {
     const user = await assertUser();
-    if (!rateLimit(`deletion:${user.id}`, 3, 3_600_000))
+    if (!(await limit(`deletion:${user.id}`, 3, 3_600_000)))
       return { ok: false, message: "Demasiados intentos. Prueba más tarde." };
     const parsed = deletionSchema.safeParse({
       confirm: formData.get("confirm"),

@@ -6,6 +6,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { assertRole } from "@/lib/auth/guards";
 import { getTikTokClient, tiktokLiveConfigured } from "@/lib/tiktok";
+import { limit } from "@/server/rate-limit";
 import { connectMockAccount, disconnectTikTok } from "@/server/tiktok/accounts";
 import { toActionError } from "./errors";
 import type { ActionState } from "./types";
@@ -16,6 +17,9 @@ export async function connectTikTokAction(): Promise<ActionState> {
   let authorizeUrl: string | null = null;
   try {
     const user = await assertRole("CLIPPER");
+    if (!(await limit(`tiktok-connect:${user.id}`, 10, 60 * 60_000))) {
+      return { ok: false, message: "Demasiados intentos de conexión. Intenta en un rato." };
+    }
     const tiktok = getTikTokClient();
     if (tiktok.mode === "mock") {
       await connectMockAccount(user.id);

@@ -6,7 +6,7 @@ import { assertRole } from "@/lib/auth/guards";
 import { env } from "@/lib/env";
 import { parseUSDToCents } from "@/lib/money";
 import { payoutDetailsSchema } from "@/lib/payouts/schema";
-import { rateLimit } from "@/lib/rate-limit";
+import { limit } from "@/server/rate-limit";
 import { createPayoutRequest, savePayoutMethod } from "@/server/payouts/service";
 import { toActionError } from "./errors";
 import type { ActionState } from "./types";
@@ -14,6 +14,12 @@ import type { ActionState } from "./types";
 export async function savePayoutMethodAction(_p: ActionState, fd: FormData): Promise<ActionState> {
   try {
     const user = await assertRole("CLIPPER");
+    if (!(await limit(`payout-method:${user.id}`, 5, 60 * 60_000))) {
+      return {
+        ok: false,
+        message: "Cambiaste tus datos de pago muchas veces. Intenta en una hora.",
+      };
+    }
     const raw = Object.fromEntries(
       [
         "method",
@@ -57,7 +63,7 @@ export async function requestPayoutAction(_p: ActionState, fd: FormData): Promis
         fieldErrors: { amount: ["Monto inválido"] },
       };
     }
-    if (!rateLimit(`payout:${user.id}`, 5, 10 * 60_000)) {
+    if (!(await limit(`payout:${user.id}`, 5, 10 * 60_000))) {
       return { ok: false, message: "Demasiados intentos. Espera unos minutos." };
     }
     await createPayoutRequest({ clipperId: user.id, amountCents, minCents: env.MIN_PAYOUT_CENTS });

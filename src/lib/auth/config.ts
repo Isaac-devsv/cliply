@@ -12,7 +12,8 @@ export const authConfig = {
     verifyRequest: "/ingresar/verificar",
     error: "/ingresar",
   },
-  session: { strategy: "jwt" },
+  // Sesiones de 7 días; los roles se leen frescos de la base en cada request.
+  session: { strategy: "jwt", maxAge: 7 * 24 * 60 * 60, updateAge: 24 * 60 * 60 },
   providers: [],
   callbacks: {
     authorized({ auth, request }) {

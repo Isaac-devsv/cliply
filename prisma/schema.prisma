@@ -459,3 +459,14 @@ model AuditLog {
 
   @@index([entity, entityId])
 }
+
+// ─── Seguridad ──────────────────────────────────────────
+
+/// Límite de frecuencia compartido entre instancias (ventana fija por clave).
+model RateLimitBucket {
+  key         String   @id
+  windowStart DateTime
+  count       Int
+
+  @@index([windowStart])
+}

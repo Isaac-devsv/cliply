@@ -13,7 +13,7 @@ import {
   campaignInputSchema,
   campaignIntentSchema,
 } from "@/lib/campaigns/schema";
-import { rateLimit } from "@/lib/rate-limit";
+import { limit } from "@/server/rate-limit";
 import {
   cancelUnfundedCampaign,
   closeCampaign,
@@ -52,7 +52,7 @@ export async function generateBriefAction(payload: unknown): Promise<BriefAction
         fieldErrors: z.flattenError(parsed.error).fieldErrors,
       };
     }
-    if (!rateLimit(`brief:${user.id}`, 10, 10 * 60_000)) {
+    if (!(await limit(`brief:${user.id}`, 10, 10 * 60_000))) {
       return { ok: false, message: "Generaste muchos briefs seguidos. Espera unos minutos." };
     }
     const result = await generateBrief(parsed.data, getBriefModel(), (e) =>
@@ -158,7 +158,7 @@ export async function submitDepositAction(_p: ActionState, fd: FormData): Promis
         fieldErrors: { proof: ["Adjunta el comprobante de la transferencia"] },
       };
     }
-    if (!rateLimit(`deposit:${user.id}`, 10, 10 * 60_000)) {
+    if (!(await limit(`deposit:${user.id}`, 10, 10 * 60_000))) {
       return { ok: false, message: "Demasiados intentos. Espera unos minutos." };
     }
     const proofUrl = await saveProof(file);
@@ -178,7 +178,7 @@ export async function generateSummaryAction(_p: ActionState, fd: FormData): Prom
   try {
     const user = await assertRole("ADVERTISER");
     const { campaignId } = summarySchema.parse({ campaignId: fd.get("campaignId") });
-    if (!rateLimit(`summary:${user.id}`, 20, 3_600_000)) {
+    if (!(await limit(`summary:${user.id}`, 20, 3_600_000))) {
       return { ok: false, message: "Generaste muchos resúmenes. Intenta en un rato." };
     }
     const { cached } = await generateCampaignSummary(

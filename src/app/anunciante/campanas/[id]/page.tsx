@@ -18,6 +18,7 @@ import { VERTICAL_LABELS } from "@/lib/validation/auth";
 import { getCampaignResults } from "@/server/campaigns/results";
 import { getFundingStatus } from "@/server/campaigns/service";
 import { readSummary } from "@/server/campaigns/summary";
+import { safeVideoHref } from "@/lib/tiktok/url";
 import { getDailyViews } from "@/server/stats/service";
 
 export const metadata: Metadata = { title: "Campaña" };
@@ -238,7 +239,7 @@ export default async function CampanaDetallePage({
               {results.clips.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                   <a
-                    href={c.videoUrl}
+                    href={safeVideoHref(c.videoUrl)}
                     target="_blank"
                     rel="noopener noreferrer nofollow"
                     className="min-w-0 truncate underline underline-offset-4"

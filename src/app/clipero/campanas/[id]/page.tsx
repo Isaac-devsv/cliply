@@ -12,6 +12,7 @@ import { db } from "@/lib/db";
 import { applyBps, formatNumber, formatUSD } from "@/lib/money";
 import { getTikTokClient } from "@/lib/tiktok";
 import { VERTICAL_LABELS } from "@/lib/validation/auth";
+import { safeVideoHref } from "@/lib/tiktok/url";
 import { SubmitClipForm } from "./submit-form";
 
 export const metadata: Metadata = { title: "Campaña" };
@@ -176,7 +177,7 @@ export default async function CampanaClipperPage({ params }: { params: Promise<{
             {submissions.map((s) => (
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                 <a
-                  href={s.videoUrl}
+                  href={safeVideoHref(s.videoUrl)}
                   target="_blank"
                   rel="noopener noreferrer nofollow"
                   className="min-w-0 truncate underline underline-offset-4"

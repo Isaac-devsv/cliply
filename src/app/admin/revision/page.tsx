@@ -8,6 +8,7 @@ import { requireRole } from "@/lib/auth/guards";
 import { formatDateTime } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { formatNumber } from "@/lib/money";
+import { safeVideoHref } from "@/lib/tiktok/url";
 import { SubmissionReview } from "./submission-review";
 
 export const metadata: Metadata = { title: "Revisión de clips" };
@@ -94,7 +95,7 @@ export default async function RevisionPage() {
                       </div>
                     </dl>
                     <a
-                      href={s.videoUrl}
+                      href={safeVideoHref(s.videoUrl)}
                       target="_blank"
                       rel="noopener noreferrer nofollow"
                       className="inline-flex items-center gap-1 text-sm font-medium underline underline-offset-4"

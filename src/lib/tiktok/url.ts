@@ -37,3 +37,18 @@ export function videoIdTimestamp(videoId: string): number | null {
 export function makeVideoId(unixSeconds: number, salt: number): string {
   return ((BigInt(Math.floor(unixSeconds)) << 32n) | BigInt(salt >>> 0)).toString();
 }
+
+/**
+ * Enlace a un video apto para un `href`: solo https y dominios de TikTok. Defensa en
+ * profundidad contra `javascript:` u otros esquemas si un dato llegara alterado.
+ */
+export function safeVideoHref(url: string): string | undefined {
+  try {
+    const u = new URL(url);
+    if (u.protocol !== "https:") return undefined;
+    const host = u.hostname.toLowerCase();
+    return host === "tiktok.com" || host.endsWith(".tiktok.com") ? u.toString() : undefined;
+  } catch {
+    return undefined;
+  }
+}

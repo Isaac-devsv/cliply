@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth/guards";
 import { formatDateTime } from "@/lib/dates";
 import { db } from "@/lib/db";
+import { safeVideoHref } from "@/lib/tiktok/url";
 import { formatNumber, formatUSD } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Mis clips" };
@@ -55,7 +56,7 @@ export default async function MisClipsPage() {
               </div>
               <p className="text-muted-foreground flex flex-wrap gap-x-3 text-sm">
                 <a
-                  href={s.videoUrl}
+                  href={safeVideoHref(s.videoUrl)}
                   target="_blank"
                   rel="noopener noreferrer nofollow"
                   className="underline underline-offset-4"

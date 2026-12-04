@@ -6,7 +6,7 @@ import { z } from "zod";
 import { describeAiError, aiModel } from "@/lib/ai/client";
 import { getModerationModel } from "@/lib/ai/moderation-model";
 import { assertRole } from "@/lib/auth/guards";
-import { rateLimit } from "@/lib/rate-limit";
+import { limit } from "@/server/rate-limit";
 import { getTikTokClient } from "@/lib/tiktok";
 import {
   approveSubmission,
@@ -66,7 +66,7 @@ export async function submitClipAction(_p: ActionState, fd: FormData): Promise<A
         fieldErrors,
       };
     }
-    if (!rateLimit(`submit:${user.id}`, 20, 60 * 60_000)) {
+    if (!(await limit(`submit:${user.id}`, 20, 60 * 60_000))) {
       return { ok: false, message: "Enviaste muchos clips seguidos. Espera un rato." };
     }
     const sub = await createSubmission(
@@ -126,7 +126,7 @@ export async function reanalyzeSubmissionAction(
   try {
     const admin = await assertRole("ADMIN");
     const submissionId = idSchema.parse(fd.get("submissionId"));
-    if (!rateLimit(`reanalyze:${admin.id}`, 30, 10 * 60_000)) {
+    if (!(await limit(`reanalyze:${admin.id}`, 30, 10 * 60_000))) {
       return { ok: false, message: "Demasiados reanálisis seguidos. Espera unos minutos." };
     }
     await requeueForModeration({ submissionId, adminId: admin.id });

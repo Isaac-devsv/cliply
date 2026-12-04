@@ -36,7 +36,9 @@ export function truncateToHour(d: Date): Date {
   return new Date(Math.floor(d.getTime() / HOUR) * HOUR);
 }
 
-async function lockRow(tx: Prisma.TransactionClient, table: string, id: string) {
+type LockableTable = "Campaign" | "Submission" | "Earning" | "FraudFlag";
+
+async function lockRow(tx: Prisma.TransactionClient, table: LockableTable, id: string) {
   // `table` es siempre un literal interno, nunca entrada del usuario.
   await tx.$queryRawUnsafe(`SELECT id FROM "${table}" WHERE id = $1 FOR UPDATE`, id);
 }

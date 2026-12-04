@@ -7,6 +7,7 @@ import { formatDate, formatDateTime } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { FRAUD_THRESHOLD } from "@/lib/earnings/fraud";
 import { formatNumber, formatUSD } from "@/lib/money";
+import { safeVideoHref } from "@/lib/tiktok/url";
 import { FlagReview } from "./flag-review";
 
 export const metadata: Metadata = { title: "Fraude" };
@@ -112,7 +113,7 @@ export default async function FraudePage() {
                       </p>
                     )}
                     <a
-                      href={s.videoUrl}
+                      href={safeVideoHref(s.videoUrl)}
                       target="_blank"
                       rel="noopener noreferrer nofollow"
                       className="inline-flex items-center gap-1 text-sm font-medium underline underline-offset-4"
