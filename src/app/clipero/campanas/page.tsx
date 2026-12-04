@@ -40,7 +40,7 @@ export default async function ExplorarPage({
   });
   const now = new Date();
 
-  const [campaigns, mine] = await Promise.all([
+  const [campaigns, mine, tiktok] = await Promise.all([
     db.campaign.findMany({
       where: {
         status: "ACTIVE",
@@ -57,6 +57,7 @@ export default async function ExplorarPage({
       where: { clipperId: user.id },
       _count: { _all: true },
     }),
+    db.socialAccount.count({ where: { clipperId: user.id, platform: "TIKTOK", status: "ACTIVE" } }),
   ]);
   const sentByCampaign = new Map(mine.map((m) => [m.campaignId, m._count._all]));
   const visible = campaigns
@@ -69,6 +70,20 @@ export default async function ExplorarPage({
         title="Explorar campañas"
         description="Ganas lo indicado por cada mil vistas verificadas, hasta el tope por clip."
       />
+      {tiktok === 0 && (
+        <div className="border-brand bg-brand/10 mb-6 flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="text-sm">
+            <p className="font-semibold">Conecta tu TikTok para participar</p>
+            <p className="text-muted-foreground">
+              Es un clic con el login oficial de TikTok: así verificamos que la cuenta es tuya y
+              contamos tus vistas reales. Puedes explorar las campañas mientras tanto.
+            </p>
+          </div>
+          <Button asChild className="shrink-0">
+            <Link href="/clipero#tiktok">Conectar TikTok</Link>
+          </Button>
+        </div>
+      )}
       <form method="get" className="mb-6 flex flex-wrap items-end gap-3">
         <div className="space-y-1">
           <label htmlFor="vertical" className="text-sm font-medium">

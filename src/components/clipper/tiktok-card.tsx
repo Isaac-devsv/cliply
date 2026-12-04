@@ -40,6 +40,7 @@ export function TikTokCard({
 
   return (
     <section
+      id="tiktok"
       className="border-border bg-card rounded-2xl border p-5"
       aria-labelledby="tiktok-title"
     >

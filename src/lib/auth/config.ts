@@ -18,7 +18,9 @@ export const authConfig = {
     authorized({ auth, request }) {
       const { pathname } = request.nextUrl;
       const needsAuth =
-        requiredRoleForPath(pathname) !== null || pathname.startsWith("/onboarding");
+        requiredRoleForPath(pathname) !== null ||
+        pathname.startsWith("/onboarding") ||
+        pathname.startsWith("/cuenta");
       if (!needsAuth) return true;
       return Boolean(auth?.user);
     },

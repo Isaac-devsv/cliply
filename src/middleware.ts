@@ -5,5 +5,11 @@ import { authConfig } from "@/lib/auth/config";
 export const { auth: middleware } = NextAuth(authConfig);
 
 export const config = {
-  matcher: ["/anunciante/:path*", "/clipero/:path*", "/admin/:path*", "/onboarding/:path*"],
+  matcher: [
+    "/anunciante/:path*",
+    "/clipero/:path*",
+    "/admin/:path*",
+    "/onboarding/:path*",
+    "/cuenta/:path*",
+  ],
 };

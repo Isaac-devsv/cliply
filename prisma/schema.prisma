@@ -135,6 +135,11 @@ model User {
   image         String?
   roles         Role[]    @default([])
   country       String    @default("SV")
+  /// Código público corto ("C1234567"): se muestra en el perfil y el ranking en vez del correo.
+  publicCode    String    @unique @default(dbgenerated("('C' || lpad((floor(random() * 10000000))::int::text, 7, '0'))"))
+  bio           String?   @db.VarChar(280)
+  /// Privacidad: aparecer (con @ de TikTok y código) en el ranking público de cliperos.
+  showInRanking Boolean   @default(true)
   onboardedAt   DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
