@@ -3,7 +3,7 @@
 Marketplace de clipping para El Salvador: los anunciantes pagan solo por vistas verificadas con la API
 oficial de TikTok y los cliperos ganan por cada mil vistas.
 
-> Estado: **fase 1 (base)**. El README completo (jobs, TikTok live, e2e) llega en la fase 7.
+> Estado: **fase 2 (ledger)**. El README completo (jobs, TikTok live, e2e) llega en la fase 7.
 
 ## Requisitos
 
@@ -32,14 +32,24 @@ pnpm dev                      # http://localhost:3000
 
 ## Scripts
 
-| Script                                                 | Qué hace                 |
-| ------------------------------------------------------ | ------------------------ |
-| `pnpm dev`                                             | Servidor de desarrollo   |
-| `pnpm build`                                           | Build de producción      |
-| `pnpm lint` / `pnpm typecheck`                         | ESLint / TypeScript      |
-| `pnpm test`                                            | Tests unitarios (Vitest) |
-| `pnpm format`                                          | Prettier                 |
-| `pnpm db:up` / `db:migrate` / `db:reset` / `db:studio` | Base de datos            |
+| Script                                                 | Qué hace                                  |
+| ------------------------------------------------------ | ----------------------------------------- |
+| `pnpm dev`                                             | Servidor de desarrollo                    |
+| `pnpm build`                                           | Build de producción                       |
+| `pnpm lint` / `pnpm typecheck`                         | ESLint / TypeScript                       |
+| `pnpm test`                                            | Tests unitarios y de integración (Vitest) |
+| `pnpm ledger:check`                                    | Verifica que el ledger cuadre (suma 0)    |
+| `pnpm format`                                          | Prettier                                  |
+| `pnpm db:up` / `db:migrate` / `db:reset` / `db:studio` | Base de datos                             |
+
+## Tests
+
+`pnpm test` corre los tests unitarios y los de integración. Los de integración usan una base aparte
+(`TEST_DATABASE_URL`, por defecto `cliply_test` en el mismo Postgres de Docker). Antes de correr se aplican las
+migraciones con `prisma migrate deploy`, y cada test vacía las tablas que usa. Necesitas `pnpm db:up` antes.
+
+> En Windows usa `127.0.0.1` en lugar de `localhost` en las URLs de Postgres: `localhost` intenta IPv6
+> primero y abrir conexiones se vuelve muy lento.
 
 ## Documentación
 

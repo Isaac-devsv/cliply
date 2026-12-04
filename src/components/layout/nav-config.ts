@@ -39,7 +39,7 @@ export const NAV: Record<Role, NavItem[]> = {
     { href: "/admin/revision", label: "Revisión", icon: "shield", soon: true },
     { href: "/admin/fraude", label: "Fraude", icon: "flag", soon: true },
     { href: "/admin/retiros", label: "Retiros", icon: "wallet", soon: true },
-    { href: "/admin/ledger", label: "Ledger", icon: "book", soon: true },
+    { href: "/admin/ledger", label: "Ledger", icon: "book" },
     { href: "/admin/usuarios", label: "Usuarios", icon: "users", soon: true },
   ],
 };

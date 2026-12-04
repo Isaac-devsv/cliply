@@ -16,7 +16,8 @@
     "db:migrate": "prisma migrate dev",
     "db:reset": "prisma migrate reset --force",
     "db:studio": "prisma studio",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "ledger:check": "tsx scripts/ledger-check.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",

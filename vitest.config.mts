@@ -1,11 +1,22 @@
 import { defineConfig } from "vitest/config";
 import tsconfigPaths from "vite-tsconfig-paths";
 
+// Los tests de integración usan una base de datos aparte que se resetea en cada corrida.
+const TEST_DATABASE_URL =
+  process.env.TEST_DATABASE_URL ??
+  "postgresql://cliply:cliply@127.0.0.1:5432/cliply_test?schema=public&connect_timeout=30";
+
 export default defineConfig({
   plugins: [tsconfigPaths()],
   test: {
     environment: "node",
-    include: ["tests/unit/**/*.test.ts", "src/**/*.test.ts"],
+    include: ["tests/unit/**/*.test.ts", "tests/integration/**/*.test.ts"],
     setupFiles: ["tests/setup.ts"],
+    globalSetup: ["tests/global-setup.ts"],
+    env: { DATABASE_URL: TEST_DATABASE_URL, NODE_ENV: "test" },
+    // Los tests de integración comparten la base: se ejecutan en serie.
+    fileParallelism: false,
+    testTimeout: 30_000,
+    hookTimeout: 60_000,
   },
 });
