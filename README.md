@@ -34,7 +34,7 @@ Todo pasa por los servicios reales: el ledger cuadra en 0. Con el login de desar
 ### Tu cuenta
 
 El menú de cuenta (al pie de la barra lateral, o el avatar en celular) tiene **Perfil**, **Ajustes**,
-**Privacidad**, **Dinero**, cambio de rol / **Agregar cuenta**, **Modo oscuro** y **Cerrar sesión**.
+**Privacidad**, **Dinero**, cambio de rol / **Agregar cuenta** y **Cerrar sesión**. Cliply solo tiene modo oscuro.
 Cada usuario tiene un código público (`C1234567`) que se usa en el ranking y en soporte en lugar del correo.
 En Privacidad puedes ocultarte del ranking, descargar tus datos (JSON) o pedir la eliminación de la cuenta.
 

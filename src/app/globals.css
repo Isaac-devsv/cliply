@@ -57,52 +57,13 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Cliply: tinta profunda + lima como acento, sobre un fondo cálido casi blanco. */
+/* Cliply solo tiene modo oscuro: estos son los únicos valores. <html> lleva siempre la clase
+   "dark" para que las variantes dark: de los componentes también apliquen. */
 :root {
-  /* Tinta (los fondos del modo oscuro), para secciones oscuras en cualquier modo. */
+  /* Tinta: fondos oscuros de la marca (secciones, tarjetas destacadas). */
   --ink: oklch(0.16 0.015 265);
   --ink-2: oklch(0.2 0.018 265);
   --ink-3: oklch(0.27 0.018 265);
-  --background: oklch(0.985 0.004 95);
-  --foreground: oklch(0.2 0.02 265);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.02 265);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.02 265);
-  --primary: oklch(0.22 0.03 265);
-  --primary-foreground: oklch(0.985 0.004 95);
-  --secondary: oklch(0.955 0.006 95);
-  --secondary-foreground: oklch(0.22 0.03 265);
-  --muted: oklch(0.955 0.006 95);
-  --muted-foreground: oklch(0.47 0.015 265);
-  --accent: oklch(0.95 0.05 125);
-  --accent-foreground: oklch(0.25 0.05 130);
-  --destructive: oklch(0.577 0.215 27);
-  --border: oklch(0.91 0.006 95);
-  --input: oklch(0.89 0.008 95);
-  --ring: oklch(0.6 0.12 130);
-  --brand: oklch(0.89 0.2 125);
-  --brand-foreground: oklch(0.22 0.04 135);
-  --success: oklch(0.55 0.14 150);
-  --warning: oklch(0.72 0.15 75);
-  --viz: oklch(0.52 0.14 140);
-  --chart-1: oklch(0.72 0.19 128);
-  --chart-2: oklch(0.45 0.08 265);
-  --chart-3: oklch(0.65 0.13 220);
-  --chart-4: oklch(0.75 0.15 75);
-  --chart-5: oklch(0.6 0.18 25);
-  --radius: 0.75rem;
-  --sidebar: oklch(0.975 0.005 95);
-  --sidebar-foreground: oklch(0.2 0.02 265);
-  --sidebar-primary: oklch(0.22 0.03 265);
-  --sidebar-primary-foreground: oklch(0.985 0.004 95);
-  --sidebar-accent: oklch(0.945 0.008 95);
-  --sidebar-accent-foreground: oklch(0.22 0.03 265);
-  --sidebar-border: oklch(0.91 0.006 95);
-  --sidebar-ring: oklch(0.6 0.12 130);
-}
-
-.dark {
   --background: oklch(0.16 0.015 265);
   --foreground: oklch(0.97 0.004 95);
   --card: oklch(0.2 0.018 265);
@@ -131,6 +92,7 @@
   --chart-3: oklch(0.7 0.13 220);
   --chart-4: oklch(0.8 0.15 75);
   --chart-5: oklch(0.68 0.18 25);
+  --radius: 0.75rem;
   --sidebar: oklch(0.2 0.018 265);
   --sidebar-foreground: oklch(0.97 0.004 95);
   --sidebar-primary: oklch(0.89 0.2 125);

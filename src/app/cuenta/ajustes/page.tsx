@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { cookies } from "next/headers";
 import { CreditCard, Link2, Palette, ShieldCheck, UserRound } from "lucide-react";
 import { TikTokCard } from "@/components/clipper/tiktok-card";
 import { PageHeader } from "@/components/page-header";
@@ -10,10 +9,8 @@ import { formatDate } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { formatNumber } from "@/lib/money";
 import { PAYOUT_METHOD_LABELS, maskPayoutDetails } from "@/lib/payouts/schema";
-import { THEME_COOKIE, parseTheme } from "@/lib/theme";
 import { getTikTokClient } from "@/lib/tiktok";
 import { getPayoutDetails } from "@/server/payouts/service";
-import { ThemeSwitch } from "./theme-switch";
 
 export const metadata: Metadata = { title: "Ajustes" };
 export const dynamic = "force-dynamic";
@@ -63,7 +60,6 @@ function Item({ label, value, mono }: { label: string; value: string; mono?: boo
 export default async function AjustesPage() {
   const user = await requireUser("/cuenta/ajustes");
   const isClipper = user.roles.includes("CLIPPER");
-  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   const [tiktok, loginAccounts, payout, profile] = await Promise.all([
     isClipper
       ? db.socialAccount.findFirst({
@@ -181,8 +177,7 @@ export default async function AjustesPage() {
           )}
 
           <Section id="preferencias" title="Preferencias">
-            <ThemeSwitch initial={theme} />
-            <p className="text-muted-foreground mt-3 text-xs">
+            <p className="text-muted-foreground text-sm">
               Idioma: español (El Salvador). Moneda: dólares (USD). Horario: America/El_Salvador.
             </p>
           </Section>

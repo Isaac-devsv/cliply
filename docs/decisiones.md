@@ -104,7 +104,7 @@ Registro de decisiones tomadas cuando la especificación era ambigua. Regla: ant
 
 74. **Navegación inspirada en paneles de clipping maduros (revisión de UX de un producto del mismo rubro, solo como referencia de flujo; marca y estilo propios de Cliply).** Escritorio: barra lateral fija con navegación, tarjeta de saldo + "Retirar" (cliperos) y menú de cuenta al pie. Celular: barra superior con saldo y avatar + barra inferior.
 75. **Menú de cuenta** con Perfil, Ajustes, Privacidad; "Tu actividad → Dinero"; "Cambiar de cuenta" (cambio de rol y "Agregar cuenta" = agregar rol); "Preferencias → Modo oscuro"; "Cerrar sesión" en rojo.
-76. **Modo oscuro** en cookie `cliply_theme` (no en la base): el servidor pinta la clase `dark` en `<html>` y no hay parpadeo. Es preferencia del navegador, no de la cuenta.
+76. ~~**Modo oscuro** en cookie `cliply_theme`~~ — reemplazada por la 101: Cliply solo tiene modo oscuro.
 77. **Código público** `User.publicCode` ("C" + 7 dígitos, generado en Postgres, único). Se muestra en perfil, ranking y soporte en lugar del correo o el id interno.
 78. **Ranking de cliperos** por vistas verificadas (último snapshot de cada clip aprobado). Opt-out en Privacidad (`showInRanking`, activo por defecto). Solo muestra @TikTok, código y vistas; nunca ganancias ni correo.
 79. **Sin contraseñas**: el acceso es por enlace mágico o Google, así que Ajustes no tiene "cambiar contraseña". Cambio de correo vía soporte (evita secuestro de cuenta sin verificación doble).
@@ -138,3 +138,7 @@ Registro de decisiones tomadas cuando la especificación era ambigua. Regla: ant
 98. **Información fiscal del anunciante** (persona natural con DUI validado por dígito verificador, o empresa con NIT/NRC), cifrada con AES-256-GCM como un solo bloque; el audit no guarda los datos. Es **requisito para enviar una campaña a fondeo** y para subir el comprobante, porque se necesita para facturar. Se puede crear el borrador sin ella.
 99. **Navegación del anunciante por secciones**: Principal (Inicio), Trabajo (Campañas, Clips, Postulaciones, Nueva campaña), Dinero (Pagos, Información fiscal), Soporte (Cómo funciona). En la barra lateral, una tarjeta "Presupuesto disponible" (escrow de sus campañas activas y pausadas).
 100.  **Avisos al decidir**: en Solicitudes y Postulaciones el aviso se lanza dentro de la acción y no en un efecto, porque la fila sale de la lista al revalidar y el componente se desmonta antes.
+
+## Marca
+
+101. **Solo modo oscuro** (decisión del dueño). La landing y la plataforma usan únicamente la paleta oscura: `<html>` lleva siempre la clase `dark` y los tokens de `:root` son los valores oscuros. Se eliminaron el interruptor de "Modo oscuro" (menú de cuenta y Ajustes), la cookie `cliply_theme` y su acción. La cookie antigua, si existe en un navegador, simplemente se ignora.

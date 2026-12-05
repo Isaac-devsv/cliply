@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif, Inter_Tight } from "next/font/google";
-import { cookies } from "next/headers";
 import { Toaster } from "@/components/ui/sonner";
-import { THEME_COOKIE, parseTheme } from "@/lib/theme";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -30,25 +28,23 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbfaf7" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0d14" },
-  ],
+  // Cliply solo tiene modo oscuro.
+  themeColor: "#0a0d14",
+  colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
 };
 
-export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="es-SV"
-      className={`${geistSans.variable} ${geistMono.variable} ${interTight.variable} ${instrumentSerif.variable}${theme === "dark" ? "dark" : ""}`}
-      style={{ colorScheme: theme }}
+      className={`${geistSans.variable} ${geistMono.variable} ${interTight.variable} ${instrumentSerif.variable} dark`}
+      style={{ colorScheme: "dark" }}
     >
       <body className="min-h-dvh antialiased">
         {children}
-        <Toaster position="top-center" richColors theme={theme} />
+        <Toaster position="top-center" richColors theme="dark" />
       </body>
     </html>
   );

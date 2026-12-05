@@ -1,4 +1,3 @@
-import { cookies } from "next/headers";
 import Link from "next/link";
 import type { Role, User } from "@prisma/client";
 import { ArrowDownToLine, Plus } from "lucide-react";
@@ -7,7 +6,6 @@ import { getBalancesByOwners } from "@/lib/ledger";
 import { Logo } from "@/components/brand/logo";
 import { ROLE_HOME, ROLE_LABELS } from "@/lib/auth/roles";
 import { formatUSD } from "@/lib/money";
-import { THEME_COOKIE, parseTheme } from "@/lib/theme";
 import { getWallet } from "@/server/payouts/service";
 import { AccountMenu } from "./account-menu";
 import { BottomNav, SideNav } from "./app-nav";
@@ -28,7 +26,6 @@ export async function AppShell({
 }) {
   const items = NAV[role];
   const canAddRole = !(user.roles.includes("ADVERTISER") && user.roles.includes("CLIPPER"));
-  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   const wallet = role === "CLIPPER" ? await getWallet(user.id) : null;
   const budgetCents = role === "ADVERTISER" ? await availableBudget(user.id) : null;
   const menu = {
@@ -38,7 +35,6 @@ export async function AppShell({
     activeRole: role,
     moneyHref: MONEY_HREF[role],
     canAddRole,
-    theme,
   };
 
   return (
@@ -50,8 +46,8 @@ export async function AppShell({
         Saltar al contenido
       </a>
 
-      {/* Barra lateral (escritorio): siempre en tinta (clase dark local), como el resto de la marca */}
-      <aside className="dark border-sidebar-border bg-sidebar text-sidebar-foreground fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r md:flex">
+      {/* Barra lateral (escritorio) */}
+      <aside className="border-sidebar-border bg-sidebar text-sidebar-foreground fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r md:flex">
         <div className="flex h-16 items-center justify-between gap-2 px-4">
           <Logo href={ROLE_HOME[role]} className="text-lg" glow />
           <span className="border-border text-muted-foreground rounded-full border px-2.5 py-0.5 font-mono text-[10px] tracking-[0.14em] uppercase">
