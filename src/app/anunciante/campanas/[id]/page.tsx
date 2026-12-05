@@ -20,6 +20,9 @@ import { getFundingStatus } from "@/server/campaigns/service";
 import { readSummary } from "@/server/campaigns/summary";
 import { safeVideoHref } from "@/lib/tiktok/url";
 import { getDailyViews } from "@/server/stats/service";
+import { listApplicationsForAdvertiser } from "@/server/campaigns/applications";
+import { ApplicationList } from "@/components/campaigns/application-list";
+import { Lock } from "lucide-react";
 
 export const metadata: Metadata = { title: "Campaña" };
 export const dynamic = "force-dynamic";
@@ -40,11 +43,15 @@ export default async function CampanaDetallePage({
   });
   if (!campaign) notFound();
 
-  const [funding, results, daily] = await Promise.all([
+  const [funding, results, daily, applications] = await Promise.all([
     getFundingStatus(campaign),
     getCampaignResults(campaign.id),
     getDailyViews({ campaignId: campaign.id }, 14),
+    campaign.confidential
+      ? listApplicationsForAdvertiser(user.id, { campaignId: campaign.id })
+      : Promise.resolve([]),
   ]);
+  const pendingApps = applications.filter((a) => a.status === "PENDING").length;
   const summary = readSummary(campaign.aiSummary);
   const hasResults = ["ACTIVE", "PAUSED", "COMPLETED", "CANCELLED"].includes(campaign.status);
   const editable = isEditable(campaign.status, Boolean(funding.pendingDeposit));
@@ -57,7 +64,19 @@ export default async function CampanaDetallePage({
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-2">
-          <CampaignStatusBadge status={campaign.status} />
+          <div className="flex flex-wrap items-center gap-2">
+            <CampaignStatusBadge status={campaign.status} />
+            {campaign.confidential && (
+              <span className="border-border inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium">
+                <Lock className="size-3" aria-hidden="true" /> Confidencial
+              </span>
+            )}
+            {campaign.politicalContent && (
+              <span className="border-warning/60 bg-warning/15 rounded-md border px-2 py-0.5 text-xs font-medium">
+                Política · revisión reforzada
+              </span>
+            )}
+          </div>
           <h1 className="text-2xl font-bold sm:text-3xl">{campaign.title}</h1>
           <p className="text-muted-foreground">{campaign.objective}</p>
         </div>
@@ -301,6 +320,36 @@ export default async function CampanaDetallePage({
                 </div>
               </div>
             </div>
+          )}
+        </section>
+      )}
+
+      {campaign.confidential && (
+        <section
+          id="postulaciones"
+          className="border-border bg-card scroll-mt-20 rounded-2xl border p-5"
+          aria-labelledby="apps-title"
+        >
+          <h2 id="apps-title" className="text-lg font-semibold">
+            Postulaciones{" "}
+            {pendingApps > 0 && (
+              <span className="bg-warning/20 ml-1 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums">
+                {pendingApps} por revisar
+              </span>
+            )}
+          </h2>
+          <p className="text-muted-foreground mb-2 text-sm">
+            Los cliperos ven «{campaign.publicTitle}». Solo los que admites ven la marca, el
+            material y pueden enviar clips.
+          </p>
+          {applications.length === 0 ? (
+            <p className="text-muted-foreground py-4 text-sm">
+              {campaign.status === "ACTIVE"
+                ? "Todavía no hay postulaciones. Aparecerán aquí apenas un clipero se postule."
+                : "Los cliperos podrán postularse cuando la campaña esté activa."}
+            </p>
+          ) : (
+            <ApplicationList items={applications} />
           )}
         </section>
       )}

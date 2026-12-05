@@ -1,7 +1,8 @@
 /**
- * Datos de demostración: 2 anunciantes, 10 cliperos, 3 campañas fondeadas, clips en
- * varios estados, 10 días de snapshots, ganancias (retenidas y liberadas), un retiro
- * pagado, uno pendiente y una alerta de fraude.
+ * Datos de demostración: 2 anunciantes (con información fiscal), 10 cliperos, 4 campañas
+ * fondeadas (una confidencial con postulaciones), clips en varios estados, 10 días de
+ * snapshots, ganancias (retenidas y liberadas), un retiro pagado, uno pendiente, una alerta
+ * de fraude y 3 solicitudes de beta pendientes (una de campaña electoral).
  *
  * Todo pasa por los servicios reales (ledger incluido), así que el balance de
  * comprobación queda en 0. Uso:  pnpm db:seed            (solo si la base está vacía)
@@ -15,6 +16,10 @@ import { createMockTikTokClient } from "@/lib/tiktok/mock";
 import type { TikTokClient } from "@/lib/tiktok/types";
 import { canonicalVideoUrl, makeVideoId } from "@/lib/tiktok/url";
 import { createCampaign } from "@/server/campaigns/service";
+import { applyToCampaign, decideApplication } from "@/server/campaigns/applications";
+import { saveFiscalInfo } from "@/server/advertiser/fiscal";
+import { submitAccessRequest } from "@/server/access/service";
+import { accessRequestSchema } from "@/lib/access/schema";
 import { confirmDeposit, createDeposit } from "@/server/deposits/service";
 import { captureSnapshots, processAllEarnings, releaseDue } from "@/server/earnings/service";
 import {
@@ -145,6 +150,83 @@ const CAMPAIGNS = [
     cpmCents: 250,
     perClipCapCents: 8_000,
   },
+  {
+    adv: 0,
+    title: "Cuscatleco Live: gira 2027",
+    objective: "Anunciar la gira en vivo del podcast antes del anuncio oficial",
+    description:
+      "Gira de grabaciones en vivo por San Salvador, Santa Ana y San Miguel. El anuncio es confidencial hasta el lanzamiento: usa el material con el logo de la gira.",
+    vertical: "PODCASTER" as const,
+    hashtags: ["#cuscatlecolive", "#podcast"],
+    budgetCents: 30_000,
+    cpmCents: 350,
+    perClipCapCents: 9_000,
+    confidential: {
+      publicTitle: "Anuncio sorpresa de un podcast salvadoreño",
+      publicBrief:
+        "Buscamos cliperos de humor y entretenimiento para un anuncio que aún es secreto. Te compartimos el material y la marca al admitirte.",
+    },
+  },
+];
+
+/** Campaña confidencial (índice 3): [clipero, estado de su postulación]. */
+const APPLICATIONS: [number, "APPROVED" | "PENDING" | "REJECTED"][] = [
+  [3, "APPROVED"],
+  [8, "APPROVED"],
+  [5, "PENDING"],
+  [6, "PENDING"],
+  [9, "REJECTED"],
+];
+
+const NICHES_BY_CLIPPER = [
+  ["Podcast", "Humor", "Emprendimiento"],
+  ["Comida", "Lifestyle"],
+  ["Gaming", "Clips de stream"],
+  ["Humor", "Reacciones", "Farándula"],
+  ["Fútbol", "Deportes"],
+  ["Música", "Baile"],
+  ["Noticias", "Educación"],
+  ["Moda y outfits", "Belleza"],
+  ["Humor", "Música urbana"],
+  ["Viajes", "Comida"],
+];
+
+/** Solicitudes de la beta que esperan revisión (formulario de /beta). */
+const BETA_REQUESTS = [
+  {
+    email: "nuevo.clipero@demo.cliply.local",
+    role: "CLIPPER",
+    name: "Fernando López",
+    niches: ["Gaming", "Humor"],
+    tiktokHandle: "@fercortes.sv",
+    socials: { instagram: "fercortes" },
+    birthDay: "14",
+    birthMonth: "3",
+    birthYear: "2001",
+    birthCountry: "SV",
+    acceptTerms: true,
+  },
+  {
+    email: "tienda@demo.cliply.local",
+    role: "ADVERTISER",
+    name: "Gabriela Ruiz",
+    vertical: "BRAND",
+    companyName: "Tienda Maquilishuat",
+    sector: "Moda y accesorios",
+    pitch: "Ropa hecha en El Salvador para jóvenes",
+    socials: { instagram: "maquilishuat.sv" },
+    acceptTerms: true,
+  },
+  {
+    email: "partido@demo.cliply.local",
+    role: "ADVERTISER",
+    name: "Equipo de campaña",
+    vertical: "POLITICAL",
+    companyName: "Candidatura municipal (demo)",
+    sector: "Política",
+    socials: {},
+    acceptTerms: true,
+  },
 ];
 
 /** [clipero, campaña, días después del inicio, vistas máximas, estado final] */
@@ -162,6 +244,8 @@ const CLIPS: [number, number, number, number, "approved" | "pending" | "rejected
   [7, 2, 3, 9_000, "approved"],
   [4, 2, 4, 15_000, "spike"],
   [8, 2, 7, 0, "pending"],
+  [3, 3, 2, 19_000, "approved"],
+  [8, 3, 3, 27_000, "approved"],
 ];
 
 // ─── Ejecución ───────────────────────────────────────────────────
@@ -170,6 +254,7 @@ async function reset() {
   await db.$executeRawUnsafe(`TRUNCATE TABLE
     "LedgerEntry", "LedgerTransaction", "LedgerAccount",
     "FraudFlag", "Earning", "ViewSnapshot", "Submission", "Deposit", "Payout",
+    "CampaignApplication", "AccessRequest",
     "Campaign", "SocialAccount", "ClipperProfile", "AdvertiserProfile",
     "AuditLog", "Session", "Account", "VerificationToken", "User", "RateLimitBucket", "StoredFile"
     RESTART IDENTITY CASCADE`);
@@ -208,10 +293,29 @@ async function main() {
         },
       }),
     );
+    await saveFiscalInfo(advertisers.at(-1)!.id, {
+      personType: "COMPANY",
+      legalName: `${a.company}, S.A. de C.V.`,
+      incorporationCountry: "SV",
+      taxIdType: "NIT",
+      taxIdNumber: "0614-010190-101-1",
+      nrc: "123456-7",
+      repName: a.name,
+      repDocType: "DUI",
+      repDocNumber: "00000000-0",
+      repPosition: "Representante legal",
+      country: "SV",
+      department: "San Salvador",
+      city: "San Salvador",
+      street: "Colonia Escalón, calle demo 123",
+      email: a.email,
+      phone: "+503 2200-0000",
+      postalCode: undefined,
+    });
   }
 
   const clippers = [];
-  for (const [email, name, handle, followers] of CLIPPERS) {
+  for (const [i, [email, name, handle, followers]] of CLIPPERS.entries()) {
     const u = await db.user.create({
       data: {
         email,
@@ -219,7 +323,14 @@ async function main() {
         roles: ["CLIPPER"],
         onboardedAt: START,
         createdAt: new Date(START.getTime() - 3 * DAY),
-        clipperProfile: { create: {} },
+        clipperProfile: {
+          create: {
+            niches: NICHES_BY_CLIPPER[i] ?? [],
+            tiktokHandle: handle,
+            birthDate: new Date(Date.UTC(1995 + (i % 8), i % 12, 10 + i)),
+            birthCountry: "SV",
+          },
+        },
       },
     });
     const acc = await connectMockAccount(u.id);
@@ -249,6 +360,9 @@ async function main() {
       endDate: toLocalDateInput(addDays(NOW, 25)),
       notPoliticalDeclaration: true,
       aiBrief: null,
+      confidential: "confidential" in c,
+      publicTitle: "confidential" in c && c.confidential ? c.confidential.publicTitle : "",
+      publicBrief: "confidential" in c && c.confidential ? c.confidential.publicBrief : "",
     });
     const created = await createCampaign(adv.id, input, "submit");
     const dep = await createDeposit({
@@ -267,6 +381,23 @@ async function main() {
         data: { startsAt: new Date(START.getTime() - HOUR), createdAt: START },
       }),
     );
+  }
+
+  // Postulaciones a la campaña confidencial.
+  const secret = campaigns[3]!;
+  for (const [ci, status] of APPLICATIONS) {
+    const app = await applyToCampaign({
+      campaignId: secret.id,
+      clipperId: clippers[ci]!.id,
+      message: "Me encanta el podcast; hago clips de humor con buen alcance.",
+    });
+    if (status !== "PENDING") {
+      await decideApplication({
+        applicationId: app.id,
+        advertiserId: secret.advertiserId,
+        decision: status,
+      });
+    }
   }
 
   // Envíos (el video se "publica" X días después del inicio de la campaña).
@@ -343,10 +474,20 @@ async function main() {
     }
   }
 
+  // Solicitudes de beta pendientes (se revisan en Admin → Solicitudes).
+  for (const r of BETA_REQUESTS) {
+    await submitAccessRequest(accessRequestSchema().parse(r), {
+      betaMode: true,
+      adminEmails: ["admin@cliply.local"],
+    });
+  }
+
   const tb = await getTrialBalance();
   const counts = {
     usuarios: await db.user.count(),
     campañas: await db.campaign.count(),
+    postulaciones: await db.campaignApplication.count(),
+    solicitudesBeta: await db.accessRequest.count(),
     clips: await db.submission.count(),
     snapshots: await db.viewSnapshot.count(),
     ganancias: await db.earning.count(),

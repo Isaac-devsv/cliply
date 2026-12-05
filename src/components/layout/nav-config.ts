@@ -11,7 +11,11 @@ export type NavIcon =
   | "shield"
   | "flag"
   | "book"
-  | "users";
+  | "users"
+  | "inbox"
+  | "receipt"
+  | "help"
+  | "userCheck";
 
 export type NavItem = {
   href: string;
@@ -19,30 +23,47 @@ export type NavItem = {
   icon: NavIcon;
   /** Pantalla aún no construida: se muestra deshabilitada con la etiqueta "Pronto". */
   soon?: boolean;
+  /** Encabezado de grupo en la barra lateral (se muestra cuando cambia). */
+  section?: string;
 };
 
 export const NAV: Record<Role, NavItem[]> = {
   ADVERTISER: [
-    { href: "/anunciante", label: "Inicio", icon: "home" },
-    { href: "/anunciante/campanas", label: "Campañas", icon: "megaphone" },
-    { href: "/anunciante/campanas/nueva", label: "Nueva", icon: "plus" },
-    { href: "/anunciante/pagos", label: "Pagos", icon: "banknote" },
+    { href: "/anunciante", label: "Inicio", icon: "home", section: "Principal" },
+    { href: "/anunciante/campanas", label: "Campañas", icon: "megaphone", section: "Trabajo" },
+    { href: "/anunciante/clips", label: "Clips", icon: "clapperboard", section: "Trabajo" },
+    {
+      href: "/anunciante/postulaciones",
+      label: "Postulaciones",
+      icon: "userCheck",
+      section: "Trabajo",
+    },
+    {
+      href: "/anunciante/campanas/nueva",
+      label: "Nueva campaña",
+      icon: "plus",
+      section: "Trabajo",
+    },
+    { href: "/anunciante/pagos", label: "Pagos", icon: "banknote", section: "Dinero" },
+    { href: "/anunciante/fiscal", label: "Información fiscal", icon: "receipt", section: "Dinero" },
+    { href: "/anunciante/ayuda", label: "Cómo funciona", icon: "help", section: "Soporte" },
   ],
   CLIPPER: [
-    { href: "/clipero", label: "Inicio", icon: "home" },
-    { href: "/clipero/campanas", label: "Explorar", icon: "compass" },
-    { href: "/clipero/clips", label: "Mis clips", icon: "clapperboard" },
-    { href: "/clipero/billetera", label: "Dinero", icon: "wallet" },
+    { href: "/clipero", label: "Inicio", icon: "home", section: "Principal" },
+    { href: "/clipero/campanas", label: "Explorar", icon: "compass", section: "Trabajo" },
+    { href: "/clipero/clips", label: "Mis clips", icon: "clapperboard", section: "Trabajo" },
+    { href: "/clipero/billetera", label: "Dinero", icon: "wallet", section: "Dinero" },
   ],
   ADMIN: [
-    { href: "/admin", label: "Inicio", icon: "home" },
-    { href: "/admin/depositos", label: "Depósitos", icon: "banknote" },
-    { href: "/admin/campanas", label: "Campañas", icon: "megaphone" },
-    { href: "/admin/revision", label: "Revisión", icon: "shield" },
-    { href: "/admin/fraude", label: "Fraude", icon: "flag" },
-    { href: "/admin/retiros", label: "Retiros", icon: "wallet" },
-    { href: "/admin/ledger", label: "Ledger", icon: "book" },
-    { href: "/admin/usuarios", label: "Usuarios", icon: "users" },
+    { href: "/admin", label: "Inicio", icon: "home", section: "Principal" },
+    { href: "/admin/solicitudes", label: "Solicitudes", icon: "inbox", section: "Principal" },
+    { href: "/admin/depositos", label: "Depósitos", icon: "banknote", section: "Operación" },
+    { href: "/admin/campanas", label: "Campañas", icon: "megaphone", section: "Operación" },
+    { href: "/admin/revision", label: "Revisión", icon: "shield", section: "Operación" },
+    { href: "/admin/fraude", label: "Fraude", icon: "flag", section: "Operación" },
+    { href: "/admin/retiros", label: "Retiros", icon: "wallet", section: "Dinero" },
+    { href: "/admin/ledger", label: "Ledger", icon: "book", section: "Dinero" },
+    { href: "/admin/usuarios", label: "Usuarios", icon: "users", section: "Personas" },
   ],
 };
 

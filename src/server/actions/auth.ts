@@ -4,11 +4,15 @@ import { AuthError } from "next-auth";
 import { z } from "zod";
 import { signIn, signOut } from "@/lib/auth";
 import { safeCallbackUrl } from "@/lib/auth/roles";
-import { devLoginEnabled, googleEnabled } from "@/lib/env";
+import { adminEmails, betaMode, devLoginEnabled, googleEnabled } from "@/lib/env";
+import { canSignIn } from "@/server/access/service";
 import { signInSchema } from "@/lib/validation/auth";
 import { limit } from "@/server/rate-limit";
 import { clientIp } from "@/server/request";
 import type { ActionState } from "./types";
+
+const NOT_IN_BETA =
+  "Ese correo todavía no está admitido en la beta. Solicita acceso y te escribiremos cuando te admitamos.";
 
 function continueUrl(callbackUrl?: string) {
   const target = safeCallbackUrl(callbackUrl, "");
@@ -37,6 +41,9 @@ export async function signInWithEmailAction(
       ok: false,
       message: "Demasiados intentos. Espera unos minutos y vuelve a intentarlo.",
     };
+  }
+  if (!(await canSignIn(email, { betaMode, adminEmails }))) {
+    return { ok: false, message: NOT_IN_BETA };
   }
   try {
     await signIn("nodemailer", {
@@ -71,6 +78,9 @@ export async function devSignInAction(
   });
   if (!parsed.success) {
     return { ok: false, fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  }
+  if (!(await canSignIn(parsed.data.email, { betaMode, adminEmails }))) {
+    return { ok: false, message: NOT_IN_BETA };
   }
   try {
     await signIn("dev-login", {

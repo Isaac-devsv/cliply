@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { betaMode } from "@/lib/env";
 import { Menu } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,7 @@ export async function SiteHeader() {
   const user = await getCurrentUser();
   const cta = user
     ? { href: homeFor(user.roles), label: "Ir a mi panel" }
-    : { href: "/ingresar", label: "Crear cuenta" };
+    : { href: "/beta", label: betaMode ? "Prueba la beta" : "Crear cuenta" };
 
   return (
     <header className="border-border/60 bg-background/85 supports-[backdrop-filter]:bg-background/70 sticky top-0 z-40 border-b backdrop-blur">

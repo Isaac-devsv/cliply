@@ -28,7 +28,7 @@ import {
 import { formatCompactNumber, formatNumber, formatUSD, parseUSDToCents } from "@/lib/money";
 import { estimateReach } from "@/lib/simulator";
 import { cn } from "@/lib/utils";
-import { VERTICALS, VERTICAL_LABELS } from "@/lib/validation/auth";
+import { VERTICAL_LABELS } from "@/lib/validation/auth";
 import { generateBriefAction, saveCampaignAction } from "@/server/actions/campaigns";
 
 // ─── Estado del formulario (todo como texto; se convierte al validar) ──
@@ -49,6 +49,10 @@ export type WizardInitial = {
   startDate: string;
   endDate: string;
   declaration: boolean;
+  politicalAck: boolean;
+  confidential: boolean;
+  publicTitle: string;
+  publicBrief: string;
 };
 
 type BriefDraft = {
@@ -113,9 +117,15 @@ export function CampaignWizard({
   initial,
   campaignId,
   today,
+  verticals,
+  political = false,
 }: {
   initial: WizardInitial;
   campaignId?: string;
+  /** Tipos de anunciante que puede elegir (Gobierno/Político solo si su cuenta es de ese tipo). */
+  verticals: readonly Vertical[];
+  /** Cuenta de Campaña electoral/partido aprobada por el admin. */
+  political?: boolean;
   /** "YYYY-MM-DD" de hoy en El Salvador, calculado en el servidor. */
   today: string;
 }) {
@@ -150,14 +160,18 @@ export function CampaignWizard({
       minFollowers: form.minFollowers.trim() === "" ? 0 : Number(form.minFollowers),
       startDate: form.startDate,
       endDate: form.endDate,
-      notPoliticalDeclaration: form.declaration,
+      notPoliticalDeclaration: political ? false : form.declaration,
+      politicalAck: form.politicalAck,
+      confidential: form.confidential,
+      publicTitle: form.confidential ? form.publicTitle : "",
+      publicBrief: form.confidential ? form.publicBrief : "",
       aiBrief: brief ? draftToBrief(brief) : null,
     }),
-    [form, brief],
+    [form, brief, political],
   );
 
   function collectErrors(intent: CampaignIntent): Errors {
-    const res = campaignInputSchema(intent, today).safeParse(values);
+    const res = campaignInputSchema(intent, today, { political }).safeParse(values);
     if (res.success) return {};
     const out: Errors = {};
     for (const issue of res.error.issues) {
@@ -334,7 +348,7 @@ export function CampaignWizard({
                   onChange={(e) => set("vertical", e.target.value as Vertical)}
                 >
                   <option value="">Elige una opción</option>
-                  {VERTICALS.map((v) => (
+                  {verticals.map((v) => (
                     <option key={v} value={v}>
                       {VERTICAL_LABELS[v]}
                     </option>
@@ -342,6 +356,64 @@ export function CampaignWizard({
                 </select>
               )}
             </Field>
+          </div>
+        )}
+
+        {current.id === "objetivo" && (
+          <div className="border-border mt-6 space-y-4 rounded-xl border p-4">
+            <label className="flex cursor-pointer items-start gap-3">
+              <input
+                type="checkbox"
+                className="accent-primary mt-0.5 size-5 shrink-0"
+                checked={form.confidential}
+                onChange={(e) => set("confidential", e.target.checked)}
+              />
+              <span className="text-sm">
+                <strong className="block">Campaña confidencial</strong>
+                <span className="text-muted-foreground">
+                  Los cliperos verán solo un título y una descripción generales. Para ver la marca,
+                  el material y el brief deben postularse, y tú decides a quién admites.
+                </span>
+              </span>
+            </label>
+            {form.confidential && (
+              <div className="space-y-4">
+                <Field
+                  id="publicTitle"
+                  label="Título público"
+                  hint="Lo que ven todos los cliperos. Evita nombres de marca o productos."
+                  error={errors.publicTitle}
+                >
+                  {(a) => (
+                    <Input
+                      {...a}
+                      className={inputClass}
+                      value={form.publicTitle}
+                      maxLength={80}
+                      onChange={(e) => set("publicTitle", e.target.value)}
+                      placeholder="Ej.: Lanzamiento de una marca de bebidas"
+                    />
+                  )}
+                </Field>
+                <Field
+                  id="publicBrief"
+                  label="Descripción pública"
+                  hint="Qué tipo de clips buscas y para qué público, sin revelar detalles confidenciales."
+                  error={errors.publicBrief}
+                >
+                  {(a) => (
+                    <Textarea
+                      {...a}
+                      rows={3}
+                      value={form.publicBrief}
+                      maxLength={600}
+                      onChange={(e) => set("publicBrief", e.target.value)}
+                      placeholder="Ej.: Clips cortos y divertidos para jóvenes de 18 a 30 años. Te compartimos el material al admitirte."
+                    />
+                  )}
+                </Field>
+              </div>
+            )}
           </div>
         )}
 
@@ -710,12 +782,56 @@ export function CampaignWizard({
           </div>
         )}
 
-        {current.id === "declaracion" && (
+        {current.id === "declaracion" && political && (
           <div className="space-y-4">
             <p className="text-sm">
-              TikTok prohíbe pagar a creadores por contenido político. En Cliply no se aceptan
-              campañas de partidos, candidatos, elecciones, gobiernos ni causas políticas, y la
-              moderación con IA bloquea los clips de ese tipo.
+              Tu cuenta es de <strong>campaña electoral / partido</strong> y fue aprobada por el
+              equipo de Cliply. Estas campañas tienen reglas adicionales:
+            </p>
+            <ul className="text-muted-foreground list-disc space-y-1 pl-5 text-sm">
+              <li>El equipo revisa la campaña antes de activarla y cada clip antes de pagarlo.</li>
+              <li>
+                TikTok restringe el contenido político pagado: los clips pueden ser rechazados o
+                retirados por la plataforma y eso no genera pagos.
+              </li>
+              <li>Debes cumplir la ley electoral vigente (períodos de propaganda y veda).</li>
+            </ul>
+            <label
+              className={cn(
+                "flex cursor-pointer gap-3 rounded-xl border-2 p-4",
+                form.politicalAck ? "border-primary" : "border-border",
+                errors.politicalAck && "border-destructive",
+              )}
+            >
+              <input
+                type="checkbox"
+                className="accent-primary mt-0.5 size-5 shrink-0"
+                checked={form.politicalAck}
+                aria-describedby={errors.politicalAck ? "pack-error" : undefined}
+                aria-invalid={Boolean(errors.politicalAck)}
+                onChange={(e) => set("politicalAck", e.target.checked)}
+              />
+              <span className="text-sm">
+                Declaro que esta campaña es <strong>contenido político o electoral</strong>, que
+                cumple la ley electoral, que acepto la revisión del equipo de Cliply y que tengo los
+                derechos sobre el material fuente.
+              </span>
+            </label>
+            {errors.politicalAck && (
+              <p id="pack-error" className="text-destructive text-sm">
+                {errors.politicalAck}
+              </p>
+            )}
+          </div>
+        )}
+
+        {current.id === "declaracion" && !political && (
+          <div className="space-y-4">
+            <p className="text-sm">
+              TikTok restringe pagar a creadores por contenido político. En Cliply, las campañas de
+              partidos, candidatos y elecciones solo las publican cuentas de campaña electoral
+              aprobadas por el equipo; la moderación con IA marca los clips de ese tipo para
+              revisión humana.
             </p>
             <label
               className={cn(
@@ -778,7 +894,13 @@ export function CampaignWizard({
               ],
               ["Seguidores mínimos", formatNumber(values.minFollowers || 0)],
               ["Fechas", `${form.startDate} → ${form.endDate}`],
-              ["Declaración no política", form.declaration ? "Confirmada" : "Pendiente"],
+              [
+                "Confidencial",
+                form.confidential ? `Sí · se publica como «${form.publicTitle}»` : "No",
+              ],
+              political
+                ? ["Declaración política", form.politicalAck ? "Aceptada" : "Pendiente"]
+                : ["Declaración no política", form.declaration ? "Confirmada" : "Pendiente"],
             ].map(([k, v]) => (
               <div key={k} className="grid grid-cols-3 gap-3 py-2.5">
                 <dt className="text-muted-foreground">{k}</dt>

@@ -22,6 +22,10 @@ export function newCampaignInitial(vertical: Vertical | null, now = new Date()):
     startDate: toLocalDateInput(now),
     endDate: toLocalDateInput(addDays(now, 30)),
     declaration: false,
+    politicalAck: false,
+    confidential: false,
+    publicTitle: "",
+    publicBrief: "",
   };
 }
 
@@ -43,5 +47,9 @@ export function campaignToInitial(c: Campaign): WizardInitial {
     startDate: toLocalDateInput(c.startsAt),
     endDate: toLocalDateInput(c.endsAt),
     declaration: c.notPoliticalDeclaration,
+    politicalAck: c.politicalContent,
+    confidential: c.confidential,
+    publicTitle: c.publicTitle ?? "",
+    publicBrief: c.publicBrief ?? "",
   };
 }

@@ -25,8 +25,8 @@ pnpm dev                      # http://localhost:3000
 
 ### Datos de demostración
 
-`pnpm db:seed` crea 2 anunciantes, 10 cliperos, 3 campañas fondeadas, 13 clips en distintos estados,
-10 días de vistas, ganancias retenidas y liberadas, un retiro pagado, uno pendiente y una alerta de fraude.
+`pnpm db:seed` crea 2 anunciantes, 10 cliperos, 4 campañas fondeadas (una confidencial, con 5 postulaciones), 15 clips en distintos estados,
+10 días de vistas, ganancias retenidas y liberadas, un retiro pagado, uno pendiente una alerta de fraude y 3 solicitudes de beta pendientes.
 Todo pasa por los servicios reales: el ledger cuadra en 0. Con el login de desarrollo entra como
 `admin@cliply.local`, `anunciante@cliply.local` (Podcast Cuscatleco) o `clipero@cliply.local`.
 `pnpm db:seed --reset` **borra** la base antes de sembrar (bloqueado en producción).
@@ -40,7 +40,7 @@ En Privacidad puedes ocultarte del ranking, descargar tus datos (JSON) o pedir l
 
 ### Flujo completo
 
-1. Entra como **Anunciante**, completa el onboarding y crea una campaña en `/anunciante/campanas/nueva`
+1. Entra como **Anunciante** (ya tiene información fiscal en el seed) y crea una campaña en `/anunciante/campanas/nueva`
    (asistente de 6 pasos con brief de IA).
 2. En **Continuar al fondeo** verás los datos bancarios y el concepto `CLP-XXXXXXXX`; sube el comprobante.
 3. Entra como **Admin** → `/admin/depositos`, revisa el comprobante y confirma con la referencia bancaria.
@@ -82,8 +82,24 @@ En Privacidad puedes ocultarte del ranking, descargar tus datos (JSON) o pedir l
 - **Magic link:** escribe tu correo en `/ingresar` y abre el enlace desde Mailpit (http://localhost:8025).
 - **Login de desarrollo:** con `ENABLE_DEV_LOGIN=true` aparecen botones para entrar como Admin, Anunciante
   o Clipero sin correo. Nunca funciona en producción.
-- **Admin:** los correos listados en `ADMIN_EMAILS` reciben el rol ADMIN al registrarse
-  (por defecto `admin@cliply.local`).
+- **Admin:** los correos listados en `ADMIN_EMAILS` reciben el rol ADMIN al entrar
+  (por defecto `admin@cliply.local`). Es la única forma de obtenerlo.
+
+### Beta privada
+
+Con `BETA_MODE=true` (por defecto) solo entran los admins y las personas admitidas. Quien quiera probar
+Cliply llena **Prueba la beta** (`/beta`) como clipero o anunciante; tú revisas en **Admin → Solicitudes**,
+los contactas por correo y pulsas **Admitir** (se envía un correo de bienvenida). Los anunciantes de
+**Gobierno** y **Campaña electoral/partido** siempre requieren revisión reforzada, también con la beta apagada.
+Con `BETA_MODE=false` el registro se abre y las demás solicitudes se aprueban solas.
+`SUPPORT_EMAIL` es el correo que ven los usuarios en **Cómo funciona**.
+
+### Campañas confidenciales
+
+El anunciante puede marcar una campaña como **confidencial**: los cliperos ven solo un título y una
+descripción públicos, se postulan, y el anunciante decide en **Postulaciones** a quién admite. Solo los
+admitidos ven el brief y pueden enviar clips. El seed incluye una ("Anuncio sorpresa de un podcast salvadoreño").
+
 - **Google:** opcional; define `AUTH_GOOGLE_ID` y `AUTH_GOOGLE_SECRET`.
 
 ## Scripts

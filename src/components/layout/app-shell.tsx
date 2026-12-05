@@ -1,7 +1,9 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
 import type { Role, User } from "@prisma/client";
-import { ArrowDownToLine } from "lucide-react";
+import { ArrowDownToLine, Plus } from "lucide-react";
+import { db } from "@/lib/db";
+import { getBalancesByOwners } from "@/lib/ledger";
 import { Logo } from "@/components/brand/logo";
 import { ROLE_HOME, ROLE_LABELS } from "@/lib/auth/roles";
 import { formatUSD } from "@/lib/money";
@@ -28,6 +30,7 @@ export async function AppShell({
   const canAddRole = !(user.roles.includes("ADVERTISER") && user.roles.includes("CLIPPER"));
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   const wallet = role === "CLIPPER" ? await getWallet(user.id) : null;
+  const budgetCents = role === "ADVERTISER" ? await availableBudget(user.id) : null;
   const menu = {
     name: user.name,
     email: user.email,
@@ -76,6 +79,26 @@ export async function AppShell({
               </Link>
             </div>
           )}
+          {budgetCents !== null && (
+            <div className="border-border bg-card rounded-xl border p-3">
+              <p className="text-muted-foreground flex items-center justify-between text-xs">
+                Presupuesto disponible
+                <span className="bg-success size-1.5 rounded-full" aria-hidden="true" />
+              </p>
+              <p className="font-heading mt-0.5 text-xl font-bold tabular-nums">
+                {formatUSD(budgetCents)}
+              </p>
+              <p className="text-muted-foreground text-[11px]">
+                En garantía en tus campañas activas
+              </p>
+              <Link
+                href="/anunciante/campanas/nueva"
+                className="bg-brand text-brand-foreground hover:bg-brand/90 mt-3 flex h-9 items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-colors"
+              >
+                <Plus className="size-4" aria-hidden="true" /> Nueva campaña
+              </Link>
+            </div>
+          )}
           <AccountMenu {...menu} variant="sidebar" />
         </div>
       </aside>
@@ -115,4 +138,18 @@ export async function AppShell({
       <BottomNav items={items} />
     </div>
   );
+}
+
+/** Saldo en garantía (escrow) de las campañas activas o pausadas del anunciante. */
+async function availableBudget(advertiserId: string): Promise<number> {
+  const campaigns = await db.campaign.findMany({
+    where: { advertiserId, status: { in: ["ACTIVE", "PAUSED"] } },
+    select: { id: true },
+  });
+  if (campaigns.length === 0) return 0;
+  const balances = await getBalancesByOwners(
+    "CAMPAIGN_ESCROW",
+    campaigns.map((c) => c.id),
+  );
+  return campaigns.reduce((s, c) => s + (balances.get(c.id) ?? 0), 0);
 }

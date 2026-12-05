@@ -30,10 +30,10 @@ test("flujo completo: campaña → clip → vistas → dinero", async ({ page })
   // 1. El anunciante crea la campaña con el asistente.
   await loginAs(page, "Anunciante");
   await page.goto("/anunciante/campanas/nueva");
-  await page.getByLabel("Título de la campaña").fill(TITLE);
+  await page.getByLabel("Título de la campaña", { exact: true }).fill(TITLE);
   await page.getByLabel("Objetivo").fill("Probar el flujo completo de Cliply de punta a punta");
   await page
-    .getByLabel("Descripción")
+    .getByLabel("Descripción", { exact: true })
     .fill(
       "Campaña de prueba automatizada: clips cortos del material fuente con llamada a la acción.",
     );
@@ -144,4 +144,72 @@ test("las rutas privadas exigen sesión y rol", async ({ page }) => {
   await loginAs(page, "Clipero");
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/sin-permiso/);
+});
+
+test("beta: solicitud de acceso → el admin admite → la persona entra", async ({ page }) => {
+  const email = `beta.${Date.now().toString(36)}@prueba.local`;
+  await page.context().clearCookies();
+  await page.goto("/");
+  await page.getByRole("link", { name: "Prueba la beta" }).first().click();
+  await expect(page).toHaveURL(/\/beta/);
+
+  await page.getByLabel("Correo").fill(email);
+  await page.getByLabel("Tu nombre").fill("Clipero Beta");
+  await page.getByText("Soy clipero").click();
+  await page.getByText("Humor", { exact: true }).click();
+  await page.getByLabel(/^TikTok/).fill("@clipero.beta");
+  await page.getByLabel("Día", { exact: true }).fill("10");
+  await page.getByLabel("Mes", { exact: true }).fill("5");
+  await page.getByLabel("Año", { exact: true }).fill("1999");
+  await page.getByLabel("País de nacimiento").selectOption("SV");
+  await page.getByRole("checkbox", { name: /Soy mayor de 18 años/ }).check();
+  await page.getByRole("button", { name: "Solicitar acceso" }).click();
+  await expect(page.getByText("¡Solicitud recibida!")).toBeVisible();
+
+  // Sin admisión no puede entrar (ni con el login de desarrollo).
+  await page.goto("/ingresar");
+  await page.getByLabel("Correo para login de desarrollo").fill(email);
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await expect(page.getByText(/todavía no está admitido en la beta/)).toBeVisible();
+
+  // El admin la admite.
+  await loginAs(page, "Admin");
+  await page.goto("/admin/solicitudes");
+  const row = page.locator("li").filter({ hasText: email }).first();
+  await row.getByRole("button", { name: "Admitir" }).click();
+  await expect(page.getByText(`Admitido: ${email}`)).toBeVisible();
+
+  // Ahora sí entra, directo a su panel de clipero.
+  await page.context().clearCookies();
+  await page.goto("/ingresar");
+  await page.getByLabel("Correo para login de desarrollo").fill(email);
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await page.waitForURL(/\/clipero/);
+});
+
+test("campaña confidencial: postulación → el anunciante admite → ve el brief", async ({ page }) => {
+  const publicTitle = "Anuncio sorpresa de un podcast salvadoreño";
+  const realTitle = "Cuscatleco Live: gira 2027";
+
+  await loginAs(page, "Clipero");
+  await page.goto("/clipero/campanas");
+  await expect(page.getByText(realTitle)).toHaveCount(0);
+  await page.getByRole("link", { name: new RegExp(publicTitle) }).click();
+  await expect(page.getByRole("heading", { name: publicTitle })).toBeVisible();
+  await expect(page.getByText("Podcast Cuscatleco")).toHaveCount(0);
+  await page.getByLabel(/Por qué encajas/).fill("Hago clips de humor y podcast.");
+  await page.getByRole("button", { name: "Postularme" }).click();
+  await expect(page.getByText(/Te avisaremos aquí/)).toBeVisible();
+
+  await loginAs(page, "Anunciante");
+  await page.goto("/anunciante/postulaciones");
+  await page.getByRole("button", { name: "Admitir a Isaac Hernández" }).click();
+  await expect(page.getByText("Clipero admitido en la campaña.")).toBeVisible();
+
+  await loginAs(page, "Clipero");
+  await page.goto("/clipero/campanas");
+  await page.getByRole("link", { name: new RegExp(realTitle) }).click();
+  await expect(page.getByRole("heading", { name: realTitle })).toBeVisible();
+  await expect(page.getByText("Confidencial · admitido")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Enviar un clip" })).toBeVisible();
 });

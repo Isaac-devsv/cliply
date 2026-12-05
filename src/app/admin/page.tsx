@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Banknote, Flag, ShieldCheck, Wallet } from "lucide-react";
+import { ArrowRight, Banknote, Flag, Inbox, ShieldCheck, Wallet } from "lucide-react";
 import { DailyBarChart } from "@/components/charts/daily-bar-chart";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -29,6 +29,7 @@ export default async function AdminPage() {
     revenue,
     deposited,
     daily,
+    pendingAccess,
   ] = await Promise.all([
     db.user.count(),
     db.user.count({ where: { roles: { has: "ADVERTISER" } } }),
@@ -43,6 +44,7 @@ export default async function AdminPage() {
     getBalance(accounts.platformRevenue()),
     db.deposit.aggregate({ where: { status: "CONFIRMED" }, _sum: { amountCents: true } }),
     getDailyViews({}, 14),
+    db.accessRequest.count({ where: { status: "PENDING" } }),
   ]);
   const stats = [
     { label: "Usuarios", value: users },
@@ -57,6 +59,20 @@ export default async function AdminPage() {
   return (
     <>
       <PageHeader title="Administración" description="Resumen general de la plataforma." />
+      {pendingAccess > 0 && (
+        <Link
+          href="/admin/solicitudes"
+          className="border-warning/50 bg-warning/10 hover:bg-warning/20 mb-6 flex items-center gap-3 rounded-2xl border p-4 text-sm transition-colors"
+        >
+          <Inbox className="size-5 shrink-0" aria-hidden="true" />
+          <span className="flex-1">
+            <strong>{formatNumber(pendingAccess)}</strong>{" "}
+            {pendingAccess === 1 ? "solicitud de acceso espera" : "solicitudes de acceso esperan"}{" "}
+            revisión
+          </span>
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
+      )}
       {pendingDeposits > 0 && (
         <Link
           href="/admin/depositos"

@@ -15,7 +15,12 @@ import { accounts, getBalance, refundCampaignEscrow, withLedgerTx } from "@/lib/
 
 type Client = PrismaClient | Prisma.TransactionClient;
 
-function toData(input: CampaignInput, intent: CampaignIntent) {
+export type CampaignContext = {
+  /** El anunciante es de tipo Campaña electoral/partido (lo decide el servidor, no el formulario). */
+  political: boolean;
+};
+
+function toData(input: CampaignInput, intent: CampaignIntent, ctx: CampaignContext) {
   return {
     title: input.title,
     objective: input.objective,
@@ -30,7 +35,11 @@ function toData(input: CampaignInput, intent: CampaignIntent) {
     minFollowers: input.minFollowers,
     startsAt: parseLocalDate(input.startDate)!,
     endsAt: parseLocalDate(input.endDate, true)!,
-    notPoliticalDeclaration: input.notPoliticalDeclaration,
+    notPoliticalDeclaration: ctx.political ? false : input.notPoliticalDeclaration,
+    politicalContent: ctx.political,
+    confidential: input.confidential,
+    publicTitle: input.confidential ? input.publicTitle : null,
+    publicBrief: input.confidential ? input.publicBrief : null,
     aiBrief: (input.aiBrief ?? undefined) as Prisma.InputJsonValue | undefined,
     status: (intent === "submit" ? "PENDING_FUNDING" : "DRAFT") as CampaignStatus,
   };
@@ -61,11 +70,12 @@ export async function createCampaign(
   input: CampaignInput,
   intent: CampaignIntent,
   client: PrismaClient = db,
+  ctx: CampaignContext = { political: false },
 ): Promise<Campaign> {
   return client.$transaction(async (tx) => {
     const campaign = await tx.campaign.create({
       data: {
-        ...toData(input, intent),
+        ...toData(input, intent, ctx),
         advertiserId,
         clipperShareBps: DEFAULT_CLIPPER_SHARE_BPS,
       },
@@ -90,6 +100,7 @@ export async function updateCampaign(
   input: CampaignInput,
   intent: CampaignIntent,
   client: PrismaClient = db,
+  ctx: CampaignContext = { political: false },
 ): Promise<Campaign> {
   return client.$transaction(async (tx) => {
     await lockCampaign(tx, campaignId);
@@ -102,7 +113,7 @@ export async function updateCampaign(
     }
     const campaign = await tx.campaign.update({
       where: { id: campaignId },
-      data: toData(input, intent),
+      data: toData(input, intent, ctx),
     });
     await audit(
       {

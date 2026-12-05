@@ -30,6 +30,28 @@ enum Vertical {
   EVENT
   PUBLIC_FIGURE
   OTHER
+  AGENCY
+  GOVERNMENT
+  POLITICAL
+}
+
+/// Estado de una solicitud de acceso (beta o rol que pasa por revisión).
+enum AccessRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// Postulación de un clipero a una campaña confidencial.
+enum ApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum FiscalPersonType {
+  NATURAL
+  COMPANY
 }
 
 enum ClipperLevel {
@@ -149,15 +171,18 @@ model User {
   advertiserProfile AdvertiserProfile?
   clipperProfile    ClipperProfile?
   campaigns         Campaign[]
-  submissions       Submission[]       @relation("SubmissionClipper")
-  reviewedSubs      Submission[]       @relation("SubmissionReviewer")
+  submissions       Submission[]          @relation("SubmissionClipper")
+  reviewedSubs      Submission[]          @relation("SubmissionReviewer")
   earnings          Earning[]
-  deposits          Deposit[]          @relation("DepositAdvertiser")
-  confirmedDeposits Deposit[]          @relation("DepositConfirmer")
-  payouts           Payout[]           @relation("PayoutClipper")
-  processedPayouts  Payout[]           @relation("PayoutProcessor")
+  deposits          Deposit[]             @relation("DepositAdvertiser")
+  confirmedDeposits Deposit[]             @relation("DepositConfirmer")
+  payouts           Payout[]              @relation("PayoutClipper")
+  processedPayouts  Payout[]              @relation("PayoutProcessor")
   resolvedFlags     FraudFlag[]
   auditLogs         AuditLog[]
+  accessRequests    AccessRequest[]       @relation("AccessRequestUser")
+  reviewedRequests  AccessRequest[]       @relation("AccessRequestReviewer")
+  applications      CampaignApplication[] @relation("ApplicationClipper")
 }
 
 // Cuentas de proveedores de login (Google). NO es la cuenta de TikTok del clipero.
@@ -198,11 +223,19 @@ model VerificationToken {
 }
 
 model AdvertiserProfile {
-  userId      String   @id
-  companyName String
-  vertical    Vertical
-  taxId       String?
-  createdAt   DateTime @default(now())
+  userId            String            @id
+  companyName       String
+  vertical          Vertical
+  taxId             String?
+  sector            String?
+  pitch             String?           @db.VarChar(200)
+  /// Redes declaradas al registrarse ({ instagram, tiktok, youtube… }); no se verifican.
+  socials           Json?
+  /// Información fiscal (la del contrato de servicios), cifrada con AES-256-GCM.
+  fiscalType        FiscalPersonType?
+  fiscalDataEnc     String?           @db.Text
+  fiscalCompletedAt DateTime?
+  createdAt         DateTime          @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -213,6 +246,13 @@ model ClipperProfile {
   trustScore       Int           @default(50) // 0–100
   payoutMethod     PayoutMethod?
   payoutDetailsEnc String?       @db.Text // AES-256-GCM
+  /// Temas de sus clips (hasta 5), elegidos al registrarse.
+  niches           String[]      @default([])
+  birthDate        DateTime?     @db.Date
+  birthCountry     String?
+  /// @ declarado al registrarse (la cuenta real se conecta con el login de TikTok).
+  tiktokHandle     String?
+  socials          Json?
   createdAt        DateTime      @default(now())
 
   user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -266,15 +306,42 @@ model Campaign {
   aiSummary               Json? // último "Resumen de campaña" (IA o plantilla)
   aiSummaryAt             DateTime?
   notPoliticalDeclaration Boolean        @default(false)
+  /// Campaña de un anunciante político/electoral (aprobado por el admin): siempre la revisa un humano.
+  politicalContent        Boolean        @default(false)
+  /// Confidencial: los cliperos ven solo publicTitle/publicBrief hasta que el anunciante los admite.
+  confidential            Boolean        @default(false)
+  publicTitle             String?
+  publicBrief             String?        @db.Text
   createdAt               DateTime       @default(now())
   updatedAt               DateTime       @updatedAt
 
-  advertiser  User         @relation(fields: [advertiserId], references: [id])
-  submissions Submission[]
-  deposits    Deposit[]
+  advertiser   User                  @relation(fields: [advertiserId], references: [id])
+  submissions  Submission[]
+  deposits     Deposit[]
+  applications CampaignApplication[]
 
   @@index([status])
   @@index([advertiserId])
+}
+
+/// Postulación a una campaña confidencial: el anunciante decide a quién admite.
+model CampaignApplication {
+  id           String            @id @default(cuid())
+  campaignId   String
+  clipperId    String
+  message      String?           @db.VarChar(500)
+  status       ApplicationStatus @default(PENDING)
+  decisionNote String?           @db.VarChar(300)
+  decidedAt    DateTime?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  clipper  User     @relation("ApplicationClipper", fields: [clipperId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, clipperId])
+  @@index([campaignId, status])
+  @@index([clipperId])
 }
 
 model Submission {
@@ -458,6 +525,40 @@ model AuditLog {
   actor User? @relation(fields: [actorId], references: [id])
 
   @@index([entity, entityId])
+}
+
+// ─── Acceso (beta) ──────────────────────────────────────
+
+/// Solicitud para entrar a Cliply con un rol. En beta todas las revisa el admin; con la
+/// plataforma abierta solo las de Gobierno y Campaña electoral/partido.
+model AccessRequest {
+  id              String              @id @default(cuid())
+  email           String
+  role            Role
+  name            String
+  vertical        Vertical?
+  companyName     String?
+  sector          String?
+  pitch           String?             @db.VarChar(200)
+  niches          String[]            @default([])
+  tiktokHandle    String?
+  socials         Json?
+  birthDate       DateTime?           @db.Date
+  birthCountry    String?
+  acceptedTermsAt DateTime
+  status          AccessRequestStatus @default(PENDING)
+  reviewNote      String?             @db.VarChar(500)
+  reviewedById    String?
+  reviewedAt      DateTime?
+  userId          String?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  reviewedBy User? @relation("AccessRequestReviewer", fields: [reviewedById], references: [id])
+  user       User? @relation("AccessRequestUser", fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([email, role])
+  @@index([status])
 }
 
 // ─── Seguridad ──────────────────────────────────────────

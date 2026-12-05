@@ -33,7 +33,10 @@ export default function TerminosPage() {
         <li>
           Garantizas que tienes los derechos sobre el material fuente que entregas a los cliperos.
         </li>
-        <li>No se permiten campañas de contenido político o electoral.</li>
+        <li>
+          Las campañas de gobierno y las de contenido político o electoral solo las publican cuentas
+          verificadas por Cliply, con revisión humana reforzada.
+        </li>
       </ul>
       <h2>4. Cliperos</h2>
       <ul>

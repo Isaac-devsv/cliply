@@ -24,6 +24,7 @@ import {
   updateCampaign,
 } from "@/server/campaigns/service";
 import { generateCampaignSummary } from "@/server/campaigns/summary";
+import { getAdvertiserContext } from "@/server/campaigns/advertiser";
 import { createDeposit } from "@/server/deposits/service";
 import { saveProof } from "@/server/storage";
 import { toActionError } from "./errors";
@@ -76,7 +77,10 @@ export async function saveCampaignAction(input: {
   try {
     const user = await assertRole("ADVERTISER");
     const intent = campaignIntentSchema.parse(input.intent);
-    const parsed = campaignInputSchema(intent).safeParse(input.values);
+    const ctx = await getAdvertiserContext(user.id);
+    const parsed = campaignInputSchema(intent, undefined, { political: ctx.political }).safeParse(
+      input.values,
+    );
     if (!parsed.success) {
       return {
         ok: false,
@@ -84,9 +88,32 @@ export async function saveCampaignAction(input: {
         fieldErrors: z.flattenError(parsed.error).fieldErrors,
       };
     }
+    const values = parsed.data;
+    // Gobierno y Político solo los usan cuentas aprobadas de ese tipo; una cuenta política
+    // siempre publica como política.
+    if (ctx.political) values.vertical = "POLITICAL";
+    else if (
+      (values.vertical === "GOVERNMENT" || values.vertical === "POLITICAL") &&
+      values.vertical !== ctx.vertical
+    ) {
+      return {
+        ok: false,
+        message: "Ese tipo de anunciante requiere una cuenta verificada por el equipo.",
+        fieldErrors: { vertical: ["Elige otro tipo de anunciante"] },
+      };
+    }
+    if (intent === "submit" && !ctx.fiscalReady) {
+      return {
+        ok: false,
+        message:
+          "Completa tu información fiscal (menú Información fiscal) antes de enviar la campaña a fondeo. Puedes guardarla como borrador.",
+      };
+    }
     const campaign = input.campaignId
-      ? await updateCampaign(idSchema.parse(input.campaignId), user.id, parsed.data, intent)
-      : await createCampaign(user.id, parsed.data, intent);
+      ? await updateCampaign(idSchema.parse(input.campaignId), user.id, values, intent, undefined, {
+          political: ctx.political,
+        })
+      : await createCampaign(user.id, values, intent, undefined, { political: ctx.political });
     revalidatePath("/anunciante", "layout");
     target =
       intent === "submit"
@@ -156,6 +183,12 @@ export async function submitDepositAction(_p: ActionState, fd: FormData): Promis
         ok: false,
         message: "Adjunta el comprobante.",
         fieldErrors: { proof: ["Adjunta el comprobante de la transferencia"] },
+      };
+    }
+    if (!(await getAdvertiserContext(user.id)).fiscalReady) {
+      return {
+        ok: false,
+        message: "Completa tu información fiscal antes de fondear la campaña.",
       };
     }
     if (!(await limit(`deposit:${user.id}`, 10, 10 * 60_000))) {

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { betaMode } from "@/lib/env";
 import {
   ArrowRight,
   BadgeCheck,
@@ -102,12 +103,12 @@ export default function LandingPage() {
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">
               <Button asChild className="h-12 px-6 text-base">
-                <Link href="/ingresar">
-                  Lanzar una campaña <ArrowRight />
+                <Link href="/beta">
+                  {betaMode ? "Prueba la beta" : "Lanzar una campaña"} <ArrowRight />
                 </Link>
               </Button>
               <Button asChild variant="outline" className="h-12 px-6 text-base">
-                <Link href="/ingresar">Quiero ganar como clipero</Link>
+                <Link href="/beta">Quiero ganar como clipero</Link>
               </Button>
             </div>
             <ul className="text-muted-foreground flex flex-wrap gap-x-6 gap-y-2 text-sm">
@@ -166,7 +167,9 @@ export default function LandingPage() {
               multiplicar su alcance sin pagar por impresiones infladas.
             </p>
             <Button asChild className="mt-8 h-12 px-6 text-base">
-              <Link href="/ingresar">Crear mi primera campaña</Link>
+              <Link href="/beta">
+                {betaMode ? "Solicitar acceso como anunciante" : "Crear mi primera campaña"}
+              </Link>
             </Button>
           </div>
           <ul className="grid gap-4 sm:grid-cols-2">
@@ -247,7 +250,9 @@ export default function LandingPage() {
               Sin negociar con nadie y con reglas claras.
             </p>
             <Button asChild variant="secondary" className="mt-8 h-12 px-6 text-base">
-              <Link href="/ingresar">Empezar como clipero</Link>
+              <Link href="/beta">
+                {betaMode ? "Solicitar acceso como clipero" : "Empezar como clipero"}
+              </Link>
             </Button>
           </div>
         </div>
@@ -290,15 +295,17 @@ export default function LandingPage() {
           <div className="bg-brand text-brand-foreground flex flex-col items-start gap-6 rounded-3xl p-8 sm:p-12 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <h2 className="text-3xl font-bold sm:text-4xl">
-                Empieza hoy. Es gratis registrarse.
+                {betaMode ? "La beta está abierta. Súmate." : "Empieza hoy. Es gratis registrarse."}
               </h2>
               <p className="text-brand-foreground/80 mt-2 max-w-xl">
-                Crea tu cuenta con tu correo en menos de un minuto.
+                {betaMode
+                  ? "Estamos admitiendo a los primeros cliperos y anunciantes de El Salvador. Cuéntanos de ti en un minuto."
+                  : "Crea tu cuenta con tu correo en menos de un minuto."}
               </p>
             </div>
             <Button asChild className="h-12 px-6 text-base">
-              <Link href="/ingresar">
-                Crear cuenta <ArrowRight />
+              <Link href="/beta">
+                {betaMode ? "Prueba la beta" : "Crear cuenta"} <ArrowRight />
               </Link>
             </Button>
           </div>

@@ -63,6 +63,19 @@ export async function createSubmission(
     );
   }
 
+  if (campaign.confidential) {
+    const app = await client.campaignApplication.findUnique({
+      where: { campaignId_clipperId: { campaignId: campaign.id, clipperId: input.clipperId } },
+      select: { status: true },
+    });
+    if (app?.status !== "APPROVED") {
+      throw new DomainError(
+        "NOT_ADMITTED",
+        "Esta campaña es confidencial: el anunciante debe admitirte antes de que envíes clips.",
+      );
+    }
+  }
+
   const account = await getActiveTikTokAccount(input.clipperId, client);
   if (!account) throw new DomainError("NO_TIKTOK", "Conecta tu cuenta de TikTok para enviar clips");
   if (account.followerCount < campaign.minFollowers) {

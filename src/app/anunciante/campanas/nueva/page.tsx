@@ -4,22 +4,28 @@ import { PageHeader } from "@/components/page-header";
 import { requireRole } from "@/lib/auth/guards";
 import { newCampaignInitial } from "@/lib/campaigns/form";
 import { todayLocalInput } from "@/lib/dates";
-import { db } from "@/lib/db";
+import { getAdvertiserContext } from "@/server/campaigns/advertiser";
+import { FiscalNotice } from "@/components/advertiser/fiscal-notice";
 
 export const metadata: Metadata = { title: "Nueva campaña" };
 
 export default async function NuevaCampanaPage() {
   const user = await requireRole("ADVERTISER");
-  const profile = await db.advertiserProfile.findUnique({ where: { userId: user.id } });
+  const ctx = await getAdvertiserContext(user.id);
   return (
     <>
       <PageHeader
         title="Nueva campaña"
         description="Seis pasos. Puedes guardar un borrador y terminarla después."
       />
+      {!ctx.fiscalReady && <FiscalNotice className="mb-6" />}
       <CampaignWizard
-        initial={newCampaignInitial(profile?.vertical ?? null)}
+        initial={newCampaignInitial(
+          ctx.vertical && ctx.verticals.includes(ctx.vertical) ? ctx.vertical : null,
+        )}
         today={todayLocalInput()}
+        verticals={ctx.verticals}
+        political={ctx.political}
       />
     </>
   );

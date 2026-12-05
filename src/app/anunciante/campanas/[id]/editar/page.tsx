@@ -7,6 +7,7 @@ import { campaignToInitial } from "@/lib/campaigns/form";
 import { isEditable } from "@/lib/campaigns/status";
 import { todayLocalInput } from "@/lib/dates";
 import { db } from "@/lib/db";
+import { getAdvertiserContext } from "@/server/campaigns/advertiser";
 
 export const metadata: Metadata = { title: "Editar campaña" };
 
@@ -17,6 +18,7 @@ export default async function EditarCampanaPage({ params }: { params: Promise<{ 
   if (!campaign) notFound();
   const pending = await db.deposit.count({ where: { campaignId: id, status: "PENDING" } });
   if (!isEditable(campaign.status, pending > 0)) redirect(`/anunciante/campanas/${id}`);
+  const ctx = await getAdvertiserContext(user.id, campaign.vertical);
   return (
     <>
       <PageHeader title="Editar campaña" description={campaign.title} />
@@ -24,6 +26,8 @@ export default async function EditarCampanaPage({ params }: { params: Promise<{ 
         campaignId={campaign.id}
         initial={campaignToInitial(campaign)}
         today={todayLocalInput()}
+        verticals={ctx.verticals}
+        political={ctx.political}
       />
     </>
   );

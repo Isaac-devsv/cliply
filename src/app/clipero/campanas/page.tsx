@@ -11,6 +11,8 @@ import { formatDate } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { applyBps, formatNumber, formatUSD } from "@/lib/money";
 import { VERTICAL_LABELS, VERTICALS } from "@/lib/validation/auth";
+import { CONFIDENTIAL_ADVERTISER_LABEL, publicCampaignView } from "@/lib/campaigns/confidential";
+import { Lock } from "lucide-react";
 
 export const metadata: Metadata = { title: "Explorar campañas" };
 export const dynamic = "force-dynamic";
@@ -40,7 +42,7 @@ export default async function ExplorarPage({
   });
   const now = new Date();
 
-  const [campaigns, mine, tiktok] = await Promise.all([
+  const [campaigns, mine, tiktok, applications] = await Promise.all([
     db.campaign.findMany({
       where: {
         status: "ACTIVE",
@@ -58,7 +60,17 @@ export default async function ExplorarPage({
       _count: { _all: true },
     }),
     db.socialAccount.count({ where: { clipperId: user.id, platform: "TIKTOK", status: "ACTIVE" } }),
+    db.campaignApplication.findMany({
+      where: { clipperId: user.id },
+      select: { campaignId: true, status: true },
+    }),
   ]);
+  const appByCampaign = new Map(applications.map((a) => [a.campaignId, a.status]));
+  const APP_LABEL = {
+    PENDING: "Postulación en revisión",
+    APPROVED: "Admitido",
+    REJECTED: "No admitido",
+  };
   const sentByCampaign = new Map(mine.map((m) => [m.campaignId, m._count._all]));
   const visible = campaigns
     .map((c) => ({ ...c, clipperCpm: applyBps(c.cpmCents, c.clipperShareBps) }))
@@ -135,6 +147,9 @@ export default async function ExplorarPage({
         <ul className="grid gap-3 md:grid-cols-2">
           {visible.map((c) => {
             const sent = sentByCampaign.get(c.id) ?? 0;
+            const app = appByCampaign.get(c.id);
+            const hidden = c.confidential && app !== "APPROVED";
+            const view = hidden ? publicCampaignView(c) : { title: c.title, summary: c.objective };
             return (
               <li key={c.id}>
                 <Link
@@ -143,11 +158,13 @@ export default async function ExplorarPage({
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-muted-foreground truncate text-xs">
-                        {c.advertiser.advertiserProfile?.companyName ?? "Anunciante"} ·{" "}
-                        {VERTICAL_LABELS[c.vertical]}
+                      <p className="text-muted-foreground flex items-center gap-1 truncate text-xs">
+                        {c.confidential && <Lock className="size-3" aria-label="Confidencial" />}
+                        {hidden
+                          ? CONFIDENTIAL_ADVERTISER_LABEL
+                          : `${c.advertiser.advertiserProfile?.companyName ?? "Anunciante"} · ${VERTICAL_LABELS[c.vertical]}`}
                       </p>
-                      <p className="font-semibold">{c.title}</p>
+                      <p className="font-semibold">{view.title}</p>
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="font-heading text-lg font-semibold tabular-nums">
@@ -156,7 +173,7 @@ export default async function ExplorarPage({
                       <p className="text-muted-foreground text-xs">por mil vistas</p>
                     </div>
                   </div>
-                  <p className="text-muted-foreground line-clamp-2 text-sm">{c.objective}</p>
+                  <p className="text-muted-foreground line-clamp-2 text-sm">{view.summary}</p>
                   <p className="text-muted-foreground mt-auto flex flex-wrap gap-x-3 gap-y-1 text-xs">
                     <span>
                       Tope {formatUSD(applyBps(c.perClipCapCents, c.clipperShareBps))} por clip
@@ -165,6 +182,11 @@ export default async function ExplorarPage({
                       <span>Mín. {formatNumber(c.minFollowers)} seguidores</span>
                     )}
                     <span>Cierra {formatDate(c.endsAt)}</span>
+                    {c.confidential && (
+                      <span className="text-foreground font-medium">
+                        {app ? APP_LABEL[app] : "Requiere postulación"}
+                      </span>
+                    )}
                     {sent > 0 && (
                       <span className="text-foreground font-medium">
                         {sent === 1 ? "1 clip enviado" : `${sent} clips enviados`}

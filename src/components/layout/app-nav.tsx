@@ -8,7 +8,11 @@ import {
   Clapperboard,
   Compass,
   Flag,
+  CircleHelp,
   Home,
+  Inbox,
+  ReceiptText,
+  UserCheck,
   Menu,
   Megaphone,
   Plus,
@@ -40,6 +44,10 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   flag: Flag,
   book: BookOpen,
   users: Users,
+  inbox: Inbox,
+  receipt: ReceiptText,
+  help: CircleHelp,
+  userCheck: UserCheck,
 };
 
 function matches(pathname: string, href: string, items: NavItem[]) {
@@ -59,9 +67,18 @@ export function SideNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Panel" className="flex flex-col gap-1">
-      {items.map((item) => {
+      {items.map((item, i) => {
         const Icon = ICONS[item.icon];
         const active = isActive(pathname, item.href, items);
+        const heading =
+          item.section && item.section !== items[i - 1]?.section ? (
+            <p
+              key={`s-${item.section}`}
+              className="text-muted-foreground/80 mt-3 mb-1 px-3 text-[10px] font-semibold tracking-wider uppercase first:mt-0"
+            >
+              {item.section}
+            </p>
+          ) : null;
         if (item.soon) {
           return (
             <span
@@ -77,7 +94,8 @@ export function SideNav({ items }: { items: NavItem[] }) {
             </span>
           );
         }
-        return (
+        return [
+          heading,
           <Link
             key={item.href}
             href={item.href}
@@ -91,8 +109,8 @@ export function SideNav({ items }: { items: NavItem[] }) {
           >
             <Icon className="size-4" />
             {item.label}
-          </Link>
-        );
+          </Link>,
+        ];
       })}
     </nav>
   );

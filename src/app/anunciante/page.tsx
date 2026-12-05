@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Megaphone, Plus } from "lucide-react";
+import { ArrowRight, Megaphone, Plus, UserCheck } from "lucide-react";
+import { FiscalNotice } from "@/components/advertiser/fiscal-notice";
 import { CampaignStatusBadge } from "@/components/campaigns/status-badge";
 import { DailyBarChart } from "@/components/charts/daily-bar-chart";
 import { EmptyState } from "@/components/empty-state";
@@ -21,7 +22,7 @@ export default async function AnunciantePage() {
     db.advertiserProfile.findUnique({ where: { userId: user.id } }),
     db.campaign.findMany({ where: { advertiserId: user.id }, orderBy: { createdAt: "desc" } }),
   ]);
-  const [escrows, daily, spent] = await Promise.all([
+  const [escrows, daily, spent, pendingApps] = await Promise.all([
     getBalancesByOwners(
       "CAMPAIGN_ESCROW",
       campaigns.map((c) => c.id),
@@ -30,6 +31,9 @@ export default async function AnunciantePage() {
     db.earning.aggregate({
       where: { status: { not: "VOIDED" }, submission: { campaign: { advertiserId: user.id } } },
       _sum: { grossCents: true, verifiedViews: true },
+    }),
+    db.campaignApplication.count({
+      where: { status: "PENDING", campaign: { advertiserId: user.id } },
     }),
   ]);
   const inEscrow = campaigns.reduce((s, c) => s + (escrows.get(c.id) ?? 0), 0);
@@ -51,6 +55,21 @@ export default async function AnunciantePage() {
           ) : undefined
         }
       />
+      {!profile?.fiscalCompletedAt && <FiscalNotice className="mb-6" />}
+      {pendingApps > 0 && (
+        <Link
+          href="/anunciante/postulaciones"
+          className="border-warning/50 bg-warning/10 hover:bg-warning/20 mb-6 flex items-center gap-3 rounded-2xl border p-4 text-sm transition-colors"
+        >
+          <UserCheck className="size-5 shrink-0" aria-hidden="true" />
+          <span className="flex-1">
+            <strong>{formatNumber(pendingApps)}</strong>{" "}
+            {pendingApps === 1 ? "clipero quiere" : "cliperos quieren"} entrar a tus campañas
+            confidenciales
+          </span>
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
+      )}
       {campaigns.length === 0 ? (
         <EmptyState
           icon={Megaphone}

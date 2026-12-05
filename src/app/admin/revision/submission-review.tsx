@@ -26,10 +26,13 @@ export function SubmissionReview({
   submissionId,
   flagged,
   canReanalyze,
+  politicalCampaign = false,
 }: {
   submissionId: string;
   flagged: boolean;
   canReanalyze: boolean;
+  /** Campaña de una cuenta política verificada: lo político es esperado, se revisa el resto. */
+  politicalCampaign?: boolean;
 }) {
   const [mode, setMode] = useState<"approve" | "reject">("approve");
   const [override, setOverride] = useState(false);
@@ -86,7 +89,16 @@ export function SubmissionReview({
               htmlFor={`override-${submissionId}`}
               className="block text-sm leading-relaxed font-normal"
             >
-              Vi el video y confirmo que <strong>no</strong> es contenido político ni electoral.
+              {politicalCampaign ? (
+                <>
+                  Campaña política verificada: vi el video y confirmo que cumple la ley electoral,
+                  las reglas de la campaña y lleva la etiqueta de contenido de marca.
+                </>
+              ) : (
+                <>
+                  Vi el video y confirmo que <strong>no</strong> es contenido político ni electoral.
+                </>
+              )}
             </Label>
           </div>
         )}

@@ -28,7 +28,7 @@ export default async function RevisionPage() {
       // Primero los marcados como políticos, luego por antigüedad.
       orderBy: [{ status: "asc" }, { submittedAt: "asc" }],
       include: {
-        campaign: { select: { title: true, hashtags: true, status: true } },
+        campaign: { select: { title: true, hashtags: true, status: true, politicalContent: true } },
         clipper: { select: { name: true, email: true } },
         socialAccount: { select: { username: true, followerCount: true, isMock: true } },
       },
@@ -141,6 +141,7 @@ export default async function RevisionPage() {
                     ) : null}
                   </div>
                   <SubmissionReview
+                    politicalCampaign={s.campaign.politicalContent}
                     submissionId={s.id}
                     flagged={s.status === "FLAGGED"}
                     canReanalyze={s.status === "PENDING_AI" || r?.source === "rules"}

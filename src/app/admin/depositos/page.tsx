@@ -58,6 +58,16 @@ export default async function DepositosPage() {
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <CampaignStatusBadge status={d.campaign.status} />
+                      {d.campaign.politicalContent && (
+                        <span className="border-warning/60 bg-warning/15 rounded-md border px-2 py-0.5 text-xs font-semibold">
+                          Campaña política
+                        </span>
+                      )}
+                      {d.campaign.confidential && (
+                        <span className="border-border rounded-md border px-2 py-0.5 text-xs">
+                          Confidencial
+                        </span>
+                      )}
                       <span className="text-muted-foreground text-xs">
                         Enviado {formatDateTime(d.createdAt)}
                       </span>
@@ -82,8 +92,14 @@ export default async function DepositosPage() {
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-muted-foreground text-xs">Declaración no política</dt>
-                        <dd>{d.campaign.notPoliticalDeclaration ? "Confirmada" : "Falta"}</dd>
+                        <dt className="text-muted-foreground text-xs">Declaración</dt>
+                        <dd>
+                          {d.campaign.politicalContent
+                            ? "Política (cuenta verificada) · revisa el material antes de confirmar"
+                            : d.campaign.notPoliticalDeclaration
+                              ? "No política · confirmada"
+                              : "Falta"}
+                        </dd>
                       </div>
                     </dl>
                     {brief.success && brief.data.politicalRisk && (

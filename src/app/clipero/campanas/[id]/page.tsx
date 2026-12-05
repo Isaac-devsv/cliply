@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink, Info } from "lucide-react";
+import { ArrowLeft, Clock, ExternalLink, Info, Lock } from "lucide-react";
+import { ApplyForm } from "@/components/campaigns/apply-form";
+import { CONFIDENTIAL_ADVERTISER_LABEL, publicCampaignView } from "@/lib/campaigns/confidential";
 import { BriefCard } from "@/components/campaigns/brief-card";
 import { SubmissionStatusBadge } from "@/components/submissions/status-badge";
 import { Button } from "@/components/ui/button";
@@ -28,6 +30,102 @@ export default async function CampanaClipperPage({ params }: { params: Promise<{
     include: { advertiser: { select: { advertiserProfile: { select: { companyName: true } } } } },
   });
   if (!campaign) notFound();
+
+  const application = campaign.confidential
+    ? await db.campaignApplication.findUnique({
+        where: { campaignId_clipperId: { campaignId: campaign.id, clipperId: user.id } },
+      })
+    : null;
+  const admitted = !campaign.confidential || application?.status === "APPROVED";
+  if (!admitted) {
+    const view = publicCampaignView(campaign);
+    const cpm = applyBps(campaign.cpmCents, campaign.clipperShareBps);
+    const cap = applyBps(campaign.perClipCapCents, campaign.clipperShareBps);
+    const isOpen =
+      campaign.status === "ACTIVE" && campaign.startsAt <= now && campaign.endsAt >= now;
+    return (
+      <div className="space-y-6">
+        <Button asChild variant="ghost" size="sm" className="-ml-2">
+          <Link href="/clipero/campanas">
+            <ArrowLeft /> Campañas
+          </Link>
+        </Button>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="space-y-1">
+            <p className="text-muted-foreground flex items-center gap-1.5 text-sm">
+              <Lock className="size-3.5" aria-hidden="true" /> Confidencial ·{" "}
+              {CONFIDENTIAL_ADVERTISER_LABEL}
+            </p>
+            <h1 className="text-2xl font-bold sm:text-3xl">{view.title}</h1>
+          </div>
+          <div className="border-border bg-card shrink-0 rounded-2xl border p-4 sm:text-right">
+            <p className="font-heading text-2xl font-semibold tabular-nums">{formatUSD(cpm)}</p>
+            <p className="text-muted-foreground text-xs">
+              por mil vistas · tope {formatUSD(cap)} por clip
+            </p>
+          </div>
+        </div>
+        <section
+          className="border-border bg-card rounded-2xl border p-5"
+          aria-labelledby="pub-title"
+        >
+          <h2 id="pub-title" className="mb-2 text-lg font-semibold">
+            De qué se trata
+          </h2>
+          <p className="text-sm leading-relaxed whitespace-pre-line">{view.summary}</p>
+          <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="text-muted-foreground text-xs">Seguidores mínimos</dt>
+              <dd>{formatNumber(campaign.minFollowers)}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground text-xs">Vigencia</dt>
+              <dd>
+                {formatDate(campaign.startsAt)} – {formatDate(campaign.endsAt)}
+              </dd>
+            </div>
+          </dl>
+        </section>
+        <section
+          className="border-border bg-card rounded-2xl border p-5"
+          aria-labelledby="apply-title"
+        >
+          <h2 id="apply-title" className="mb-1 text-lg font-semibold">
+            Postúlate para ver el brief completo
+          </h2>
+          <p className="text-muted-foreground mb-4 text-sm">
+            Es una campaña confidencial: el anunciante revisa tu perfil (tu @ de TikTok, tus temas y
+            tus clips en Cliply) y decide si te admite. Al ser admitido verás la marca, el material
+            y podrás enviar clips. No compartas los detalles fuera de Cliply.
+          </p>
+          {application?.status === "REJECTED" ? (
+            <p className="bg-muted/60 flex items-start gap-2 rounded-xl p-3 text-sm">
+              <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              El anunciante no te admitió en esta campaña. ¡Hay más campañas esperándote!
+            </p>
+          ) : !isOpen ? (
+            <p className="bg-muted/60 rounded-xl p-3 text-sm">
+              Esta campaña ya no recibe postulaciones.
+            </p>
+          ) : (
+            <>
+              {application?.status === "PENDING" && (
+                <p className="border-warning/50 bg-warning/10 mb-4 flex items-start gap-2 rounded-xl border p-3 text-sm">
+                  <Clock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  Te postulaste el {formatDate(application.createdAt)}. El anunciante está revisando
+                  tu perfil.
+                </p>
+              )}
+              <ApplyForm
+                campaignId={campaign.id}
+                defaultMessage={application ? (application.message ?? "") : undefined}
+              />
+            </>
+          )}
+        </section>
+      </div>
+    );
+  }
 
   const [account, submissions] = await Promise.all([
     db.socialAccount.findFirst({
@@ -75,6 +173,11 @@ export default async function CampanaClipperPage({ params }: { params: Promise<{
           <p className="text-muted-foreground text-sm">
             {campaign.advertiser.advertiserProfile?.companyName ?? "Anunciante"} ·{" "}
             {VERTICAL_LABELS[campaign.vertical]}
+            {campaign.confidential && (
+              <span className="text-foreground ml-2 inline-flex items-center gap-1 font-medium">
+                <Lock className="size-3.5" aria-hidden="true" /> Confidencial · admitido
+              </span>
+            )}
           </p>
           <h1 className="text-2xl font-bold sm:text-3xl">{campaign.title}</h1>
           <p className="text-muted-foreground">{campaign.objective}</p>

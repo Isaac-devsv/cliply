@@ -8,7 +8,8 @@ import type { Provider } from "next-auth/providers";
 import { createTransport } from "nodemailer";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { adminEmails, devLoginEnabled, env, googleEnabled } from "@/lib/env";
+import { adminEmails, betaMode, devLoginEnabled, env, googleEnabled } from "@/lib/env";
+import { canSignIn } from "@/server/access/service";
 import { authConfig } from "./config";
 import { magicLinkEmail } from "./email";
 
@@ -38,6 +39,8 @@ if (devLoginEnabled) {
         const parsed = z.object({ email: z.email() }).safeParse(raw);
         if (!parsed.success) return null;
         const email = parsed.data.email.toLowerCase();
+        // En beta, ni el login de desarrollo crea cuentas de personas no admitidas.
+        if (!(await canSignIn(email, { betaMode, adminEmails }))) return null;
         const user = await db.user.upsert({
           where: { email },
           update: {},
@@ -57,6 +60,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   adapter: PrismaAdapter(db),
   providers,
+  callbacks: {
+    ...authConfig.callbacks,
+    // Beta cerrada: solo entran los correos admitidos (se comprueba antes de enviar el enlace).
+    async signIn({ user }) {
+      if (!betaMode) return true;
+      const email = (user.email ?? "").toLowerCase();
+      return (await canSignIn(email, { betaMode, adminEmails }))
+        ? true
+        : "/ingresar?error=NotInBeta";
+    },
+  },
   events: {
     async createUser({ user }) {
       // Los correos listados en ADMIN_EMAILS reciben el rol ADMIN al registrarse.

@@ -24,6 +24,8 @@ Las cuentas y credenciales las creas tú; Cliply solo necesita las variables de 
 | `ENCRYPTION_KEY`              | `openssl rand -base64 32` (**respáldala**: sin ella no se leen tokens ni datos de pago) |
 | `CRON_SECRET`                 | otro secreto largo                                                                      |
 | `ADMIN_EMAILS`                | tu correo (con 2FA)                                                                     |
+| `BETA_MODE`                   | `true` mientras sea beta privada (solo entran los admitidos)                            |
+| `SUPPORT_EMAIL`               | el correo de soporte que ven los usuarios                                               |
 | `ENABLE_DEV_LOGIN`            | `false`                                                                                 |
 | `STORAGE_DRIVER`              | `db` (Vercel no tiene disco persistente)                                                |
 | `EMAIL_SERVER` / `EMAIL_FROM` | SMTP de tu proveedor (Resend, Postmark, SES…)                                           |
@@ -76,12 +78,13 @@ te da un `https://….trycloudflare.com`; regístralo como redirect URI y úsalo
 ## 6. Primer día de operación
 
 1. Entra con tu correo de `ADMIN_EMAILS` → tendrás el rol Admin.
-2. Pide a 1–2 anunciantes que creen su campaña y suban el comprobante de transferencia.
-3. Verifica cada transferencia en el banco y confírmala en **Admin → Depósitos** (activa la campaña).
-4. Invita a los cliperos: se registran, conectan TikTok y envían clips.
-5. Revisa clips en **Admin → Revisión** (nunca se aprueban solos).
-6. Tras la retención (7 días) y sin alertas, las ganancias pasan a disponibles. Paga los retiros
+2. Revisa **Admin → Solicitudes**: contacta a cada persona y admítela (Gobierno y partidos: verifica identidad y autorización antes).
+3. Pide a 1–2 anunciantes admitidos que completen su **Información fiscal**, creen su campaña y suban el comprobante de transferencia.
+4. Verifica cada transferencia en el banco y confírmala en **Admin → Depósitos** (activa la campaña).
+5. Los cliperos admitidos conectan TikTok y envían clips.
+6. Revisa clips en **Admin → Revisión** (nunca se aprueban solos).
+7. Tras la retención (7 días) y sin alertas, las ganancias pasan a disponibles. Paga los retiros
    desde tu banca y márcalos pagados con la referencia en **Admin → Retiros**.
-7. Revisa a diario **Admin → Fraude** y **Admin → Ledger** (debe decir "El ledger cuadra").
+8. Revisa a diario **Admin → Fraude** y **Admin → Ledger** (debe decir "El ledger cuadra").
 
 Antes de abrir al público revisa el checklist de [seguridad](seguridad.md).

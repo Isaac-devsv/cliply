@@ -150,15 +150,46 @@ const baseCampaignSchema = briefRequestSchema.extend({
   startDate: z.string().refine((v) => parseLocalDate(v) !== null, { error: "Fecha inválida" }),
   endDate: z.string().refine((v) => parseLocalDate(v) !== null, { error: "Fecha inválida" }),
   notPoliticalDeclaration: z.boolean(),
+  /** Solo anunciantes políticos aprobados: declaran el contenido político en vez de negarlo. */
+  politicalAck: z.boolean().default(false),
   aiBrief: briefSchema.nullable(),
+  /** Confidencial: los cliperos solo ven publicTitle/publicBrief hasta que los admites. */
+  confidential: z.boolean().default(false),
+  publicTitle: z.string().trim().max(80, { error: "Máximo 80 caracteres" }).default(""),
+  publicBrief: z.string().trim().max(600, { error: "Máximo 600 caracteres" }).default(""),
 });
+
+export type CampaignSchemaOptions = {
+  /** El anunciante es de tipo Campaña electoral/partido (aprobado por el admin). */
+  political?: boolean;
+};
 
 /**
  * Esquema de la campaña. `today` se inyecta para poder testear sin depender del reloj.
  * Con intent "submit" la declaración de contenido no político es obligatoria.
  */
-export function campaignInputSchema(intent: CampaignIntent, today: string = todayLocalInput()) {
+export function campaignInputSchema(
+  intent: CampaignIntent,
+  today: string = todayLocalInput(),
+  opts: CampaignSchemaOptions = {},
+) {
   return baseCampaignSchema.superRefine((v, ctx) => {
+    if (v.confidential) {
+      if (v.publicTitle.length < 5) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["publicTitle"],
+          message: "Escribe un título público (mín. 5 caracteres) que no revele la marca",
+        });
+      }
+      if (v.publicBrief.length < 20) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["publicBrief"],
+          message: "Describe la campaña sin detalles sensibles (mín. 20 caracteres)",
+        });
+      }
+    }
     if (v.perClipCapCents > v.budgetCents) {
       ctx.addIssue({
         code: "custom",
@@ -196,7 +227,14 @@ export function campaignInputSchema(intent: CampaignIntent, today: string = toda
         });
       }
     }
-    if (intent === "submit" && !v.notPoliticalDeclaration) {
+    if (intent === "submit" && opts.political && !v.politicalAck) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["politicalAck"],
+        message: "Debes aceptar las condiciones para campañas políticas",
+      });
+    }
+    if (intent === "submit" && !opts.political && !v.notPoliticalDeclaration) {
       ctx.addIssue({
         code: "custom",
         path: ["notPoliticalDeclaration"],
@@ -210,7 +248,11 @@ export type CampaignFormValues = z.input<ReturnType<typeof campaignInputSchema>>
 
 /** Pasos del asistente y los campos que valida cada uno. */
 export const WIZARD_STEPS = [
-  { id: "objetivo", label: "Objetivo", fields: ["title", "objective", "description", "vertical"] },
+  {
+    id: "objetivo",
+    label: "Objetivo",
+    fields: ["title", "objective", "description", "vertical", "publicTitle", "publicBrief"],
+  },
   { id: "material", label: "Material", fields: ["sourceAssets", "rules", "hashtags"] },
   { id: "brief", label: "Brief con IA", fields: ["aiBrief"] },
   {
@@ -218,6 +260,6 @@ export const WIZARD_STEPS = [
     label: "Presupuesto",
     fields: ["budgetCents", "cpmCents", "perClipCapCents", "minFollowers", "startDate", "endDate"],
   },
-  { id: "declaracion", label: "Declaración", fields: ["notPoliticalDeclaration"] },
+  { id: "declaracion", label: "Declaración", fields: ["notPoliticalDeclaration", "politicalAck"] },
   { id: "revision", label: "Revisión", fields: [] },
 ] as const satisfies readonly { id: string; label: string; fields: readonly string[] }[];

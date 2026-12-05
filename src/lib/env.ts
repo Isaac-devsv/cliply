@@ -17,6 +17,10 @@ const schema = z.object({
   EMAIL_FROM: z.string().default("Cliply <no-responder@cliply.local>"),
   ENABLE_DEV_LOGIN: boolish.default(false),
   ADMIN_EMAILS: z.string().default(""),
+  /** Beta cerrada: solo entran personas admitidas por el admin (registro = solicitud). */
+  BETA_MODE: boolish.default(true),
+  /** Correo de soporte que se muestra a los usuarios. */
+  SUPPORT_EMAIL: z.string().default("soporte@cliply.local"),
 
   ENCRYPTION_KEY: z.string().optional().default(""),
 
@@ -58,6 +62,7 @@ export const env = parsed.data;
 
 /** El login de desarrollo nunca se habilita en producción. */
 export const devLoginEnabled = env.ENABLE_DEV_LOGIN && env.NODE_ENV !== "production";
+export const betaMode = env.BETA_MODE;
 export const googleEnabled = Boolean(env.AUTH_GOOGLE_ID && env.AUTH_GOOGLE_SECRET);
 
 export const adminEmails = env.ADMIN_EMAILS.split(",")

@@ -53,6 +53,9 @@ const BASE_CPM: Record<BriefRequest["vertical"], number> = {
   EVENT: 300,
   PUBLIC_FIGURE: 300,
   OTHER: 300,
+  AGENCY: 400,
+  GOVERNMENT: 400,
+  POLITICAL: 400,
 };
 
 const clampCpm = (c: number) =>
