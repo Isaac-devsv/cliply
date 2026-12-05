@@ -3,6 +3,7 @@ import type { listApplicationsForAdvertiser } from "@/server/campaigns/applicati
 import { formatDate } from "@/lib/dates";
 import { formatCompactNumber, formatNumber } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { StartChatButton } from "@/components/messages/start-chat-button";
 import { DecideButtons } from "./decide-buttons";
 
 type Item = Awaited<ReturnType<typeof listApplicationsForAdvertiser>>[number];
@@ -71,7 +72,14 @@ export function ApplicationList({
                 Se postuló el {formatDate(a.createdAt)}
               </p>
             </div>
-            <DecideButtons applicationId={a.id} status={a.status} clipperName={name} />
+            <div className="flex flex-wrap items-start gap-2">
+              <StartChatButton
+                side="ADVERTISER"
+                campaignId={a.campaign.id}
+                clipperId={a.clipper.id}
+              />
+              <DecideButtons applicationId={a.id} status={a.status} clipperName={name} />
+            </div>
           </li>
         );
       })}

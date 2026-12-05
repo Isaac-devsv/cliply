@@ -15,6 +15,7 @@ import {
   UserCheck,
   Menu,
   Megaphone,
+  MessagesSquare,
   Plus,
   ShieldCheck,
   Users,
@@ -48,7 +49,26 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   receipt: ReceiptText,
   help: CircleHelp,
   userCheck: UserCheck,
+  messages: MessagesSquare,
 };
+
+/** Contadores por destino (p. ej. mensajes sin leer). */
+export type NavBadges = Partial<Record<string, number>>;
+
+function Badge({ count, className }: { count?: number; className?: string }) {
+  if (!count) return null;
+  return (
+    <span
+      className={cn(
+        "bg-brand text-brand-foreground rounded-full px-1.5 text-[10px] leading-4 font-semibold tabular-nums",
+        className,
+      )}
+    >
+      {count > 99 ? "99+" : count}
+      <span className="sr-only"> sin leer</span>
+    </span>
+  );
+}
 
 function matches(pathname: string, href: string, items: NavItem[]) {
   if (pathname === href) return true;
@@ -63,7 +83,7 @@ function isActive(pathname: string, href: string, items: NavItem[]) {
   return !items.some((i) => i.href.length > href.length && matches(pathname, i.href, items));
 }
 
-export function SideNav({ items }: { items: NavItem[] }) {
+export function SideNav({ items, badges = {} }: { items: NavItem[]; badges?: NavBadges }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Panel" className="flex flex-col gap-1">
@@ -109,6 +129,7 @@ export function SideNav({ items }: { items: NavItem[] }) {
           >
             <Icon className="size-4" />
             {item.label}
+            <Badge count={badges[item.href]} className="ml-auto" />
           </Link>,
         ];
       })}
@@ -117,7 +138,7 @@ export function SideNav({ items }: { items: NavItem[] }) {
 }
 
 /** Barra inferior para celular: máximo 5 destinos. */
-export function BottomNav({ items }: { items: NavItem[] }) {
+export function BottomNav({ items, badges = {} }: { items: NavItem[]; badges?: NavBadges }) {
   const pathname = usePathname();
   const overflow = items.length > 5;
   const visible = overflow ? items.slice(0, 4) : items;
@@ -135,7 +156,10 @@ export function BottomNav({ items }: { items: NavItem[] }) {
           const active = isActive(pathname, item.href, items);
           const content = (
             <>
-              <Icon className="size-5" />
+              <span className="relative">
+                <Icon className="size-5" />
+                <Badge count={badges[item.href]} className="absolute -top-1.5 -right-3" />
+              </span>
               <span className="text-[11px] leading-none">{item.label}</span>
             </>
           );
@@ -197,6 +221,7 @@ export function BottomNav({ items }: { items: NavItem[] }) {
                           >
                             <Icon className="size-4" />
                             {item.label}
+                            <Badge count={badges[item.href]} className="ml-auto" />
                           </Link>
                         </SheetClose>
                       </li>

@@ -100,6 +100,14 @@ El anunciante puede marcar una campaña como **confidencial**: los cliperos ven 
 descripción públicos, se postulan, y el anunciante decide en **Postulaciones** a quién admite. Solo los
 admitidos ven el brief y pueden enviar clips. El seed incluye una ("Anuncio sorpresa de un podcast salvadoreño").
 
+### Mensajes
+
+Cliperos y anunciantes conversan dentro de Cliply, una conversación por campaña y clipero
+(**Mensajes** en el menú de cada panel, con contador de no leídos). El clipero escribe desde la campaña
+("Escribir al anunciante"); en las confidenciales, solo después de postularse. El anunciante escribe desde
+**Clips** o **Postulaciones** a quien envió clips o se postuló. Nunca se muestra el correo de nadie. La
+conversación se actualiza sola cada 8 segundos mientras está abierta.
+
 - **Google:** opcional; define `AUTH_GOOGLE_ID` y `AUTH_GOOGLE_SECRET`.
 
 ## Scripts

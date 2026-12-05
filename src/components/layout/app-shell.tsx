@@ -6,6 +6,7 @@ import { getBalancesByOwners } from "@/lib/ledger";
 import { Logo } from "@/components/brand/logo";
 import { ROLE_HOME, ROLE_LABELS } from "@/lib/auth/roles";
 import { formatUSD } from "@/lib/money";
+import { unreadMessagesCount } from "@/server/messages/service";
 import { getWallet } from "@/server/payouts/service";
 import { AccountMenu } from "./account-menu";
 import { BottomNav, SideNav } from "./app-nav";
@@ -28,6 +29,8 @@ export async function AppShell({
   const canAddRole = !(user.roles.includes("ADVERTISER") && user.roles.includes("CLIPPER"));
   const wallet = role === "CLIPPER" ? await getWallet(user.id) : null;
   const budgetCents = role === "ADVERTISER" ? await availableBudget(user.id) : null;
+  const unread = role === "ADMIN" ? 0 : await unreadMessagesCount(user.id, role);
+  const badges = { [role === "ADVERTISER" ? "/anunciante/mensajes" : "/clipero/mensajes"]: unread };
   const menu = {
     name: user.name,
     email: user.email,
@@ -55,7 +58,7 @@ export async function AppShell({
           </span>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-3 py-2">
-          <SideNav items={items} />
+          <SideNav items={items} badges={badges} />
         </div>
         <div className="space-y-3 p-3">
           {wallet && (
@@ -131,7 +134,7 @@ export async function AppShell({
           {children}
         </main>
       </div>
-      <BottomNav items={items} />
+      <BottomNav items={items} badges={badges} />
     </div>
   );
 }

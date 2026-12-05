@@ -142,3 +142,7 @@ Registro de decisiones tomadas cuando la especificación era ambigua. Regla: ant
 ## Marca
 
 101. **Solo modo oscuro** (decisión del dueño). La landing y la plataforma usan únicamente la paleta oscura: `<html>` lleva siempre la clase `dark` y los tokens de `:root` son los valores oscuros. Se eliminaron el interruptor de "Modo oscuro" (menú de cuenta y Ajustes), la cookie `cliply_theme` y su acción. La cookie antigua, si existe en un navegador, simplemente se ignora.
+
+## Mensajes
+
+102. **Mensajes entre cliperos y anunciantes.** Una conversación por campaña y clipero (`Conversation`, única por `campaignId + clipperId`), con mensajes de texto de hasta 2,000 caracteres (se quitan caracteres de control y de dirección bidi). El clipero puede escribir sobre campañas activas, pausadas o terminadas; en las confidenciales solo con postulación pendiente o aprobada, y si lo rechazan la conversación se cierra para él (el anunciante aún puede responder). El anunciante solo puede iniciar con cliperos que enviaron clips o se postularon a su campaña. Se muestra el nombre de la empresa (o "Anunciante confidencial" y el título público al no admitido) y del clipero su nombre, TikTok y código; **nunca correos**. No leídos por marca de última lectura de cada lado. Sin WebSockets: la conversación abierta se refresca cada 8 s y solo con la pestaña visible. Aviso fijo de seguridad (no pagar ni cobrar fuera de Cliply). Límites: 30–60 conversaciones nuevas por hora y 60 mensajes cada 10 minutos por usuario. Sin notificación por correo de mensajes nuevos por ahora.

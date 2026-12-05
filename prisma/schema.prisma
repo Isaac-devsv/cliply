@@ -183,6 +183,9 @@ model User {
   accessRequests    AccessRequest[]       @relation("AccessRequestUser")
   reviewedRequests  AccessRequest[]       @relation("AccessRequestReviewer")
   applications      CampaignApplication[] @relation("ApplicationClipper")
+  advertiserChats   Conversation[]        @relation("ConversationAdvertiser")
+  clipperChats      Conversation[]        @relation("ConversationClipper")
+  sentMessages      Message[]             @relation("MessageSender")
 }
 
 // Cuentas de proveedores de login (Google). NO es la cuenta de TikTok del clipero.
@@ -315,10 +318,11 @@ model Campaign {
   createdAt               DateTime       @default(now())
   updatedAt               DateTime       @updatedAt
 
-  advertiser   User                  @relation(fields: [advertiserId], references: [id])
-  submissions  Submission[]
-  deposits     Deposit[]
-  applications CampaignApplication[]
+  advertiser    User                  @relation(fields: [advertiserId], references: [id])
+  submissions   Submission[]
+  deposits      Deposit[]
+  applications  CampaignApplication[]
+  conversations Conversation[]
 
   @@index([status])
   @@index([advertiserId])
@@ -578,4 +582,41 @@ model StoredFile {
   data      Bytes
   size      Int
   createdAt DateTime @default(now())
+}
+
+// ─── Mensajes ────────────────────────────────────────────
+
+/// Conversación entre el anunciante de una campaña y un clipero, siempre sobre esa campaña.
+model Conversation {
+  id                   String    @id @default(cuid())
+  campaignId           String
+  advertiserId         String
+  clipperId            String
+  /// Hasta cuándo leyó cada lado (para los no leídos).
+  advertiserLastReadAt DateTime?
+  clipperLastReadAt    DateTime?
+  lastMessageAt        DateTime  @default(now())
+  createdAt            DateTime  @default(now())
+
+  campaign   Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  advertiser User      @relation("ConversationAdvertiser", fields: [advertiserId], references: [id], onDelete: Cascade)
+  clipper    User      @relation("ConversationClipper", fields: [clipperId], references: [id], onDelete: Cascade)
+  messages   Message[]
+
+  @@unique([campaignId, clipperId])
+  @@index([advertiserId, lastMessageAt])
+  @@index([clipperId, lastMessageAt])
+}
+
+model Message {
+  id             String   @id @default(cuid())
+  conversationId String
+  senderId       String
+  body           String   @db.VarChar(2000)
+  createdAt      DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
 }

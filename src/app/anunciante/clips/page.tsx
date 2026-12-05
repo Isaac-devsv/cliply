@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Clapperboard, ExternalLink } from "lucide-react";
 import { z } from "zod";
 import { EmptyState } from "@/components/empty-state";
+import { StartChatButton } from "@/components/messages/start-chat-button";
 import { PageHeader } from "@/components/page-header";
 import { SubmissionStatusBadge } from "@/components/submissions/status-badge";
 import { requireRole } from "@/lib/auth/guards";
@@ -46,6 +47,7 @@ export default async function ClipsAnunciantePage({
       videoUrl: true,
       externalVideoId: true,
       submittedAt: true,
+      clipperId: true,
       campaign: { select: { id: true, title: true } },
       socialAccount: { select: { username: true } },
       snapshots: { orderBy: { capturedAt: "desc" }, take: 1, select: { viewCount: true } },
@@ -102,6 +104,9 @@ export default async function ClipsAnunciantePage({
                 <th scope="col" className="px-4 py-3 text-right font-medium">
                   Gastado
                 </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  <span className="sr-only">Acciones</span>
+                </th>
               </tr>
             </thead>
             <tbody className="divide-border divide-y">
@@ -135,6 +140,14 @@ export default async function ClipsAnunciantePage({
                   </td>
                   <td className="px-4 py-3 text-right tabular-nums">
                     {formatUSD(c.earnings.reduce((s, e) => s + e.grossCents, 0))}
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <StartChatButton
+                      side="ADVERTISER"
+                      campaignId={c.campaign.id}
+                      clipperId={c.clipperId}
+                      variant="ghost"
+                    />
                   </td>
                 </tr>
               ))}

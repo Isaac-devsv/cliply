@@ -15,7 +15,8 @@ export type NavIcon =
   | "inbox"
   | "receipt"
   | "help"
-  | "userCheck";
+  | "userCheck"
+  | "messages";
 
 export type NavItem = {
   href: string;
@@ -44,6 +45,12 @@ export const NAV: Record<Role, NavItem[]> = {
       icon: "plus",
       section: "Trabajo",
     },
+    {
+      href: "/anunciante/mensajes",
+      label: "Mensajes",
+      icon: "messages",
+      section: "Trabajo",
+    },
     { href: "/anunciante/pagos", label: "Pagos", icon: "banknote", section: "Dinero" },
     { href: "/anunciante/fiscal", label: "Información fiscal", icon: "receipt", section: "Dinero" },
     { href: "/anunciante/ayuda", label: "Cómo funciona", icon: "help", section: "Soporte" },
@@ -52,6 +59,7 @@ export const NAV: Record<Role, NavItem[]> = {
     { href: "/clipero", label: "Inicio", icon: "home", section: "Principal" },
     { href: "/clipero/campanas", label: "Explorar", icon: "compass", section: "Trabajo" },
     { href: "/clipero/clips", label: "Mis clips", icon: "clapperboard", section: "Trabajo" },
+    { href: "/clipero/mensajes", label: "Mensajes", icon: "messages", section: "Trabajo" },
     { href: "/clipero/billetera", label: "Dinero", icon: "wallet", section: "Dinero" },
   ],
   ADMIN: [

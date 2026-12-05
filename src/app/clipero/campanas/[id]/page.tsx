@@ -5,6 +5,7 @@ import { ArrowLeft, Clock, ExternalLink, Info, Lock } from "lucide-react";
 import { ApplyForm } from "@/components/campaigns/apply-form";
 import { CONFIDENTIAL_ADVERTISER_LABEL, publicCampaignView } from "@/lib/campaigns/confidential";
 import { BriefCard } from "@/components/campaigns/brief-card";
+import { StartChatButton } from "@/components/messages/start-chat-button";
 import { SubmissionStatusBadge } from "@/components/submissions/status-badge";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth/guards";
@@ -116,6 +117,15 @@ export default async function CampanaClipperPage({ params }: { params: Promise<{
                   tu perfil.
                 </p>
               )}
+              {application?.status === "PENDING" && (
+                <div className="mb-4">
+                  <StartChatButton
+                    side="CLIPPER"
+                    campaignId={campaign.id}
+                    label="Escribir al anunciante"
+                  />
+                </div>
+              )}
               <ApplyForm
                 campaignId={campaign.id}
                 defaultMessage={application ? (application.message ?? "") : undefined}
@@ -181,6 +191,13 @@ export default async function CampanaClipperPage({ params }: { params: Promise<{
           </p>
           <h1 className="text-2xl font-bold sm:text-3xl">{campaign.title}</h1>
           <p className="text-muted-foreground">{campaign.objective}</p>
+          <div className="pt-2">
+            <StartChatButton
+              side="CLIPPER"
+              campaignId={campaign.id}
+              label="Escribir al anunciante"
+            />
+          </div>
         </div>
         <div className="border-border bg-card shrink-0 rounded-2xl border p-4 sm:text-right">
           <p className="font-heading text-2xl font-semibold tabular-nums">
