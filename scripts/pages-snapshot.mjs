@@ -16,14 +16,22 @@ const [origin = "http://localhost:3100", base = "/cliply", outDir = "pages-out"]
   process.argv.slice(2);
 
 const seen = new Set();
-const queue = [`${base}/`];
+// Portada y páginas legales: son contenido sin servidor.
+const PAGES = [
+  "/",
+  "/legal/terminos",
+  "/legal/privacidad",
+  "/legal/datos-tiktok",
+  "/legal/acuerdo-anunciante",
+];
+const queue = PAGES.map((p) => base + p);
 
 /** Rutas propias (bajo base) citadas en HTML, CSS o JS. */
 function refs(text) {
   const out = new Set();
   const esc = base.replace(/\//g, "\\/");
   const re = new RegExp(
-    `${esc}/(?:_next/static|brand|icon|apple-icon|favicon|og|manifest|fonts)[^"'\\s)\\\\]*`,
+    `${esc}/(?:_next/static|brand|icon|apple-icon|favicon|og|manifest|fonts)[^"'\\s\\\\]*`,
     "g",
   );
   for (const m of text.matchAll(re)) out.add(m[0]);
@@ -33,6 +41,7 @@ function refs(text) {
 function fileFor(path) {
   let rel = path.slice(base.length).split("?")[0];
   if (rel === "/" || rel === "") rel = "/index.html";
+  else if (PAGES.includes(rel)) rel = `${rel}.html`;
   return join(outDir, decodeURIComponent(rel));
 }
 
@@ -46,7 +55,11 @@ while (queue.length) {
     continue;
   }
   const type = res.headers.get("content-type") ?? "";
-  const buf = Buffer.from(await res.arrayBuffer());
+  let buf = Buffer.from(await res.arrayBuffer());
+  // next/image con src de texto no agrega el basePath: se corrige en el HTML.
+  if (type.includes("html")) {
+    buf = Buffer.from(buf.toString("utf8").replace(/(["\s,])\/brand\//g, `$1${base}/brand/`));
+  }
   const file = fileFor(path);
   await mkdir(dirname(file), { recursive: true });
   await writeFile(file, buf);
