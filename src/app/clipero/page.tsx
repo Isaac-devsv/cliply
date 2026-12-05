@@ -8,9 +8,10 @@ import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth/guards";
 import { formatDate } from "@/lib/dates";
 import { db } from "@/lib/db";
-import { formatCompactNumber, formatNumber, formatUSD } from "@/lib/money";
+import { formatNumber, formatUSD } from "@/lib/money";
 import { getTikTokClient } from "@/lib/tiktok";
 import { cn } from "@/lib/utils";
+import { RankingList } from "@/components/clippers/ranking-list";
 import { getWallet } from "@/server/payouts/service";
 import { getClipperRanking, getClipperStats, getDailyViews } from "@/server/stats/service";
 
@@ -163,34 +164,15 @@ export default async function CliperoPage({
           <h2 id="ranking-title" className="mb-3 flex items-center gap-2 font-semibold">
             <Trophy className="size-4" aria-hidden="true" /> Ranking de cliperos
           </h2>
+          <p className="text-muted-foreground -mt-2 mb-3 text-xs">
+            Toca un clipero para ver su perfil, seguirlo o escribirle.
+          </p>
           {ranking.length === 0 ? (
             <p className="text-muted-foreground text-sm">
               Aún no hay vistas verificadas. ¡El primer lugar está libre!
             </p>
           ) : (
-            <ol className="space-y-1 text-sm">
-              {ranking.map((r, i) => (
-                <li
-                  key={r.userId}
-                  className={cn(
-                    "flex items-center gap-3 rounded-lg px-2 py-1.5",
-                    r.userId === user.id && "bg-accent text-accent-foreground",
-                  )}
-                >
-                  <span className="text-muted-foreground w-5 text-right tabular-nums">{i + 1}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">
-                      {r.username ? `@${r.username}` : (r.name ?? "Clipero")}
-                      {r.userId === user.id && " (tú)"}
-                    </span>
-                    <span className="text-muted-foreground block font-mono text-[11px]">
-                      {r.publicCode}
-                    </span>
-                  </span>
-                  <span className="font-semibold tabular-nums">{formatCompactNumber(r.views)}</span>
-                </li>
-              ))}
-            </ol>
+            <RankingList rows={ranking} viewerId={user.id} canMessage />
           )}
           {!user.showInRanking && (
             <p className="text-muted-foreground mt-3 text-xs">

@@ -24,7 +24,7 @@ const CONFIG: Record<ChatSide, { base: string; campaignBase: string; empty: stri
     base: "/clipero/mensajes",
     campaignBase: "/clipero/campanas",
     empty:
-      "Abre una campaña y toca «Escribir al anunciante» para resolver dudas antes de publicar tu clip.",
+      "Abre una campaña y toca «Escribir al anunciante», o escribe a otro clipero desde su perfil en el ranking.",
   },
 };
 
@@ -105,13 +105,18 @@ export async function InboxView({
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{conversation.name}</p>
                   <p className="text-muted-foreground truncate text-xs">
-                    {conversation.detail && <>{conversation.detail} · </>}
-                    <Link
-                      href={`${cfg.campaignBase}/${conversation.campaignId}`}
-                      className="underline-offset-4 hover:underline"
-                    >
-                      {conversation.campaignTitle}
-                    </Link>
+                    {conversation.detail}
+                    {conversation.campaignId && conversation.campaignTitle && (
+                      <>
+                        {" · "}
+                        <Link
+                          href={`${cfg.campaignBase}/${conversation.campaignId}`}
+                          className="underline-offset-4 hover:underline"
+                        >
+                          {conversation.campaignTitle}
+                        </Link>
+                      </>
+                    )}
                   </p>
                 </div>
               </header>
@@ -125,7 +130,9 @@ export async function InboxView({
                 messages={conversation.messages}
                 canSend={conversation.canSend}
                 closedReason={
-                  side === "CLIPPER" ? "Esta campaña ya no admite mensajes tuyos." : undefined
+                  side === "CLIPPER" && conversation.kind === "CAMPAIGN"
+                    ? "Esta campaña ya no admite mensajes tuyos."
+                    : undefined
                 }
               />
             </section>

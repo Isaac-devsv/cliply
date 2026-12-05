@@ -51,7 +51,7 @@ export function ConversationList({
                 </span>
               </span>
               <span className="text-muted-foreground block truncate text-xs">
-                {c.campaignTitle}
+                {c.campaignTitle ?? "Mensaje directo · clipero"}
               </span>
               <span className="mt-0.5 flex items-center justify-between gap-2">
                 <span

@@ -108,6 +108,22 @@ Cliperos y anunciantes conversan dentro de Cliply, una conversación por campañ
 **Clips** o **Postulaciones** a quien envió clips o se postuló. Nunca se muestra el correo de nadie. La
 conversación se actualiza sola cada 8 segundos mientras está abierta.
 
+Los cliperos también pueden escribirse entre sí desde el **perfil público** del ranking.
+
+### Perfil público y seguidores
+
+En el panel del clipero, cada fila del **ranking** abre un widget con el perfil público: rango
+(Nuevo → Emergente → Pro → Élite → Leyenda, por vistas verificadas), insignias, puesto en el ranking,
+vistas, clips aprobados, seguidores de TikTok y de Cliply, temas y cuentas conectadas, con botones para
+**seguir** y **enviar mensaje**. Quien se oculta del ranking en Privacidad tampoco tiene perfil público.
+
+### Panel del anunciante
+
+Lista "Pon tu cuenta en marcha" (información fiscal → primera campaña → fondeo → primer clip aprobado),
+ocho métricas con su explicación (CPM efectivo, vistas pagadas, escrow, campañas activas, depositado,
+pagado a cliperos, comisión de Cliply y clips aprobados), vistas por día y el presupuesto usado de cada
+campaña reciente.
+
 - **Google:** opcional; define `AUTH_GOOGLE_ID` y `AUTH_GOOGLE_SECRET`.
 
 ## Scripts

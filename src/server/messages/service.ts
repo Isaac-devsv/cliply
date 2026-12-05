@@ -1,4 +1,4 @@
-import type { Conversation, Message, PrismaClient } from "@prisma/client";
+import type { CampaignStatus, Conversation, Message, PrismaClient } from "@prisma/client";
 import { audit } from "@/lib/audit";
 import { CONFIDENTIAL_ADVERTISER_LABEL, publicCampaignView } from "@/lib/campaigns/confidential";
 import { db } from "@/lib/db";
@@ -15,6 +15,21 @@ import {
 export type ChatSide = "ADVERTISER" | "CLIPPER";
 
 const MESSAGES_PAGE = 200;
+
+/** Lugar del usuario en una conversación (define qué marca de lectura es suya). */
+type Slot = "advertiser" | "clipper" | "peer";
+
+const READ_FIELD = {
+  advertiser: "advertiserLastReadAt",
+  clipper: "clipperLastReadAt",
+  peer: "peerLastReadAt",
+} as const;
+
+/** Clave única del par en las conversaciones directas (ids ordenados como en Postgres "C"). */
+export function directPair(a: string, b: string) {
+  const [low, high] = a < b ? [a, b] : [b, a];
+  return { clipperId: low, peerId: high, directKey: `${low}:${high}` };
+}
 
 async function applicationStatusOf(campaignId: string, clipperId: string, client: PrismaClient) {
   const app = await client.campaignApplication.findUnique({
@@ -119,6 +134,60 @@ export async function startConversation(
   }
 }
 
+/**
+ * Abre (o reutiliza) la conversación directa entre dos cliperos, desde el perfil público.
+ * Solo con cliperos visibles en el ranking (o con quienes ya existe la conversación).
+ */
+export async function startDirectConversation(
+  input: { actorId: string; targetId: string },
+  client: PrismaClient = db,
+): Promise<Conversation> {
+  if (input.actorId === input.targetId) {
+    throw new DomainError("OWN_PROFILE", "No puedes escribirte a ti mismo");
+  }
+  const pair = directPair(input.actorId, input.targetId);
+  const existing = await client.conversation.findUnique({ where: { directKey: pair.directKey } });
+  if (existing) return existing;
+  const target = await client.user.findUnique({
+    where: { id: input.targetId },
+    select: { roles: true, showInRanking: true },
+  });
+  if (!target || !target.roles.includes("CLIPPER") || !target.showInRanking) {
+    throw new NotFoundError("El clipero");
+  }
+  try {
+    return await client.$transaction(async (tx) => {
+      const created = await tx.conversation.create({ data: { kind: "DIRECT", ...pair } });
+      await audit(
+        {
+          actorId: input.actorId,
+          action: "conversation.create",
+          entity: "Conversation",
+          entityId: created.id,
+          data: { kind: "DIRECT" },
+        },
+        tx,
+      );
+      return created;
+    });
+  } catch (e) {
+    const again = await client.conversation.findUnique({ where: { directKey: pair.directKey } });
+    if (again) return again;
+    throw e;
+  }
+}
+
+function slotOf(
+  conv: { advertiserId: string | null; clipperId: string; peerId: string | null },
+  userId: string,
+  side: ChatSide,
+): Slot | null {
+  if (side === "ADVERTISER") return conv.advertiserId === userId ? "advertiser" : null;
+  if (conv.clipperId === userId) return "clipper";
+  if (conv.peerId === userId) return "peer";
+  return null;
+}
+
 /** Busca la conversación y verifica que el usuario participe en ella desde ese lado. */
 async function participantConversation(
   conversationId: string,
@@ -130,9 +199,32 @@ async function participantConversation(
     where: { id: conversationId },
     include: { campaign: { select: { status: true, confidential: true } } },
   });
-  const owner = side === "ADVERTISER" ? conv?.advertiserId : conv?.clipperId;
-  if (!conv || owner !== userId) throw new NotFoundError("La conversación");
-  return conv;
+  const slot = conv ? slotOf(conv, userId, side) : null;
+  if (!conv || !slot) throw new NotFoundError("La conversación");
+  return { conv, slot };
+}
+
+/** ¿El clipero aún puede escribir en esta conversación de campaña? */
+async function clipperStillAllowed(
+  conv: {
+    campaignId: string | null;
+    clipperId: string;
+    campaign: { status: CampaignStatus; confidential: boolean } | null;
+  },
+  client: PrismaClient,
+) {
+  if (!conv.campaign || !conv.campaignId) return true;
+  const applicationStatus = conv.campaign.confidential
+    ? await applicationStatusOf(conv.campaignId, conv.clipperId, client)
+    : null;
+  return {
+    allowed: clipperCanMessage({
+      campaignStatus: conv.campaign.status,
+      confidential: conv.campaign.confidential,
+      applicationStatus,
+    }),
+    applicationStatus,
+  };
 }
 
 export async function sendMessage(
@@ -142,22 +234,15 @@ export async function sendMessage(
   const body = normalizeMessageBody(input.body);
   if (!body)
     throw new DomainError("INVALID_MESSAGE", "Escribe un mensaje de hasta 2,000 caracteres");
-  const conv = await participantConversation(
+  const { conv, slot } = await participantConversation(
     input.conversationId,
     input.senderId,
     input.side,
     client,
   );
-  if (input.side === "CLIPPER") {
-    const applicationStatus = conv.campaign.confidential
-      ? await applicationStatusOf(conv.campaignId, conv.clipperId, client)
-      : null;
-    const allowed = clipperCanMessage({
-      campaignStatus: conv.campaign.status,
-      confidential: conv.campaign.confidential,
-      applicationStatus,
-    });
-    if (!allowed) {
+  if (conv.kind === "CAMPAIGN" && slot === "clipper") {
+    const check = await clipperStillAllowed(conv, client);
+    if (check !== true && !check.allowed) {
       throw new DomainError("CHAT_CLOSED", "Ya no puedes escribir en esta conversación");
     }
   }
@@ -168,12 +253,7 @@ export async function sendMessage(
     });
     await tx.conversation.update({
       where: { id: conv.id },
-      data: {
-        lastMessageAt: now,
-        ...(input.side === "ADVERTISER"
-          ? { advertiserLastReadAt: now }
-          : { clipperLastReadAt: now }),
-      },
+      data: { lastMessageAt: now, [READ_FIELD[slot]]: now },
     });
     return msg;
   });
@@ -186,10 +266,10 @@ export async function markConversationRead(
   client: PrismaClient = db,
   now: Date = new Date(),
 ) {
-  await participantConversation(conversationId, userId, side, client);
+  const { slot } = await participantConversation(conversationId, userId, side, client);
   await client.conversation.update({
     where: { id: conversationId },
-    data: side === "ADVERTISER" ? { advertiserLastReadAt: now } : { clipperLastReadAt: now },
+    data: { [READ_FIELD[slot]]: now },
   });
 }
 
@@ -210,8 +290,10 @@ async function unreadByConversation(userId: string, side: ChatSide, client: Pris
           FROM "Conversation" c
           JOIN "Message" m ON m."conversationId" = c."id"
            AND m."senderId" <> ${userId}
-           AND m."createdAt" > COALESCE(c."clipperLastReadAt", to_timestamp(0))
-          WHERE c."clipperId" = ${userId}
+           AND m."createdAt" > COALESCE(
+             CASE WHEN c."clipperId" = ${userId} THEN c."clipperLastReadAt" ELSE c."peerLastReadAt" END,
+             to_timestamp(0))
+          WHERE c."clipperId" = ${userId} OR c."peerId" = ${userId}
           GROUP BY c."id"`;
   return new Map(rows.map((r) => [r.id, Number(r.unread)]));
 }
@@ -270,14 +352,40 @@ type ClipperRow = {
   clipperProfile: { socialAccounts: { username: string }[] } | null;
 };
 
-/** Nombre y campaña que ve cada lado (nunca correos; respeta las campañas confidenciales). */
+function clipperLabel(clipper: ClipperRow) {
+  const tiktok = clipper.clipperProfile?.socialAccounts[0]?.username;
+  return { tiktok, name: clipper.name ?? clipper.publicCode };
+}
+
+type ConvRow = {
+  kind: "CAMPAIGN" | "DIRECT";
+  clipperId: string;
+  campaign: CampaignRow | null;
+  clipper: ClipperRow;
+  peer: ClipperRow | null;
+};
+
+/**
+ * Nombre, detalle y campaña que ve cada participante (nunca correos; respeta las campañas
+ * confidenciales). En las directas, el otro clipero con su @ de TikTok y código.
+ */
 function counterpart(
-  side: ChatSide,
-  campaign: CampaignRow,
-  clipper: ClipperRow,
+  conv: ConvRow,
+  slot: Slot,
   admitted: boolean,
-): { name: string; detail: string | null; campaignTitle: string } {
-  if (side === "CLIPPER") {
+): { name: string; detail: string | null; campaignTitle: string | null } {
+  if (conv.kind === "DIRECT") {
+    const other = slot === "clipper" ? conv.peer : conv.clipper;
+    if (!other) return { name: "Clipero", detail: null, campaignTitle: null };
+    const { tiktok, name } = clipperLabel(other);
+    return {
+      name: tiktok ? `@${tiktok}` : name,
+      detail: `Clipero · ${other.publicCode}`,
+      campaignTitle: null,
+    };
+  }
+  const campaign = conv.campaign!;
+  if (slot === "clipper") {
     const hidden = campaign.confidential && !admitted;
     return {
       name: hidden
@@ -287,10 +395,10 @@ function counterpart(
       campaignTitle: hidden ? publicCampaignView(campaign).title : campaign.title,
     };
   }
-  const tiktok = clipper.clipperProfile?.socialAccounts[0]?.username;
+  const { tiktok, name } = clipperLabel(conv.clipper);
   return {
-    name: clipper.name ?? clipper.publicCode,
-    detail: tiktok ? `@${tiktok} · ${clipper.publicCode}` : clipper.publicCode,
+    name,
+    detail: tiktok ? `@${tiktok} · ${conv.clipper.publicCode}` : conv.clipper.publicCode,
     campaignTitle: campaign.title,
   };
 }
@@ -305,15 +413,23 @@ async function admittedCampaignIds(clipperId: string, campaignIds: string[], cli
   return new Set(apps.map((a) => a.campaignId));
 }
 
+const convInclude = {
+  campaign: { select: campaignSelect },
+  clipper: { select: clipperSelect },
+  peer: { select: clipperSelect },
+} as const;
+
 export async function listConversations(userId: string, side: ChatSide, client: PrismaClient = db) {
   const [convs, unread] = await Promise.all([
     client.conversation.findMany({
-      where: side === "ADVERTISER" ? { advertiserId: userId } : { clipperId: userId },
+      where:
+        side === "ADVERTISER"
+          ? { advertiserId: userId }
+          : { OR: [{ clipperId: userId }, { peerId: userId }] },
       orderBy: { lastMessageAt: "desc" },
       take: 100,
       include: {
-        campaign: { select: campaignSelect },
-        clipper: { select: clipperSelect },
+        ...convInclude,
         messages: {
           orderBy: { createdAt: "desc" },
           take: 1,
@@ -327,15 +443,17 @@ export async function listConversations(userId: string, side: ChatSide, client: 
     side === "CLIPPER"
       ? await admittedCampaignIds(
           userId,
-          convs.filter((c) => c.campaign.confidential).map((c) => c.campaignId),
+          convs.filter((c) => c.campaign?.confidential).map((c) => c.campaignId!),
           client,
         )
       : new Set<string>();
   return convs.map((c) => {
     const last = c.messages[0];
+    const slot = slotOf(c, userId, side)!;
     return {
       id: c.id,
-      ...counterpart(side, c.campaign, c.clipper, admitted.has(c.campaignId)),
+      kind: c.kind,
+      ...counterpart(c, slot, !!c.campaignId && admitted.has(c.campaignId)),
       lastMessage: last
         ? { preview: messagePreview(last.body), mine: last.senderId === userId, at: last.createdAt }
         : null,
@@ -351,12 +469,11 @@ export async function getConversation(
   side: ChatSide,
   client: PrismaClient = db,
 ) {
-  await participantConversation(conversationId, userId, side, client);
+  const { slot } = await participantConversation(conversationId, userId, side, client);
   const conv = await client.conversation.findUniqueOrThrow({
     where: { id: conversationId },
     include: {
-      campaign: { select: campaignSelect },
-      clipper: { select: clipperSelect },
+      ...convInclude,
       messages: {
         orderBy: { createdAt: "desc" },
         take: MESSAGES_PAGE,
@@ -364,22 +481,24 @@ export async function getConversation(
       },
     },
   });
-  const applicationStatus = conv.campaign.confidential
-    ? await applicationStatusOf(conv.campaignId, conv.clipperId, client)
-    : null;
-  const admitted = !conv.campaign.confidential || applicationStatus === "APPROVED";
-  const canSend =
-    side === "ADVERTISER" ||
-    clipperCanMessage({
-      campaignStatus: conv.campaign.status,
-      confidential: conv.campaign.confidential,
-      applicationStatus,
-    });
+  let admitted = true;
+  let canSend = true;
+  if (conv.kind === "CAMPAIGN" && conv.campaign) {
+    const check = await clipperStillAllowed(conv, client);
+    if (check !== true) {
+      admitted = !conv.campaign.confidential || check.applicationStatus === "APPROVED";
+      if (slot === "clipper") canSend = check.allowed;
+    }
+  }
+  const other = conv.kind === "DIRECT" ? (slot === "clipper" ? conv.peerId : conv.clipperId) : null;
   return {
     id: conv.id,
+    kind: conv.kind,
     campaignId: conv.campaignId,
     clipperId: conv.clipperId,
-    ...counterpart(side, conv.campaign, conv.clipper, admitted),
+    /** En las directas, el id del otro clipero (para abrir su perfil). */
+    otherClipperId: other,
+    ...counterpart(conv, slot, admitted),
     canSend,
     messages: conv.messages.reverse().map((m) => ({
       id: m.id,

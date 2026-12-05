@@ -185,6 +185,9 @@ model User {
   applications      CampaignApplication[] @relation("ApplicationClipper")
   advertiserChats   Conversation[]        @relation("ConversationAdvertiser")
   clipperChats      Conversation[]        @relation("ConversationClipper")
+  peerChats         Conversation[]        @relation("ConversationPeer")
+  following         ClipperFollow[]       @relation("FollowFollower")
+  followers         ClipperFollow[]       @relation("FollowClipper")
   sentMessages      Message[]             @relation("MessageSender")
 }
 
@@ -587,25 +590,55 @@ model StoredFile {
 // ─── Mensajes ────────────────────────────────────────────
 
 /// Conversación entre el anunciante de una campaña y un clipero, siempre sobre esa campaña.
+enum ConversationKind {
+  /// Sobre una campaña, entre su anunciante y un clipero.
+  CAMPAIGN
+  /// Directa entre dos cliperos (desde el perfil público del ranking).
+  DIRECT
+}
+
 model Conversation {
-  id                   String    @id @default(cuid())
-  campaignId           String
-  advertiserId         String
+  id                   String           @id @default(cuid())
+  kind                 ConversationKind @default(CAMPAIGN)
+  /// Solo en CAMPAIGN.
+  campaignId           String?
+  advertiserId         String?
+  /// CAMPAIGN: el clipero. DIRECT: el clipero con el id menor del par.
   clipperId            String
-  /// Hasta cuándo leyó cada lado (para los no leídos).
+  /// DIRECT: el otro clipero (id mayor del par).
+  peerId               String?
+  /// DIRECT: "idMenor:idMayor", para que haya una sola conversación por par.
+  directKey            String?          @unique
+  /// Hasta cuándo leyó cada participante (para los no leídos).
   advertiserLastReadAt DateTime?
   clipperLastReadAt    DateTime?
-  lastMessageAt        DateTime  @default(now())
-  createdAt            DateTime  @default(now())
+  peerLastReadAt       DateTime?
+  lastMessageAt        DateTime         @default(now())
+  createdAt            DateTime         @default(now())
 
-  campaign   Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  advertiser User      @relation("ConversationAdvertiser", fields: [advertiserId], references: [id], onDelete: Cascade)
+  campaign   Campaign? @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  advertiser User?     @relation("ConversationAdvertiser", fields: [advertiserId], references: [id], onDelete: Cascade)
   clipper    User      @relation("ConversationClipper", fields: [clipperId], references: [id], onDelete: Cascade)
+  peer       User?     @relation("ConversationPeer", fields: [peerId], references: [id], onDelete: Cascade)
   messages   Message[]
 
   @@unique([campaignId, clipperId])
   @@index([advertiserId, lastMessageAt])
   @@index([clipperId, lastMessageAt])
+  @@index([peerId, lastMessageAt])
+}
+
+/// Un usuario sigue a un clipero dentro de Cliply.
+model ClipperFollow {
+  followerId String
+  clipperId  String
+  createdAt  DateTime @default(now())
+
+  follower User @relation("FollowFollower", fields: [followerId], references: [id], onDelete: Cascade)
+  clipper  User @relation("FollowClipper", fields: [clipperId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, clipperId])
+  @@index([clipperId])
 }
 
 model Message {

@@ -49,7 +49,7 @@ export const NAV: Record<Role, NavItem[]> = {
       href: "/anunciante/mensajes",
       label: "Mensajes",
       icon: "messages",
-      section: "Trabajo",
+      section: "Comunidad",
     },
     { href: "/anunciante/pagos", label: "Pagos", icon: "banknote", section: "Dinero" },
     { href: "/anunciante/fiscal", label: "Información fiscal", icon: "receipt", section: "Dinero" },
@@ -59,7 +59,7 @@ export const NAV: Record<Role, NavItem[]> = {
     { href: "/clipero", label: "Inicio", icon: "home", section: "Principal" },
     { href: "/clipero/campanas", label: "Explorar", icon: "compass", section: "Trabajo" },
     { href: "/clipero/clips", label: "Mis clips", icon: "clapperboard", section: "Trabajo" },
-    { href: "/clipero/mensajes", label: "Mensajes", icon: "messages", section: "Trabajo" },
+    { href: "/clipero/mensajes", label: "Mensajes", icon: "messages", section: "Comunidad" },
     { href: "/clipero/billetera", label: "Dinero", icon: "wallet", section: "Dinero" },
   ],
   ADMIN: [
