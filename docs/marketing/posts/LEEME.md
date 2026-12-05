@@ -1,4 +1,4 @@
-# Posts de Cliply (10)
+# Posts de Cliply (11)
 
 Piezas para el feed de Instagram, en formato 4:5 (1080×1350 PNG). Siguen las plantillas y el calendario del documento *Estrategia de marketing digital*. Cada carpeta trae la imagen (o las láminas del carrusel, numeradas en orden) y un `copy.txt` con el texto, los hashtags y el día sugerido.
 
@@ -14,6 +14,7 @@ Piezas para el feed de Instagram, en formato 4:5 (1080×1350 PNG). Siguen las pl
 | 08 | carrusel-lanza-tu-campana (7 láminas) | 6 · Carrusel en pasos | Sem. 3 · miércoles |
 | 09 | funcion-campanas-confidenciales | 7 · Anuncio de función | Sem. 3 · viernes |
 | 10 | dato-7-dias-retencion | 2 · Dato gigante | Sem. 4 · miércoles |
+| 11 | carrusel-cinco-principios (7 láminas) | Carrusel con objetos de vidrio 3D (lupa, candado, persona, balanza, escudo) | Sem. 4 · lunes (en lugar del carrusel "Cómo verificamos") |
 
 Notas:
 
