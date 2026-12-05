@@ -10,7 +10,11 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-bricolage);
+  --font-heading: var(--font-inter-tight);
+  --font-accent: var(--font-instrument-serif);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-success: var(--success);
@@ -55,6 +59,10 @@
 
 /* Cliply: tinta profunda + lima como acento, sobre un fondo cálido casi blanco. */
 :root {
+  /* Tinta (los fondos del modo oscuro), para secciones oscuras en cualquier modo. */
+  --ink: oklch(0.16 0.015 265);
+  --ink-2: oklch(0.2 0.018 265);
+  --ink-3: oklch(0.27 0.018 265);
   --background: oklch(0.985 0.004 95);
   --foreground: oklch(0.2 0.02 265);
   --card: oklch(1 0 0);
@@ -148,8 +156,13 @@
   h2,
   h3,
   h4 {
-    @apply font-heading tracking-tight;
+    @apply font-heading;
+    letter-spacing: -0.035em;
     text-wrap: balance;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--brand) 70%, transparent);
+    color: var(--brand-foreground);
   }
   p {
     text-wrap: pretty;
@@ -164,4 +177,111 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ───────────────────────── Efectos de marca ─────────────────────────
+   Inspirados en el isotipo (lima de neón sobre tinta). Solo usan colores de la paleta. */
+
+/* Palabra de acento en serif itálica (como "vistas verificadas"). */
+@utility accent {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Halo de neón lima para botones y piezas destacadas. */
+@utility glow-brand {
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--brand) 60%, transparent),
+    0 8px 30px -6px color-mix(in oklch, var(--brand) 55%, transparent);
+}
+@utility glow-brand-lg {
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--brand) 50%, transparent),
+    0 0 60px -10px color-mix(in oklch, var(--brand) 70%, transparent),
+    inset 0 1px 0 color-mix(in oklch, white 25%, transparent);
+}
+@utility text-glow {
+  text-shadow: 0 0 28px color-mix(in oklch, var(--brand) 55%, transparent);
+}
+
+/* Vidrio sobre fondos oscuros. */
+@utility glass {
+  background: color-mix(in oklch, white 5%, transparent);
+  border: 1px solid color-mix(in oklch, white 11%, transparent);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+/* Fondo "aurora": tinta con un resplandor lima, como los posts de marca. */
+@utility bg-aurora {
+  background-color: var(--ink);
+  background-image:
+    radial-gradient(
+      60% 55% at 70% 20%,
+      color-mix(in oklch, var(--brand) 22%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      45% 40% at 10% 90%,
+      color-mix(in oklch, var(--brand) 10%, transparent),
+      transparent 70%
+    );
+}
+
+/* Retícula tenue que se desvanece hacia los bordes. */
+@utility bg-grid {
+  background-image:
+    linear-gradient(color-mix(in oklch, white 6%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklch, white 6%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 40%, black 30%, transparent 80%);
+}
+
+/* Borde con degradado lima → transparente (tarjetas destacadas). */
+@utility border-gradient {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--ink-2), var(--ink-2)) padding-box,
+    linear-gradient(
+        140deg,
+        color-mix(in oklch, var(--brand) 70%, transparent),
+        transparent 45%,
+        color-mix(in oklch, white 12%, transparent)
+      )
+      border-box;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(-1.5deg);
+  }
+}
+@keyframes pulse-dot {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--brand) 70%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@utility animate-float {
+  animation: float 7s ease-in-out infinite;
+}
+@utility animate-pulse-dot {
+  animation: pulse-dot 2s ease-out infinite;
+}
+@utility animate-marquee {
+  animation: marquee 32s linear infinite;
 }

@@ -50,11 +50,11 @@ export async function AppShell({
         Saltar al contenido
       </a>
 
-      {/* Barra lateral (escritorio) */}
-      <aside className="border-sidebar-border bg-sidebar text-sidebar-foreground fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r md:flex">
+      {/* Barra lateral (escritorio): siempre en tinta (clase dark local), como el resto de la marca */}
+      <aside className="dark border-sidebar-border bg-sidebar text-sidebar-foreground fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r md:flex">
         <div className="flex h-16 items-center justify-between gap-2 px-4">
-          <Logo href={ROLE_HOME[role]} className="text-lg" />
-          <span className="border-border text-muted-foreground rounded-md border px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase">
+          <Logo href={ROLE_HOME[role]} className="text-lg" glow />
+          <span className="border-border text-muted-foreground rounded-full border px-2.5 py-0.5 font-mono text-[10px] tracking-[0.14em] uppercase">
             {ROLE_LABELS[role]}
           </span>
         </div>
@@ -63,29 +63,29 @@ export async function AppShell({
         </div>
         <div className="space-y-3 p-3">
           {wallet && (
-            <div className="border-border bg-card rounded-xl border p-3">
+            <div className="border-border bg-card rounded-2xl border p-3.5 shadow-sm">
               <p className="text-muted-foreground flex items-center justify-between text-xs">
                 Disponible
                 <span className="bg-success size-1.5 rounded-full" aria-hidden="true" />
               </p>
-              <p className="font-heading mt-0.5 text-xl font-bold tabular-nums">
+              <p className="font-heading mt-0.5 text-2xl font-semibold tracking-[-0.03em] tabular-nums">
                 {formatUSD(wallet.availableCents)}
               </p>
               <Link
                 href="/clipero/billetera#retirar"
-                className="bg-brand text-brand-foreground hover:bg-brand/90 mt-3 flex h-9 items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-colors"
+                className="bg-brand text-brand-foreground glow-brand mt-3 flex h-9 items-center justify-center gap-2 rounded-full text-sm font-semibold transition-colors hover:bg-[color-mix(in_oklch,var(--brand),white_12%)]"
               >
                 <ArrowDownToLine className="size-4" aria-hidden="true" /> Retirar
               </Link>
             </div>
           )}
           {budgetCents !== null && (
-            <div className="border-border bg-card rounded-xl border p-3">
+            <div className="border-border bg-card rounded-2xl border p-3.5 shadow-sm">
               <p className="text-muted-foreground flex items-center justify-between text-xs">
                 Presupuesto disponible
                 <span className="bg-success size-1.5 rounded-full" aria-hidden="true" />
               </p>
-              <p className="font-heading mt-0.5 text-xl font-bold tabular-nums">
+              <p className="font-heading mt-0.5 text-2xl font-semibold tracking-[-0.03em] tabular-nums">
                 {formatUSD(budgetCents)}
               </p>
               <p className="text-muted-foreground text-[11px]">
@@ -93,7 +93,7 @@ export async function AppShell({
               </p>
               <Link
                 href="/anunciante/campanas/nueva"
-                className="bg-brand text-brand-foreground hover:bg-brand/90 mt-3 flex h-9 items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-colors"
+                className="bg-brand text-brand-foreground glow-brand mt-3 flex h-9 items-center justify-center gap-2 rounded-full text-sm font-semibold transition-colors hover:bg-[color-mix(in_oklch,var(--brand),white_12%)]"
               >
                 <Plus className="size-4" aria-hidden="true" /> Nueva campaña
               </Link>

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { betaMode } from "@/lib/env";
 import {
@@ -79,73 +80,147 @@ const FAQ = [
   },
 ];
 
+const AUDIENCES = [
+  "Streamers",
+  "Podcasters",
+  "Artistas",
+  "Sellos musicales",
+  "Marcas",
+  "PYMES",
+  "Agencias",
+  "Influencers",
+  "Creadores",
+];
+
+/** Encabezado de sección: etiqueta pequeña + título con acento en serif itálica. */
+function Eyebrow({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
+  return (
+    <p
+      className={
+        dark
+          ? "text-brand inline-flex items-center gap-2 font-mono text-xs tracking-[0.18em] uppercase"
+          : "text-muted-foreground inline-flex items-center gap-2 font-mono text-xs tracking-[0.18em] uppercase"
+      }
+    >
+      <span className="bg-brand size-1.5 rounded-full" aria-hidden="true" />
+      {children}
+    </p>
+  );
+}
+
 export default function LandingPage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-12 pb-20 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pt-20 lg:pb-28">
-          <div className="space-y-7">
-            <p className="border-border bg-card inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium">
-              <span className="bg-brand size-2 rounded-full" aria-hidden="true" />
-              Clipping verificado, desde El Salvador
+      <section className="bg-aurora relative -mt-px overflow-hidden text-white">
+        <div className="bg-grid pointer-events-none absolute inset-0" aria-hidden="true" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pt-14 pb-20 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:pt-24 lg:pb-28">
+          <div className="space-y-8">
+            <p className="glass inline-flex items-center gap-2.5 rounded-full py-1.5 pr-4 pl-2 text-xs text-white/80">
+              <span className="bg-brand animate-pulse-dot size-2 rounded-full" aria-hidden="true" />
+              {betaMode ? "Beta privada · El Salvador" : "Clipping verificado, desde El Salvador"}
             </p>
-            <h1 className="text-[2.6rem] leading-[1.05] font-extrabold sm:text-6xl lg:text-7xl">
+            <h1 className="text-[2.9rem] leading-[0.98] font-semibold tracking-[-0.045em] sm:text-7xl lg:text-[5.4rem]">
               Paga solo por{" "}
-              <span className="bg-brand text-brand-foreground [box-decoration-break:clone] px-2">
-                vistas verificadas
-              </span>
+              <span className="accent text-brand text-glow pr-1">vistas verificadas.</span>
             </h1>
-            <p className="text-muted-foreground max-w-xl text-lg">
+            <p className="max-w-xl text-lg leading-relaxed text-white/65">
               Cliply conecta a marcas, streamers y podcasters con cliperos que convierten su
               contenido en clips para TikTok. Las vistas se verifican con la API oficial y el dinero
               queda en garantía hasta que se ganan.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">
-              <Button asChild className="h-12 px-6 text-base">
+              <Button asChild variant="brand" className="h-12 px-7 text-base">
                 <Link href="/beta">
                   {betaMode ? "Prueba la beta" : "Lanzar una campaña"} <ArrowRight />
                 </Link>
               </Button>
-              <Button asChild variant="outline" className="h-12 px-6 text-base">
+              <Button
+                asChild
+                variant="ghost"
+                className="glass h-12 px-7 text-base text-white hover:bg-white/10 hover:text-white"
+              >
                 <Link href="/beta">Quiero ganar como clipero</Link>
               </Button>
             </div>
-            <ul className="text-muted-foreground flex flex-wrap gap-x-6 gap-y-2 text-sm">
+            <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/55">
               <li className="flex items-center gap-1.5">
-                <ShieldCheck className="text-success size-4" /> API oficial de TikTok
+                <ShieldCheck className="text-brand size-4" /> API oficial de TikTok
               </li>
               <li className="flex items-center gap-1.5">
-                <Lock className="text-success size-4" /> Presupuesto en garantía
+                <Lock className="text-brand size-4" /> Presupuesto en garantía
               </li>
               <li className="flex items-center gap-1.5">
-                <Undo2 className="text-success size-4" /> Reembolso del sobrante
+                <Undo2 className="text-brand size-4" /> Reembolso del sobrante
               </li>
             </ul>
           </div>
           <HeroVisual />
         </div>
+
+        {/* Para quién: cinta en movimiento */}
+        <div className="relative border-t border-white/[0.07] py-5">
+          <div className="flex overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
+            <ul
+              className="animate-marquee flex shrink-0 items-center gap-10 pr-10"
+              aria-label="Para quién es Cliply"
+            >
+              {[...AUDIENCES, ...AUDIENCES].map((a, i) => (
+                <li
+                  key={`${a}-${i}`}
+                  aria-hidden={i >= AUDIENCES.length}
+                  className="font-heading flex items-center gap-10 text-lg font-medium tracking-[-0.03em] whitespace-nowrap text-white/45"
+                >
+                  {a}
+                  <span className="bg-brand/70 size-1.5 rounded-full" aria-hidden="true" />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* Manifiesto */}
+      <section className="bg-ink text-white">
+        <div className="mx-auto max-w-4xl px-4 py-24 text-center sm:px-6 lg:py-28">
+          <h2 className="text-3xl font-semibold sm:text-5xl">
+            Pagar por impresiones ya no tiene sentido.
+          </h2>
+          <p className="accent text-brand text-glow mt-3 text-3xl sm:text-5xl">
+            Paga por vistas reales.
+          </p>
+          <p className="mx-auto mt-8 max-w-2xl leading-relaxed text-white/60">
+            Tu contenido llega a cientos de cuentas de TikTok gracias a cliperos de El Salvador.
+            Cada vista se lee de la API oficial, cada centavo queda registrado y lo que no se gasta
+            vuelve a ti.
+          </p>
+        </div>
       </section>
 
       {/* Cómo funciona */}
-      <section
-        id="como-funciona"
-        className="border-border/60 bg-secondary/50 scroll-mt-20 border-y"
-      >
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <h2 className="max-w-2xl text-3xl font-bold sm:text-4xl">Cómo funciona</h2>
-          <p className="text-muted-foreground mt-3 max-w-2xl">
-            Cuatro pasos, sin intermediarios opacos. Cada centavo queda registrado.
+      <section id="como-funciona" className="scroll-mt-20">
+        <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
+          <Eyebrow>Cómo funciona</Eyebrow>
+          <h2 className="mt-4 max-w-3xl text-4xl font-semibold sm:text-5xl">
+            Cuatro pasos, <span className="accent">sin intermediarios opacos.</span>
+          </h2>
+          <p className="text-muted-foreground mt-4 max-w-2xl">
+            Cada centavo queda registrado, de la campaña al retiro.
           </p>
-          <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((s, i) => (
-              <li key={s.title} className="border-border bg-card relative rounded-2xl border p-6">
-                <span className="font-heading text-muted-foreground text-sm font-bold">
-                  0{i + 1}
-                </span>
-                <s.icon className="mt-4 size-7" aria-hidden="true" />
-                <h3 className="mt-4 text-lg font-semibold">{s.title}</h3>
-                <p className="text-muted-foreground mt-2 text-sm">{s.body}</p>
+              <li
+                key={s.title}
+                className="group border-border bg-card relative overflow-hidden rounded-3xl border p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-20px_rgb(0_0_0/0.25)]"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground font-mono text-sm">0{i + 1}</span>
+                  <span className="bg-ink text-brand grid size-11 place-items-center rounded-2xl transition-shadow duration-300 group-hover:shadow-[0_0_24px_-4px_var(--brand)]">
+                    <s.icon className="size-5" aria-hidden="true" />
+                  </span>
+                </div>
+                <h3 className="mt-10 text-xl font-semibold">{s.title}</h3>
+                <p className="text-muted-foreground mt-2 text-sm leading-relaxed">{s.body}</p>
               </li>
             ))}
           </ol>
@@ -153,22 +228,22 @@ export default function LandingPage() {
       </section>
 
       {/* Anunciantes */}
-      <section id="anunciantes" className="scroll-mt-20">
-        <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:items-center">
+      <section id="anunciantes" className="bg-secondary/60 scroll-mt-20">
+        <div className="mx-auto grid max-w-6xl gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:items-center">
           <div>
-            <p className="text-muted-foreground text-sm font-semibold tracking-wide uppercase">
-              Para anunciantes
-            </p>
-            <h2 className="mt-2 text-3xl font-bold sm:text-4xl">
-              Tu contenido, en cientos de cuentas. Tu dinero, protegido.
+            <Eyebrow>Para anunciantes</Eyebrow>
+            <h2 className="mt-4 text-4xl font-semibold sm:text-5xl">
+              Tu contenido, en cientos de cuentas.{" "}
+              <span className="accent">Tu dinero, protegido.</span>
             </h2>
-            <p className="text-muted-foreground mt-4">
+            <p className="text-muted-foreground mt-5 leading-relaxed">
               Streamers, podcasters, artistas, marcas y PYMES salvadoreñas usan Cliply para
               multiplicar su alcance sin pagar por impresiones infladas.
             </p>
-            <Button asChild className="mt-8 h-12 px-6 text-base">
+            <Button asChild className="mt-8 h-12 px-7 text-base">
               <Link href="/beta">
-                {betaMode ? "Solicitar acceso como anunciante" : "Crear mi primera campaña"}
+                {betaMode ? "Solicitar acceso como anunciante" : "Crear mi primera campaña"}{" "}
+                <ArrowRight />
               </Link>
             </Button>
           </div>
@@ -194,11 +269,24 @@ export default function LandingPage() {
                 t: "Moderación doble",
                 d: "La IA revisa cada clip y un humano lo aprueba antes de pagar.",
               },
-            ].map((f) => (
-              <li key={f.t} className="border-border bg-card rounded-2xl border p-5">
-                <f.icon className="size-6" aria-hidden="true" />
-                <h3 className="mt-3 font-semibold">{f.t}</h3>
-                <p className="text-muted-foreground mt-1 text-sm">{f.d}</p>
+            ].map((f, i) => (
+              <li
+                key={f.t}
+                className={
+                  i === 0
+                    ? "bg-aurora relative overflow-hidden rounded-3xl p-6 text-white shadow-xl"
+                    : "border-border bg-card rounded-3xl border p-6"
+                }
+              >
+                <f.icon className={i === 0 ? "text-brand size-6" : "size-6"} aria-hidden="true" />
+                <h3 className="mt-8 text-lg font-semibold">{f.t}</h3>
+                <p
+                  className={
+                    i === 0 ? "mt-1 text-sm text-white/65" : "text-muted-foreground mt-1 text-sm"
+                  }
+                >
+                  {f.d}
+                </p>
               </li>
             ))}
           </ul>
@@ -206,8 +294,12 @@ export default function LandingPage() {
       </section>
 
       {/* Cliperos */}
-      <section id="cliperos" className="bg-primary text-primary-foreground scroll-mt-20">
-        <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:items-center">
+      <section id="cliperos" className="bg-ink relative scroll-mt-20 overflow-hidden text-white">
+        <div
+          className="bg-grid pointer-events-none absolute inset-0 opacity-60"
+          aria-hidden="true"
+        />
+        <div className="relative mx-auto grid max-w-6xl gap-12 px-4 py-24 sm:px-6 lg:grid-cols-2 lg:items-center">
           <ul className="order-2 grid gap-4 sm:grid-cols-2 lg:order-1">
             {[
               {
@@ -230,28 +322,34 @@ export default function LandingPage() {
                 t: "Retira desde $20",
                 d: "Por transferencia bancaria o billetera móvil.",
               },
-            ].map((f) => (
-              <li key={f.t} className="rounded-2xl border border-white/10 bg-white/5 p-5">
+            ].map((f, i) => (
+              <li
+                key={f.t}
+                className={
+                  i === 0
+                    ? "border-gradient rounded-3xl p-6 shadow-[0_0_50px_-20px_var(--brand)]"
+                    : "glass rounded-3xl p-6"
+                }
+              >
                 <f.icon className="text-brand size-6" aria-hidden="true" />
-                <h3 className="mt-3 font-semibold">{f.t}</h3>
-                <p className="text-primary-foreground/70 mt-1 text-sm">{f.d}</p>
+                <h3 className="mt-8 text-lg font-semibold">{f.t}</h3>
+                <p className="mt-1 text-sm text-white/60">{f.d}</p>
               </li>
             ))}
           </ul>
           <div className="order-1 lg:order-2">
-            <p className="text-brand text-sm font-semibold tracking-wide uppercase">
-              Para cliperos
-            </p>
-            <h2 className="mt-2 text-3xl font-bold sm:text-4xl">
-              Convierte tu talento para editar en ingresos.
+            <Eyebrow dark>Para cliperos</Eyebrow>
+            <h2 className="mt-4 text-4xl font-semibold sm:text-5xl">
+              Convierte tu talento para editar{" "}
+              <span className="accent text-brand text-glow">en ingresos.</span>
             </h2>
-            <p className="text-primary-foreground/70 mt-4">
+            <p className="mt-5 leading-relaxed text-white/60">
               Elige campañas que te gusten, crea clips originales y cobra por las vistas que logras.
               Sin negociar con nadie y con reglas claras.
             </p>
-            <Button asChild variant="secondary" className="mt-8 h-12 px-6 text-base">
+            <Button asChild variant="brand" className="mt-8 h-12 px-7 text-base">
               <Link href="/beta">
-                {betaMode ? "Solicitar acceso como clipero" : "Empezar como clipero"}
+                {betaMode ? "Solicitar acceso como clipero" : "Empezar como clipero"} <ArrowRight />
               </Link>
             </Button>
           </div>
@@ -260,9 +358,12 @@ export default function LandingPage() {
 
       {/* Simulador */}
       <section id="simulador" className="scroll-mt-20">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <h2 className="text-3xl font-bold sm:text-4xl">Calcula tu alcance</h2>
-          <p className="text-muted-foreground mt-3 mb-10 max-w-2xl">
+        <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
+          <Eyebrow>Simulador</Eyebrow>
+          <h2 className="mt-4 text-4xl font-semibold sm:text-5xl">
+            Calcula tu <span className="accent">alcance.</span>
+          </h2>
+          <p className="text-muted-foreground mt-4 mb-12 max-w-2xl">
             Mueve el presupuesto y el CPM para ver cuántas vistas verificadas puedes conseguir.
           </p>
           <ReachSimulator />
@@ -270,19 +371,26 @@ export default function LandingPage() {
       </section>
 
       {/* FAQ */}
-      <section id="preguntas" className="border-border/60 bg-secondary/50 scroll-mt-20 border-t">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_2fr]">
+      <section id="preguntas" className="bg-secondary/60 scroll-mt-20">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-24 sm:px-6 lg:grid-cols-[1fr_2fr]">
           <div>
-            <h2 className="text-3xl font-bold sm:text-4xl">Preguntas frecuentes</h2>
-            <p className="text-muted-foreground mt-3">
+            <Eyebrow>Preguntas</Eyebrow>
+            <h2 className="mt-4 text-4xl font-semibold sm:text-5xl">
+              Preguntas <span className="accent">frecuentes.</span>
+            </h2>
+            <p className="text-muted-foreground mt-4">
               ¿Tienes otra duda? Escríbenos desde tu panel.
             </p>
           </div>
           <Accordion type="single" collapsible className="w-full">
             {FAQ.map((f, i) => (
               <AccordionItem key={f.q} value={`q${i}`}>
-                <AccordionTrigger className="text-left text-base">{f.q}</AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">{f.a}</AccordionContent>
+                <AccordionTrigger className="py-5 text-left text-base font-medium">
+                  {f.q}
+                </AccordionTrigger>
+                <AccordionContent className="text-muted-foreground leading-relaxed">
+                  {f.a}
+                </AccordionContent>
               </AccordionItem>
             ))}
           </Accordion>
@@ -291,23 +399,45 @@ export default function LandingPage() {
 
       {/* CTA final */}
       <section>
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <div className="bg-brand text-brand-foreground flex flex-col items-start gap-6 rounded-3xl p-8 sm:p-12 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <h2 className="text-3xl font-bold sm:text-4xl">
-                {betaMode ? "La beta está abierta. Súmate." : "Empieza hoy. Es gratis registrarse."}
+        <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
+          <div className="bg-aurora relative isolate overflow-hidden rounded-[2rem] p-8 text-white sm:p-14">
+            <div
+              className="bg-grid pointer-events-none absolute inset-0 -z-10"
+              aria-hidden="true"
+            />
+            <Image
+              src="/brand/cliply-icon-3d.webp"
+              alt=""
+              width={1254}
+              height={1254}
+              sizes="360px"
+              className="pointer-events-none absolute -right-10 -bottom-16 -z-10 hidden w-[360px] [mask-image:radial-gradient(closest-side,black_62%,transparent_100%)] opacity-90 mix-blend-screen lg:block"
+            />
+            <div className="max-w-xl">
+              <h2 className="text-4xl font-semibold sm:text-5xl">
+                {betaMode ? (
+                  <>
+                    La beta está abierta.{" "}
+                    <span className="accent text-brand text-glow">Súmate.</span>
+                  </>
+                ) : (
+                  <>
+                    Empieza hoy.{" "}
+                    <span className="accent text-brand text-glow">Es gratis registrarse.</span>
+                  </>
+                )}
               </h2>
-              <p className="text-brand-foreground/80 mt-2 max-w-xl">
+              <p className="mt-4 text-white/65">
                 {betaMode
                   ? "Estamos admitiendo a los primeros cliperos y anunciantes de El Salvador. Cuéntanos de ti en un minuto."
                   : "Crea tu cuenta con tu correo en menos de un minuto."}
               </p>
+              <Button asChild variant="brand" className="mt-8 h-12 px-7 text-base">
+                <Link href="/beta">
+                  {betaMode ? "Prueba la beta" : "Crear cuenta"} <ArrowRight />
+                </Link>
+              </Button>
             </div>
-            <Button asChild className="h-12 px-6 text-base">
-              <Link href="/beta">
-                {betaMode ? "Prueba la beta" : "Crear cuenta"} <ArrowRight />
-              </Link>
-            </Button>
           </div>
         </div>
       </section>

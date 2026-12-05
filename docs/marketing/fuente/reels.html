@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cliply · Reels orgánicos</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+.reelhead{display:flex;justify-content:space-between;align-items:flex-start;gap:4mm;margin-bottom:2mm}
+.code{font-family:'Geist Mono';font-size:8pt;letter-spacing:.14em;background:var(--ink);color:var(--lime);border-radius:99px;padding:.8mm 3mm;white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:1mm;margin:1mm 0 2.5mm}
+.block{display:grid;grid-template-columns:27mm 1fr;gap:5mm;margin-bottom:4mm;padding-bottom:4mm;border-bottom:1px solid var(--border)}
+.block:last-of-type{border-bottom:0}
+.frames{display:grid;gap:2mm}
+.frames .reel{width:27mm}
+table.script td:first-child{font-family:'Geist Mono';font-size:7.5pt;white-space:nowrap;color:var(--muted);width:13mm}
+table.script td:nth-child(2){width:38%}
+table.script{font-size:7.7pt;line-height:1.38}table.script td{padding:1.3mm 1.6mm}table.script th{padding:1.4mm 1.6mm}
+.vo{font-style:normal}
+.vo:before{content:"🎙 ";}
+.cap{background:var(--paper2);border-radius:3mm;padding:2.2mm 3.5mm;font-size:7.6pt;line-height:1.42;margin-top:2mm}
+.cap b{font-family:'Geist Mono';font-size:7pt;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:1mm}
+.reel .wave{position:absolute;left:-10%;right:-10%;height:30%;border-top:.6mm solid var(--lime);border-radius:50%;filter:drop-shadow(0 0 4px var(--lime));opacity:.8}
+</style>
+</head>
+<body>
+
+<!-- ============ PORTADA ============ -->
+<section class="page aurora" style="display:flex;flex-direction:column">
+  <div class="grid-bg"></div>
+  <div class="mark" style="position:relative">
+    <svg viewBox="0 0 64 64"><rect x="3" y="3" width="58" height="58" rx="17" fill="#0A0D14" stroke="#BDF043" stroke-width="4"/><rect x="18" y="19" width="8.5" height="26" rx="4.25" fill="#BDF043"/><path d="M33 22.5 45.5 32 33 41.5Z" fill="#BDF043" stroke="#BDF043" stroke-width="5" stroke-linejoin="round"/></svg>
+    cliply
+  </div>
+  <!-- tres pantallas de reel -->
+  <div style="position:absolute;right:16mm;top:30mm;display:flex;gap:4mm;transform:rotate(-6deg)">
+    <div class="reel" style="width:38mm;background:var(--ink);border:1px solid rgba(255,255,255,.12);color:#fff;margin-top:14mm"><div class="wave" style="top:38%"></div><div class="wave" style="top:48%;opacity:.4"></div><span class="t" style="font-size:9pt;position:relative">Ese momento en que</span><span class="t" style="font-size:9pt;position:relative">tu directo <span class="lime">explotó.</span></span></div>
+    <div class="reel" style="width:42mm;background:#000;border:1px solid rgba(189,240,67,.4);box-shadow:0 0 30px rgba(189,240,67,.35);justify-content:center;align-items:center"><img src="../../../public/brand/cliply-icon-3d.webp" style="width:120%;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%)"></div>
+    <div class="reel" style="width:38mm;background:linear-gradient(180deg,#3a3f4a,#0A0D14 75%);border:1px solid rgba(255,255,255,.12);color:#fff;justify-content:flex-end;margin-top:24mm"><span class="t" style="font-size:12pt;text-align:center">pagas por<br><span class="lime">vistas reales</span></span></div>
+  </div>
+  <div style="position:relative;margin-top:auto;margin-bottom:14mm">
+    <p class="eyebrow">Guiones listos para grabar</p>
+    <h1 style="font-size:50pt;max-width:160mm">Reels <span class="accent lime glow">orgánicos</span> de Cliply.</h1>
+    <p class="lead" style="margin-top:6mm;max-width:135mm">12 guiones con locución en español, escena por escena, para Instagram y TikTok. Siguen los formatos que mejor le funcionan a Quanty Clips (motion graphics de neón, guías en pasos, explicadores con teléfono y fundador a cámara), con textos originales y el estilo visual de Cliply.</p>
+  </div>
+  <div style="position:relative;display:flex;justify-content:space-between;font-family:'Geist Mono';font-size:7.5pt;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.45)">
+    <span>El Salvador · Diciembre 2026</span><span>R01 — R12</span>
+  </div>
+</section>
+
+<!-- ============ GUÍA DE PRODUCCIÓN ============ -->
+<section class="page">
+  <p class="eyebrow">Antes de grabar</p>
+  <h2>Guía de <span class="accent">producción.</span></h2>
+  <p class="lead">Qué observamos en los reels de Quanty Clips y cómo lo vamos a hacer nosotros.</p>
+  <div class="cols2" style="margin-top:4mm">
+    <div class="card">
+      <h4 style="margin-top:0">El formato de referencia</h4>
+      <ul class="clean small">
+        <li><b>Gancho en el primer segundo:</b> una pregunta o una frase que se cierra después ("Ese momento en que… tu directo explotó").</li>
+        <li><b>Texto grande en pantalla</b>, blanco y grueso, con una palabra en el color de marca.</li>
+        <li><b>Motion graphics oscuros:</b> ondas de luz, esferas y objetos 3D brillantes, retículas, teléfonos flotando.</li>
+        <li><b>Locución</b> en off, ritmo rápido, frases de 4–8 palabras.</li>
+        <li><b>Cierre con CTA</b> a la web y copy con emojis + 3–4 hashtags.</li>
+        <li>Duración de 15 a 35 segundos.</li>
+      </ul>
+    </div>
+    <div class="card ink" style="background:var(--ink)">
+      <h4 style="margin-top:0;color:#fff">La versión Cliply</h4>
+      <ul class="clean small" style="color:rgba(255,255,255,.85)">
+        <li><b class="lime">Lima #BDF043</b> sobre tinta #0A0D14, nunca verde agua.</li>
+        <li>El <b>isotipo 3D</b> como "personaje": aparece, gira o se ilumina al final de cada reel.</li>
+        <li>Palabra de acento en <span class="accent lime" style="font-size:11pt">serif itálica</span> en los títulos.</li>
+        <li>Toque local: "hecho en El Salvador", lugares y referencias salvadoreñas.</li>
+        <li>Cierre fijo de 2 s: isotipo + "cliply" + "Solicita tu acceso a la beta".</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Especificaciones técnicas</h3>
+  <table style="font-size:8.2pt">
+    <tr><th>Elemento</th><th>Especificación</th></tr>
+    <tr><td>Formato</td><td>9:16 vertical, 1080×1920, 30 fps, exportar en 1080p (TikTok e Instagram).</td></tr>
+    <tr><td>Zona segura</td><td>Dejar libres 250 px arriba y 420 px abajo (botones e interfaz). Texto centrado en el medio.</td></tr>
+    <tr><td>Subtítulos</td><td>Siempre. Inter Tight Semibold, blanco, 64–80 px, máximo 3–4 palabras por línea; la palabra clave en lima.</td></tr>
+    <tr><td>Locución</td><td>Español salvadoreño neutro, tuteo, tono seguro y cercano. Voz propia (recomendado) o voz sintética en español de buena calidad. Grabar en un cuarto sin eco, con el celular a 20 cm o con un micrófono de solapa.</td></tr>
+    <tr><td>Música</td><td>Audio en tendencia de la app (bajo, −18 dB debajo de la voz) o música libre de derechos. Electrónica suave, tech-house o lo-fi.</td></tr>
+    <tr><td>Herramientas</td><td>CapCut (edición, subtítulos automáticos, keyframes), Canva (gráficos), grabación de pantalla de la app de Cliply en modo oscuro.</td></tr>
+    <tr><td>Portada</td><td>Plantilla 8 del documento de marketing: 2–3 palabras gigantes, una en lima.</td></tr>
+  </table>
+  <h3>Tres estilos de video</h3>
+  <div class="cols3 small">
+    <div class="card"><b class="num">A · Motion neón</b><br>Fondo tinta con ondas de luz lima, retícula y el isotipo 3D. Solo texto + locución. <span class="muted">R01, R02, R03, R04, R09, R10</span></div>
+    <div class="card"><b class="num">B · Persona a cámara</b><br>Alguien del equipo o un clipero hablando, con subtítulos grandes y cortes rápidos. <span class="muted">R06, R08, R11, R12</span></div>
+    <div class="card"><b class="num">C · Explicador con app</b><br>Grabación de pantalla de Cliply dentro de un teléfono flotando sobre fondo tinta. <span class="muted">R05, R07</span></div>
+  </div>
+  <div class="footer"><span>Cliply · Reels orgánicos</span><span>02</span></div>
+</section>
+
+<!-- ============ R01 + R02 ============ -->
+<section class="page">
+  <p class="eyebrow">Educar · Clipping 101</p>
+  <div class="block">
+    <div class="frames">
+      <div class="reel" style="background:var(--ink);color:#fff;justify-content:center"><div class="wave" style="top:60%"></div><span class="t" style="font-size:9pt;position:relative">¿Te imaginas tu contenido en <span class="lime">cientos</span> de cuentas?</span></div>
+      <div class="reel" style="background:#000;justify-content:center;align-items:center"><img src="../../../public/brand/cliply-icon-3d.webp" style="width:110%;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%)"></div>
+    </div>
+    <div>
+      <div class="reelhead"><h3 style="margin:0">¿Qué es el clipping?</h3><span class="code">R01</span></div>
+      <div class="meta"><span class="chip lime">Estilo A · Motion neón</span><span class="chip">25 s</span><span class="chip">Anunciantes</span><span class="chip">Gancho: pregunta</span></div>
+      <table class="script">
+        <tr><th>Tiempo</th><th>En pantalla</th><th>Locución</th></tr>
+        <tr><td>0–3 s</td><td>Texto: "¿Te imaginas tu contenido en <b>cientos</b> de cuentas?" Onda de luz lima cruza la pantalla.</td><td class="vo">¿Te imaginas que tu contenido aparezca en cientos de cuentas de TikTok a la vez?</td></tr>
+        <tr><td>3–8 s</td><td>Mosaico de 9 teléfonos que se encienden uno a uno.</td><td class="vo">Eso es el clipping. Creadores toman tu stream, tu podcast o tu canción…</td></tr>
+        <tr><td>8–14 s</td><td>"clips cortos" → tijera de luz corta una barra de video en pedazos.</td><td class="vo">…lo cortan en clips cortos y los publican en sus propias cuentas.</td></tr>
+        <tr><td>14–20 s</td><td>Contador de vistas sube; sello "Verificado · API oficial".</td><td class="vo">Y tú pagas solo por las vistas reales, verificadas con la API oficial de TikTok.</td></tr>
+        <tr><td>20–25 s</td><td>Isotipo 3D se ilumina + "cliply" + "Solicita tu acceso a la beta".</td><td class="vo">Cliply. Clipping verificado, hecho en El Salvador.</td></tr>
+      </table>
+      <div class="cap"><b>Copy</b>👀 ¿Te imaginas tu contenido en cientos de cuentas a la vez? Eso es el clipping 🎬 Creadores convierten tu contenido en clips y tú pagas solo por las vistas reales, verificadas con la API oficial 📊<br>🚀 La beta de Cliply está abierta → link en la bio<br>#Cliply #Clipping #MarketingDigital #ElSalvador</div>
+    </div>
+  </div>
+  <div class="block">
+    <div class="frames">
+      <div class="reel" style="background:var(--ink);color:#fff;justify-content:center"><span class="t" style="font-size:11pt">Pautar <span class="accent lime" style="font-size:12pt">cambió.</span></span></div>
+      <div class="reel" style="background:var(--ink);color:#fff;justify-content:center;align-items:center;text-align:center"><span style="font-size:6pt;color:rgba(255,255,255,.5);text-decoration:line-through">impresiones</span><span class="t lime glow" style="font-size:11pt">vistas reales</span></div>
+    </div>
+    <div>
+      <div class="reelhead"><h3 style="margin:0">Pautar cambió</h3><span class="code">R02</span></div>
+      <div class="meta"><span class="chip lime">Estilo A · Motion neón</span><span class="chip">20 s</span><span class="chip">Anunciantes</span><span class="chip">Gancho: afirmación</span></div>
+      <table class="script">
+        <tr><th>Tiempo</th><th>En pantalla</th><th>Locución</th></tr>
+        <tr><td>0–2 s</td><td>Golpe de sonido. "Pautar <i>cambió.</i>" en serif lima.</td><td class="vo">Pautar cambió.</td></tr>
+        <tr><td>2–7 s</td><td>La palabra "impresiones" se tacha con una línea de luz y cae.</td><td class="vo">Ya no tienes que pagar por impresiones que nadie ve.</td></tr>
+        <tr><td>7–13 s</td><td>"vistas reales" aparece grande con halo; debajo, un medidor que se llena.</td><td class="vo">Con Cliply, creadores publican clips de tu contenido y pagas por las vistas reales que generan.</td></tr>
+        <tr><td>13–17 s</td><td>Tres íconos: tu marca · tu música · tus mejores momentos.</td><td class="vo">Tu marca, tu música o tus mejores momentos pueden llegar mucho más lejos.</td></tr>
+        <tr><td>17–20 s</td><td>Cierre fijo con isotipo.</td><td class="vo">Crea tu campaña en Cliply.</td></tr>
+      </table>
+      <div class="cap"><b>Copy</b>Pautar cambió. Ya no pagas por impresiones: pagas por vistas reales 👀🔥 En Cliply, creadores publican clips de tu contenido y tú pagas por las vistas verificadas que generan 🚀 Solicita tu acceso a la beta → link en la bio<br>#Cliply #Clipping #PublicidadDigital #Emprendedores</div>
+    </div>
+  </div>
+  <div class="footer"><span>Cliply · Reels orgánicos</span><span>03</span></div>
+</section>
+
+<!-- ============ R03 + R04 ============ -->
+<section class="page">
+  <p class="eyebrow">Anunciantes · Tu marca, en todas partes</p>
+  <div class="block">
+    <div class="frames">
+      <div class="reel" style="background:var(--ink);color:#fff;justify-content:center"><span class="t" style="font-size:9pt">Tu presupuesto trabaja con <span class="lime">resultados reales</span></span></div>
+      <div class="reel" style="background:var(--ink);color:#fff;justify-content:center;gap:2mm"><span style="font-size:5.5pt;color:rgba(255,255,255,.6)">Presupuesto en garantía</span><div class="bar"><i style="width:62%"></i></div><span style="font-size:5.5pt;color:rgba(255,255,255,.6)">Tope por clip ✓</span></div>
+    </div>
+    <div>
+      <div class="reelhead"><h3 style="margin:0">Tu presupuesto trabaja con resultados reales</h3><span class="code">R03</span></div>
+      <div class="meta"><span class="chip lime">Estilo A · Motion neón</span><span class="chip">22 s</span><span class="chip">Anunciantes</span><span class="chip">Gancho: beneficio</span></div>
+      <table class="script">
+        <tr><th>Tiempo</th><th>En pantalla</th><th>Locución</th></tr>
+        <tr><td>0–3 s</td><td>Billete de luz lima que se convierte en un ícono de ojo.</td><td class="vo">¿Y si tu presupuesto solo se gastara cuando alguien realmente ve tu contenido?</td></tr>
+        <tr><td>3–9 s</td><td>Tarjeta de vidrio "Presupuesto en garantía" con un candado.</td><td class="vo">En Cliply depositas tu presupuesto y queda en garantía mientras dura la campaña.</td></tr>
+        <tr><td>9–15 s</td><td>Barra que baja solo cuando sube el contador de vistas verificadas.</td><td class="vo">Se descuenta solo por vistas verificadas con la API oficial, y cada clip tiene un tope para que tú tengas el control.</td></tr>
+        <tr><td>15–19 s</td><td>Flecha de retorno: "Lo que sobra, vuelve a ti".</td><td class="vo">Y si sobra presupuesto al cerrar, te lo devolvemos.</td></tr>
+        <tr><td>19–22 s</td><td>Cierre fijo.</td><td class="vo">Cliply. Paga solo por vistas verificadas.</td></tr>
+      </table>
+      <div class="cap"><b>Copy</b>💸 Tu presupuesto trabaja con resultados reales. En Cliply pagas únicamente por las vistas verificadas, con un tope por clip y el presupuesto en garantía 🔒 Lo que no se gasta, vuelve a ti 📊 Beta abierta → link en la bio<br>#Cliply #MarketingDigital #PublicidadDigital #Clipping</div>
+    </div>
+  </div>
+  <div class="block">
+    <div class="frames">
+      <div class="reel" style="background:var(--ink);color:#fff"><span class="t" style="font-size:8pt">Ese momento en que</span><div class="wave" style="top:42%"></div><div class="wave" style="top:52%;opacity:.45"></div><span class="t" style="font-size:9pt">tu directo <span class="lime">explotó.</span></span></div>
+      <div class="reel" style="background:var(--ink);color:#fff;justify-content:center"><div style="display:grid;grid-template-columns:1fr 1fr;gap:1mm"><div class="glass" style="aspect-ratio:9/16;padding:0;border-radius:1mm"></div><div class="glass" style="aspect-ratio:9/16;padding:0;border-radius:1mm;border-color:var(--lime)"></div><div class="glass" style="aspect-ratio:9/16;padding:0;border-radius:1mm;border-color:var(--lime)"></div><div class="glass" style="aspect-ratio:9/16;padding:0;border-radius:1mm"></div></div></div>
+    </div>
+    <div>
+      <div class="reelhead"><h3 style="margin:0">Ese momento en que tu directo explotó</h3><span class="code">R04</span></div>
+      <div class="meta"><span class="chip lime">Estilo A · Motion neón</span><span class="chip">18 s</span><span class="chip">Streamers y podcasters</span><span class="chip">Gancho: "Ese momento en que…"</span></div>
+      <table class="script">
+        <tr><th>Tiempo</th><th>En pantalla</th><th>Locución</th></tr>
+        <tr><td>0–3 s</td><td>"Ese momento en que…" — pausa — ondas de luz se agitan: "tu directo <b>explotó.</b>"</td><td class="vo">Ese momento en que… tu directo explotó.</td></tr>
+        <tr><td>3–8 s</td><td>Un video horizontal largo se divide en muchos clips verticales.</td><td class="vo">Ese momento no tiene que quedarse en el directo.</td></tr>
+        <tr><td>8–14 s</td><td>Los clips salen volando hacia una cuadrícula de cuentas que se iluminan.</td><td class="vo">Con Cliply, cliperos lo convierten en clips y lo llevan a cientos de cuentas de TikTok.</td></tr>
+        <tr><td>14–18 s</td><td>Cierre fijo.</td><td class="vo">Tú solo pagas por las vistas reales.</td></tr>
+      </table>
+      <div class="cap"><b>Copy</b>Ese momento en que tu directo explotó 🔥 No lo dejes ahí: en Cliply, cliperos convierten tus mejores momentos en clips y los llevan a cientos de cuentas 🎬 Pagas solo por vistas verificadas. Streamers y podcasters de El Salvador, la beta es para ustedes 👉 link en la bio<br>#Streamers #Podcast #Clipping #Cliply</div>
+    </div>
+  </div>
+  <div class="footer"><span>Cliply · Reels orgánicos</span><span>04</span></div>
+</section>
+
+<!-- ============ R05 + R06 ============ -->
+<section class="page">
+  <p class="eyebrow">Cliperos · Modo clipero</p>
+  <div class="block">
+    <div class="frames">
+      <div class="reel" style="background:var(--ink);color:#fff;justify-content:center"><span class="t" style="font-size:8pt">Clipero:<br><span class="lime">tu guía de arranque en 5 pasos</span></span></div>
+      <div class="reel" style="background:var(--ink);justify-content:center;align-items:center"><div class="phone" style="width:70%;aspect-ratio:9/17;box-shadow:0 0 18px rgba(189,240,67,.4)"></div></div>
+    </div>
+    <div>
+      <div class="reelhead"><h3 style="margin:0">Clipero: tu guía de arranque en 5 pasos</h3><span class="code">R05</span></div>
+      <div class="meta"><span class="chip lime">Estilo C · Explicador con app</span><span class="chip">35 s</span><span class="chip">Cliperos</span><span class="chip">Gancho: lista</span></div>
+      <table class="script">
+        <tr><th>Tiempo</th><th>En pantalla</th><th>Locución</th></tr>
+        <tr><td>0–3 s</td><td>Título en neón + teléfono flotando con la app de Cliply.</td><td class="vo">¿Editas videos? Así empiezas a cobrar por tus clips en Cliply.</td></tr>
+        <tr><td>3–9 s</td><td>"01 · Solicita acceso": pantalla de /beta.</td><td class="vo">Uno: solicita tu acceso a la beta. Te revisamos y te escribimos.</td></tr>
+        <tr><td>9–15 s</td><td>"02 · Conecta tu TikTok": botón de login oficial.</td><td class="vo">Dos: conecta tu TikTok con el login oficial. Nunca te pedimos tu contraseña.</td></tr>
+        <tr><td>15–21 s</td><td>"03 · Elige una campaña": lista de campañas y su pago por mil vistas.</td><td class="vo">Tres: elige una campaña que te guste y descarga el material.</td></tr>
+        <tr><td>21–28 s</td><td>"04 · Crea y publica": CapCut + interruptor "contenido de marca" activado.</td><td class="vo">Cuatro: crea tu clip, publícalo en tu TikTok con la etiqueta de contenido pagado y envíalo.</td></tr>
+        <tr><td>28–35 s</td><td>"05 · Cobra": billetera con saldo; cierre fijo.</td><td class="vo">Cinco: cobra por las vistas verificadas. El 75 % es tuyo.</td></tr>
+      </table>
+      <div class="cap"><b>Copy</b>🎬 Clipero: tu guía de arranque en 5 pasos. Solicita acceso → conecta tu TikTok → elige campaña → crea y publica → cobra por vistas verificadas 💸 Guarda este video para cuando te admitamos 📌 Link en la bio<br>#Clipero #Clipping #TikTokSV #Cliply</div>
+    </div>
+  </div>
+  <div class="block">
+    <div class="frames">
+      <div class="reel" style="background:linear-gradient(180deg,#3a3f4a,#0A0D14 75%);color:#fff;justify-content:flex-end;text-align:center"><span class="t" style="font-size:12pt">3 <span class="lime">ganchos</span></span></div>
+      <div class="reel" style="background:linear-gradient(180deg,#3a3f4a,#0A0D14 75%);color:#fff;justify-content:flex-end;text-align:center"><span class="t" style="font-size:10pt">"espera<br>al <span class="lime">final</span>"</span></div>
+    </div>
+    <div>
+      <div class="reelhead"><h3 style="margin:0">3 ganchos que retienen</h3><span class="code">R06</span></div>
+      <div class="meta"><span class="chip lime">Estilo B · Persona a cámara</span><span class="chip">30 s</span><span class="chip">Cliperos</span><span class="chip">Gancho: promesa</span></div>
+      <table class="script">
+        <tr><th>Tiempo</th><th>En pantalla</th><th>Locución (a cámara)</th></tr>
+        <tr><td>0–3 s</td><td>Primer plano. Texto gigante: "3 <b>ganchos</b>".</td><td class="vo">Si tus clips no pasan de los tres segundos, usa estos tres ganchos.</td></tr>
+        <tr><td>3–10 s</td><td>"1 · Empieza por el clímax" + ejemplo de clip.</td><td class="vo">Uno: empieza por el momento más fuerte, no por el contexto. El contexto va después.</td></tr>
+        <tr><td>10–18 s</td><td>"2 · Pregunta en pantalla".</td><td class="vo">Dos: pon una pregunta en pantalla que el clip responda. "¿Qué le dijo al final?"</td></tr>
+        <tr><td>18–25 s</td><td>"3 · Corta los silencios".</td><td class="vo">Tres: corta cada silencio. En TikTok, medio segundo vacío es un deslizamiento.</td></tr>
+        <tr><td>25–30 s</td><td>Cierre fijo.</td><td class="vo">Y si quieres cobrar por esas vistas, solicita tu acceso a Cliply.</td></tr>
+      </table>
+      <div class="cap"><b>Copy</b>3 ganchos para que tus clips no se queden en los 3 segundos ⏱️ 1. Empieza por el clímax 2. Pregunta en pantalla 3. Corta los silencios ✂️ ¿Cuál vas a probar primero? 👇<br>#Clipero #EdicionDeVideo #CapCut #Cliply</div>
+    </div>
+  </div>
+  <div class="footer"><span>Cliply · Reels orgánicos</span><span>05</span></div>
+</section>
+
+<!-- ============ R07 + R08 ============ -->
+<section class="page">
+  <p class="eyebrow">Confianza · Cuentas claras</p>
+  <div class="block">
+    <div class="frames">
+      <div class="reel" style="background:var(--ink);color:#fff;justify-content:center"><span class="t" style="font-size:9pt">¿Cómo sabemos que tus vistas son <span class="lime">reales</span>?</span></div>
+      <div class="reel" style="background:var(--ink);color:#fff;justify-content:center;align-items:center;text-align:center"><span class="num lime glow" style="font-size:16pt">7</span><span style="font-size:6pt">días de retención</span></div>
+    </div>
+    <div>
+      <div class="reelhead"><h3 style="margin:0">Cómo verificamos cada vista</h3><span class="code">R07</span></div>
+      <div class="meta"><span class="chip lime">Estilo C · Explicador con app</span><span class="chip">30 s</span><span class="chip">Todos</span><span class="chip">Gancho: pregunta de confianza</span></div>
+      <table class="script">
+        <tr><th>Tiempo</th><th>En pantalla</th><th>Locución</th></tr>
+        <tr><td>0–3 s</td><td>"¿Cómo sabemos que tus vistas son <b>reales</b>?"</td><td class="vo">¿Cómo sabe Cliply que las vistas son reales?</td></tr>
+        <tr><td>3–10 s</td><td>Esquema: TikTok → API oficial → Cliply (líneas de luz).</td><td class="vo">Las leemos directamente de la API oficial de TikTok, con permiso del clipero. Nada de estimaciones.</td></tr>
+        <tr><td>10–17 s</td><td>Tarjeta "Revisión": IA ✓ + persona ✓.</td><td class="vo">Cada clip lo revisa una inteligencia artificial y lo aprueba una persona antes de pagar.</td></tr>
+        <tr><td>17–24 s</td><td>Número "7" gigante en lima: días de retención.</td><td class="vo">Y las ganancias se retienen siete días para detectar vistas falsas.</td></tr>
+        <tr><td>24–30 s</td><td>Libro contable que cuadra en 0; cierre fijo.</td><td class="vo">Cada centavo queda registrado. Cuentas claras.</td></tr>
+      </table>
+      <div class="cap"><b>Copy</b>¿Cómo sabemos que tus vistas son reales? 🔍 API oficial de TikTok ✅ Revisión con IA + una persona ✅ 7 días de retención antifraude ✅ Cada centavo registrado ✅ Así trabaja Cliply.<br>#Cliply #Transparencia #Clipping #MarketingDigital</div>
+    </div>
+  </div>
+  <div class="block">
+    <div class="frames">
+      <div class="reel" style="background:linear-gradient(180deg,#3a3f4a,#0A0D14 75%);color:#fff;justify-content:flex-end;text-align:center"><span class="t" style="font-size:9pt">MITO <span style="color:#ff7b6b">✗</span></span><span class="t" style="font-size:9pt">REALIDAD <span class="lime">✓</span></span></div>
+      <div class="reel" style="background:var(--lime);color:var(--limefg);justify-content:center"><span class="t" style="font-size:9pt">"Necesito miles de seguidores"</span></div>
+    </div>
+    <div>
+      <div class="reelhead"><h3 style="margin:0">Mito vs. realidad del clipping</h3><span class="code">R08</span></div>
+      <div class="meta"><span class="chip lime">Estilo B · Persona a cámara</span><span class="chip">28 s</span><span class="chip">Cliperos</span><span class="chip">Gancho: romper creencias</span></div>
+      <table class="script">
+        <tr><th>Tiempo</th><th>En pantalla</th><th>Locución (a cámara)</th></tr>
+        <tr><td>0–3 s</td><td>"MITO ✗ / REALIDAD ✓" en pantalla dividida.</td><td class="vo">Tres mitos del clipping que te están frenando.</td></tr>
+        <tr><td>3–11 s</td><td>Lámina lima: "Necesito miles de seguidores".</td><td class="vo">Mito: necesitas miles de seguidores. Realidad: cada campaña define su mínimo, y muchas aceptan cuentas pequeñas.</td></tr>
+        <tr><td>11–19 s</td><td>"Es robar contenido".</td><td class="vo">Mito: es robar contenido. Realidad: el anunciante te da el material y te paga por usarlo.</td></tr>
+        <tr><td>19–25 s</td><td>"Nunca te pagan".</td><td class="vo">Mito: nunca te pagan. Realidad: en Cliply ves tus vistas y tu saldo en tiempo real, y retiras desde 20 dólares.</td></tr>
+        <tr><td>25–28 s</td><td>Cierre fijo.</td><td class="vo">¿Qué otro mito has escuchado?</td></tr>
+      </table>
+      <div class="cap"><b>Copy</b>3 mitos del clipping 🚫 ✗ "Necesito miles de seguidores" ✗ "Es robar contenido" ✗ "Nunca te pagan" ✅ La realidad, en el video 👆 ¿Qué otro mito has escuchado? 👇<br>#Clipping #Clipero #Cliply #CreadoresSV</div>
+    </div>
+  </div>
+  <div class="footer"><span>Cliply · Reels orgánicos</span><span>06</span></div>
+</section>
+
+<!-- ============ R09 + R10 ============ -->
+<section class="page">
+  <p class="eyebrow">Funciones · Lanzamientos</p>
+  <div class="block">
+    <div class="frames">
+      <div class="reel" style="background:var(--ink);color:#fff;justify-content:center;align-items:center;text-align:center"><div style="width:80%;aspect-ratio:1;border-radius:50%;border:.5mm solid var(--lime);box-shadow:0 0 14px rgba(189,240,67,.6);display:grid;place-items:center"><span class="t" style="font-size:7pt">🔒</span></div></div>
+      <div class="reel" style="background:var(--ink);color:#fff;justify-content:center"><span class="t" style="font-size:9pt">Campañas <span class="accent lime" style="font-size:10pt">confidenciales</span></span></div>
+    </div>
+    <div>
+      <div class="reelhead"><h3 style="margin:0">Campañas confidenciales</h3><span class="code">R09</span></div>
+      <div class="meta"><span class="chip lime">Estilo A · Motion neón</span><span class="chip">22 s</span><span class="chip">Anunciantes</span><span class="chip">Gancho: misterio</span></div>
+      <table class="script">
+        <tr><th>Tiempo</th><th>En pantalla</th><th>Locución</th></tr>
+        <tr><td>0–3 s</td><td>Candado de neón dentro de un anillo; susurro "shhh".</td><td class="vo">¿Tienes un lanzamiento que nadie puede ver antes de tiempo?</td></tr>
+        <tr><td>3–9 s</td><td>Título "Campañas confidenciales"; una tarjeta borrosa con "Anunciante confidencial".</td><td class="vo">En Cliply puedes lanzar una campaña confidencial. Los cliperos solo ven una descripción general.</td></tr>
+        <tr><td>9–16 s</td><td>Postulaciones que llegan; botones "Admitir" / "Rechazar".</td><td class="vo">Ellos se postulan, y tú decides a quién admites. Solo los admitidos ven el brief completo.</td></tr>
+        <tr><td>16–22 s</td><td>El candado se abre y libera luz lima; cierre fijo.</td><td class="vo">Tu sorpresa, protegida hasta el día del lanzamiento.</td></tr>
+      </table>
+      <div class="cap"><b>Copy</b>🔒 Nuevo en Cliply: campañas confidenciales. Lanza tu sorpresa sin revelar nada: los cliperos se postulan y tú decides quién ve el brief completo 🤫 Ideal para lanzamientos de música, eventos y productos 🚀 Link en la bio<br>#Cliply #Lanzamiento #MarketingDigital #Clipping</div>
+    </div>
+  </div>
+  <div class="block">
+    <div class="frames">
+      <div class="reel" style="background:#000;justify-content:center;align-items:center"><img src="../../../public/brand/cliply-icon-3d.webp" style="width:110%;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%)"></div>
+      <div class="reel" style="background:var(--lime);color:var(--limefg);justify-content:center"><span class="t" style="font-size:10pt">La beta está abierta. <span class="accent" style="font-size:11pt">Súmate.</span></span></div>
+    </div>
+    <div>
+      <div class="reelhead"><h3 style="margin:0">Beta privada: estamos abriendo</h3><span class="code">R10</span></div>
+      <div class="meta"><span class="chip lime">Estilo A · Motion neón</span><span class="chip">15 s</span><span class="chip">Todos</span><span class="chip">Gancho: exclusividad</span></div>
+      <table class="script">
+        <tr><th>Tiempo</th><th>En pantalla</th><th>Locución</th></tr>
+        <tr><td>0–3 s</td><td>Oscuro total; el isotipo 3D se enciende como un neón (zumbido eléctrico).</td><td class="vo">Algo nuevo está naciendo en El Salvador.</td></tr>
+        <tr><td>3–8 s</td><td>"Clipping verificado" + palabras que pasan: streamers · podcasters · artistas · marcas.</td><td class="vo">Una plataforma que conecta a quienes crean contenido con quienes lo convierten en clips.</td></tr>
+        <tr><td>8–12 s</td><td>Corte a fondo lima: "La beta está abierta. <i>Súmate.</i>"</td><td class="vo">La beta privada de Cliply ya está abierta.</td></tr>
+        <tr><td>12–15 s</td><td>"Cupos limitados · Solicita tu acceso".</td><td class="vo">Solicita tu acceso. Nosotros te contactamos.</td></tr>
+      </table>
+      <div class="cap"><b>Copy</b>⚡ La beta privada de Cliply está abierta. Si eres clipero, streamer, podcaster, artista o marca en El Salvador, solicita tu acceso: revisamos cada solicitud y te contactamos 📩 Link en la bio<br>#Cliply #Beta #ElSalvador #Clipping</div>
+    </div>
+  </div>
+  <div class="footer"><span>Cliply · Reels orgánicos</span><span>07</span></div>
+</section>
+
+<!-- ============ R11 + R12 ============ -->
+<section class="page">
+  <p class="eyebrow">Comunidad · La cara de Cliply</p>
+  <div class="block">
+    <div class="frames">
+      <div class="reel" style="background:linear-gradient(180deg,#4a4f5a,#0A0D14 75%);color:#fff;justify-content:flex-end;text-align:center"><span class="t" style="font-size:10pt">¿Por qué <span class="lime">Cliply</span>?</span></div>
+      <div class="reel" style="background:linear-gradient(180deg,#4a4f5a,#0A0D14 75%);color:#fff;justify-content:flex-end;text-align:center"><span class="t" style="font-size:10pt">hecho en <span class="lime">El Salvador</span></span></div>
+    </div>
+    <div>
+      <div class="reelhead"><h3 style="margin:0">El fundador: por qué creamos Cliply</h3><span class="code">R11</span></div>
+      <div class="meta"><span class="chip lime">Estilo B · Persona a cámara</span><span class="chip">35 s</span><span class="chip">Todos</span><span class="chip">Gancho: historia</span></div>
+      <table class="script">
+        <tr><th>Tiempo</th><th>En pantalla</th><th>Locución (a cámara, tono personal)</th></tr>
+        <tr><td>0–4 s</td><td>Fundador en un lugar reconocible de San Salvador. Texto: "¿Por qué <b>Cliply</b>?"</td><td class="vo">Te cuento por qué creamos Cliply.</td></tr>
+        <tr><td>4–14 s</td><td>Cortes rápidos de streamers y podcasts salvadoreños (con permiso).</td><td class="vo">En El Salvador hay creadores con contenido increíble que casi nadie ve, y editores con mucho talento que no tienen cómo cobrar por él.</td></tr>
+        <tr><td>14–24 s</td><td>Pantalla de la app en un teléfono; palabras clave en lima.</td><td class="vo">Cliply junta a los dos: el anunciante paga solo por vistas verificadas y el clipero cobra por su trabajo, con reglas claras.</td></tr>
+        <tr><td>24–35 s</td><td>De vuelta a cámara; cierre fijo.</td><td class="vo">Estamos empezando con una beta privada. Si quieres ser de los primeros, solicita tu acceso. Te escribo yo.</td></tr>
+      </table>
+      <div class="cap"><b>Copy</b>Te cuento por qué creamos Cliply 🇸🇻 Hay creadores con contenido increíble que casi nadie ve y editores con talento que no tienen cómo cobrar por él. Cliply junta a los dos 🤝 ¿Te sumas a la beta? Link en la bio<br>#Cliply #Emprendimiento #ElSalvador #Clipping</div>
+    </div>
+  </div>
+  <div class="block">
+    <div class="frames">
+      <div class="reel" style="background:linear-gradient(180deg,#3a3f4a,#0A0D14 75%);color:#fff;justify-content:flex-end;text-align:center"><span class="t" style="font-size:9pt">5 preguntas<br>en <span class="lime">30 s</span></span></div>
+      <div class="reel" style="background:var(--ink);color:#fff;justify-content:center;text-align:center"><span class="num lime glow" style="font-size:14pt">$20</span><span style="font-size:6pt">retiro mínimo</span></div>
+    </div>
+    <div>
+      <div class="reelhead"><h3 style="margin:0">Preguntas rápidas</h3><span class="code">R12</span></div>
+      <div class="meta"><span class="chip lime">Estilo B · Persona a cámara</span><span class="chip">30 s</span><span class="chip">Cliperos</span><span class="chip">Gancho: ritmo rápido</span></div>
+      <table class="script">
+        <tr><th>Tiempo</th><th>En pantalla</th><th>Locución (respuestas de una línea)</th></tr>
+        <tr><td>0–3 s</td><td>"5 preguntas en 30 segundos" + cronómetro de luz.</td><td class="vo">Cinco preguntas de Cliply en treinta segundos. ¡Va!</td></tr>
+        <tr><td>3–9 s</td><td>"¿Cuánto gano?"</td><td class="vo">¿Cuánto gano? El 75 % de lo que paga el anunciante por cada mil vistas verificadas.</td></tr>
+        <tr><td>9–14 s</td><td>"¿Cuándo cobro?"</td><td class="vo">¿Cuándo cobro? Tus ganancias se liberan a los 7 días.</td></tr>
+        <tr><td>14–19 s</td><td>"$20" gigante.</td><td class="vo">¿Desde cuánto retiro? Desde 20 dólares, por transferencia o billetera móvil.</td></tr>
+        <tr><td>19–24 s</td><td>"¿Me piden mi contraseña?"</td><td class="vo">¿Me piden mi contraseña de TikTok? Nunca. Usamos el login oficial.</td></tr>
+        <tr><td>24–30 s</td><td>"¿Tengo que marcarlo como publicidad?"; cierre fijo.</td><td class="vo">¿Lo marco como publicidad? Sí, siempre: protege tu cuenta. ¿Más dudas? Escríbenos.</td></tr>
+      </table>
+      <div class="cap"><b>Copy</b>5 preguntas de Cliply en 30 segundos ⏱️ Ganas el 75 % · cobras a los 7 días · retiras desde $20 · nunca pedimos tu contraseña · siempre marcas el contenido pagado ✅ Deja tu pregunta y la respondemos en el próximo video 👇<br>#Clipero #Cliply #Clipping #TikTokSV</div>
+    </div>
+  </div>
+  <div class="footer"><span>Cliply · Reels orgánicos</span><span>08</span></div>
+</section>
+
+<!-- ============ CIERRE ============ -->
+<section class="page aurora">
+  <div class="grid-bg"></div>
+  <div style="position:relative">
+    <p class="eyebrow">Para cada reel</p>
+    <h2>Lista de <span class="accent lime glow">verificación.</span></h2>
+    <div class="cols2" style="margin-top:5mm">
+      <div class="glass">
+        <p class="num lime">Antes de publicar</p>
+        <ul class="clean small">
+          <li>El gancho se entiende en el primer segundo, sin sonido.</li>
+          <li>Subtítulos completos, dentro de la zona segura.</li>
+          <li>Una sola palabra en lima por pantalla.</li>
+          <li>Cierre fijo de 2 s con el isotipo y la llamada a la beta.</li>
+          <li>Música con licencia o del catálogo de la app.</li>
+          <li>Permiso escrito de cualquier creador o persona que aparezca.</li>
+          <li>Sin cifras inventadas: los ejemplos de ganancias son ilustrativos.</li>
+          <li>Sin contenido político ni electoral.</li>
+        </ul>
+      </div>
+      <div class="glass">
+        <p class="num lime">Después de publicar</p>
+        <ul class="clean small">
+          <li>Responder los comentarios de la primera hora (el algoritmo lo premia).</li>
+          <li>Compartir en stories con un sticker de encuesta o enlace.</li>
+          <li>Publicar el mismo video nativo en TikTok (sin marca de agua de Instagram).</li>
+          <li>A las 48 h, anotar reproducciones, retención a 3 s, guardados y clics.</li>
+          <li>Los dos mejores del mes pasan a pauta (Spark Ads / Meta).</li>
+        </ul>
+      </div>
+    </div>
+    <h3 style="color:#fff;margin-top:9mm">Banco de ganchos extra</h3>
+    <div class="cols2 small">
+      <div class="glass"><ul class="clean"><li>"Nadie te dice esto sobre pautar en TikTok…"</li><li>"Si tienes un podcast, mira esto."</li><li>"Así se ve cobrar por un clip."</li><li>"Tu canción merece más que un solo video."</li></ul></div>
+      <div class="glass"><ul class="clean"><li>"El error que hace que tus clips no lleguen a nadie."</li><li>"¿Impresiones o vistas? No es lo mismo."</li><li>"Lo que pasa con tu dinero cuando no se gasta."</li><li>"Un día en la vida de un clipero salvadoreño."</li></ul></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6mm;margin-top:12mm">
+      <img src="../../../public/brand/cliply-icon-3d.webp" style="width:34mm;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%)">
+      <p class="num" style="font-size:20pt">Graba en bloque, publica con constancia <span class="accent lime glow">y mide cada viernes.</span></p>
+    </div>
+  </div>
+  <div class="footer"><span>Cliply · Reels orgánicos</span><span>09</span></div>
+</section>
+
+</body>
+</html>
