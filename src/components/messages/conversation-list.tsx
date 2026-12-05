@@ -2,13 +2,9 @@ import Link from "next/link";
 import type { listConversations } from "@/server/messages/service";
 import { formatChatTime } from "@/lib/messages/time";
 import { cn } from "@/lib/utils";
+import { UserAvatar } from "@/components/user-avatar";
 
 type Item = Awaited<ReturnType<typeof listConversations>>[number];
-
-export function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "·";
-}
 
 /** Bandeja de entrada: una fila por conversación, la más reciente arriba. */
 export function ConversationList({
@@ -32,15 +28,11 @@ export function ConversationList({
               activeId === c.id ? "bg-sidebar-accent" : "hover:bg-muted/60",
             )}
           >
-            <span
-              aria-hidden="true"
-              className={cn(
-                "grid size-10 shrink-0 place-items-center rounded-full font-mono text-xs font-semibold",
-                c.unread > 0 ? "bg-brand text-brand-foreground" : "bg-muted text-foreground",
-              )}
-            >
-              {initials(c.name)}
-            </span>
+            <UserAvatar
+              image={c.image}
+              name={c.name}
+              className={cn("size-10", c.unread > 0 && "ring-brand ring-2")}
+            />
             <span className="min-w-0 flex-1">
               <span className="flex items-baseline justify-between gap-2">
                 <span className={cn("truncate", c.unread > 0 ? "font-semibold" : "font-medium")}>

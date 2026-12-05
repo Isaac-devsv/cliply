@@ -17,7 +17,8 @@ function fileOf(fd: FormData, name: string): File | null {
 
 export async function submitIdentityAction(_p: ActionState, fd: FormData): Promise<ActionState> {
   try {
-    const user = await assertRole("CLIPPER");
+    const role = z.enum(["CLIPPER", "ADVERTISER"]).parse(fd.get("role") ?? "CLIPPER");
+    const user = await assertRole(role);
     if (!(await limit(`identity:${user.id}`, 5, 86_400_000))) {
       return { ok: false, message: "Demasiados intentos hoy. Intenta mañana." };
     }
@@ -47,8 +48,12 @@ export async function submitIdentityAction(_p: ActionState, fd: FormData): Promi
       saveIdentityFile(selfie!, "selfie"),
     ]);
     await submitIdentity({ ...parsed.data, userId: user.id, docFrontKey, docBackKey, selfieKey });
-    revalidatePath("/clipero/verificacion");
-    revalidatePath("/clipero/billetera");
+    if (role === "CLIPPER") {
+      revalidatePath("/clipero/verificacion");
+      revalidatePath("/clipero/billetera");
+    } else {
+      revalidatePath("/anunciante", "layout");
+    }
     return { ok: true, message: "¡Listo! Revisaremos tus datos pronto." };
   } catch (e) {
     return toActionError(e, "identity.submit");

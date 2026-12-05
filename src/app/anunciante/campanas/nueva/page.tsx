@@ -5,7 +5,7 @@ import { requireRole } from "@/lib/auth/guards";
 import { newCampaignInitial } from "@/lib/campaigns/form";
 import { todayLocalInput } from "@/lib/dates";
 import { getAdvertiserContext } from "@/server/campaigns/advertiser";
-import { FiscalNotice } from "@/components/advertiser/fiscal-notice";
+import { IdentityNotice } from "@/components/advertiser/identity-notice";
 
 export const metadata: Metadata = { title: "Nueva campaña" };
 
@@ -18,7 +18,7 @@ export default async function NuevaCampanaPage() {
         title="Nueva campaña"
         description="Seis pasos. Puedes guardar un borrador y terminarla después."
       />
-      {!ctx.fiscalReady && <FiscalNotice className="mb-6" />}
+      {!ctx.identityApproved && <IdentityNotice className="mb-6" />}
       <CampaignWizard
         initial={newCampaignInitial(
           ctx.vertical && ctx.verticals.includes(ctx.vertical) ? ctx.vertical : null,

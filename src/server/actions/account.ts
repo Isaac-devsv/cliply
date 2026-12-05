@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { deletionSchema, privacySchema, profileSchema } from "@/lib/account/schema";
 import { assertUser } from "@/lib/auth/guards";
+import { db } from "@/lib/db";
 import { limit } from "@/server/rate-limit";
+import { deleteAvatarFile, saveAvatar } from "@/server/storage";
 import { requestAccountDeletion, updatePrivacy, updateProfile } from "@/server/account/service";
 import { toActionError } from "./errors";
 import type { ActionState } from "./types";
@@ -70,5 +72,40 @@ export async function requestDeletionAction(
     };
   } catch (e) {
     return toActionError(e, "requestDeletion");
+  }
+}
+
+/** Sube o cambia la foto de perfil. */
+export async function uploadAvatarAction(_p: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const user = await assertUser();
+    if (!(await limit(`avatar:${user.id}`, 20, 60 * 60_000))) {
+      return { ok: false, message: "Demasiados cambios seguidos. Intenta en un rato." };
+    }
+    const file = fd.get("avatar");
+    if (!(file instanceof File) || file.size === 0) {
+      return { ok: false, message: "Elige una foto." };
+    }
+    const key = await saveAvatar(file);
+    const prev = await db.user.findUnique({ where: { id: user.id }, select: { image: true } });
+    await db.user.update({ where: { id: user.id }, data: { image: key } });
+    if (prev?.image) await deleteAvatarFile(prev.image);
+    revalidatePath("/", "layout");
+    return { ok: true, message: "Foto actualizada." };
+  } catch (e) {
+    return toActionError(e, "uploadAvatar");
+  }
+}
+
+export async function removeAvatarAction(): Promise<ActionState> {
+  try {
+    const user = await assertUser();
+    const prev = await db.user.findUnique({ where: { id: user.id }, select: { image: true } });
+    await db.user.update({ where: { id: user.id }, data: { image: null } });
+    if (prev?.image) await deleteAvatarFile(prev.image);
+    revalidatePath("/", "layout");
+    return { ok: true, message: "Foto quitada." };
+  } catch (e) {
+    return toActionError(e, "removeAvatar");
   }
 }

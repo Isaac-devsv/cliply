@@ -13,7 +13,13 @@ import { initialActionState } from "@/server/actions/types";
 const fileClass =
   "border-border bg-background file:bg-accent file:text-foreground block w-full cursor-pointer rounded-lg border text-sm file:mr-3 file:h-10 file:cursor-pointer file:border-0 file:px-3 file:font-medium";
 
-export function IdentityForm({ defaultName }: { defaultName: string }) {
+export function IdentityForm({
+  defaultName,
+  role = "CLIPPER",
+}: {
+  defaultName: string;
+  role?: "CLIPPER" | "ADVERTISER";
+}) {
   const [docType, setDocType] = useState<(typeof ID_DOC_TYPES)[number]>("DUI");
   const [state, action, pending] = useActionState(submitIdentityAction, initialActionState);
   const err = (k: string) => state.fieldErrors?.[k]?.[0];
@@ -26,6 +32,7 @@ export function IdentityForm({ defaultName }: { defaultName: string }) {
 
   return (
     <form action={action} className="space-y-5">
+      <input type="hidden" name="role" value={role} />
       <fieldset className="flex flex-wrap gap-2">
         <legend className="mb-2 text-sm font-medium">Tipo de documento</legend>
         {ID_DOC_TYPES.map((v) => (

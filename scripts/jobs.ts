@@ -1,7 +1,7 @@
 /**
  * Corre los jobs en local sin pasar por HTTP.
  *
- *   pnpm jobs:run [snapshots|close|release|all]   (por defecto: all)
+ *   pnpm jobs:run [snapshots|close|release|notify|all]   (por defecto: all)
  *
  * Opciones de desarrollo (bloqueadas en producción):
  *   --force-release      libera ganancias ignorando la retención (los flags de fraude se respetan)

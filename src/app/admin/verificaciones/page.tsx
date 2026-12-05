@@ -44,7 +44,7 @@ export default async function VerificacionesPage() {
     db.identityVerification.findMany({
       where: { status: "PENDING" },
       orderBy: { submittedAt: "asc" },
-      include: { user: { select: { name: true, email: true, createdAt: true } } },
+      include: { user: { select: { name: true, email: true, createdAt: true, roles: true } } },
     }),
     db.identityVerification.findMany({
       where: { status: { in: ["APPROVED", "REJECTED"] } },
@@ -58,14 +58,14 @@ export default async function VerificacionesPage() {
     <>
       <PageHeader
         title="Verificaciones de identidad"
-        description="Compara el nombre, la fecha de nacimiento y la selfie con el documento. Los cliperos necesitan su identidad aprobada para retirar."
+        description="Compara el nombre, la fecha de nacimiento y la selfie con el documento. Los cliperos la necesitan para retirar y los anunciantes para fondear campañas."
       />
       <h2 className="mb-3 text-lg font-semibold">Pendientes ({pending.length})</h2>
       {pending.length === 0 ? (
         <EmptyState
           icon={IdCard}
           title="Sin verificaciones pendientes"
-          description="Cuando un clipero envíe su documento aparecerá aquí."
+          description="Cuando un clipero o anunciante envíe su documento aparecerá aquí."
         />
       ) : (
         <ul className="space-y-4">
@@ -92,7 +92,8 @@ export default async function VerificacionesPage() {
                     <div>
                       <dt className="text-muted-foreground text-xs">Cuenta</dt>
                       <dd>
-                        {v.user.name ?? "Clipero"} · {v.user.email}
+                        {v.user.name ?? "Usuario"} · {v.user.email} ·{" "}
+                        {v.user.roles.includes("ADVERTISER") ? "Anunciante" : "Clipero"}
                       </dd>
                     </div>
                   </dl>

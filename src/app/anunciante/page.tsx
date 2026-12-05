@@ -13,6 +13,7 @@ import { db } from "@/lib/db";
 import { getBalancesByOwners } from "@/lib/ledger";
 import { formatNumber, formatUSD } from "@/lib/money";
 import { getDailyViews } from "@/server/stats/service";
+import { isIdentityApproved } from "@/server/identity/service";
 
 export const metadata: Metadata = { title: "Panel de anunciante" };
 export const dynamic = "force-dynamic";
@@ -21,9 +22,10 @@ const FUNDED = new Set(["ACTIVE", "PAUSED", "COMPLETED"]);
 
 export default async function AnunciantePage() {
   const user = await requireRole("ADVERTISER");
-  const [profile, campaigns] = await Promise.all([
+  const [profile, campaigns, identityApproved] = await Promise.all([
     db.advertiserProfile.findUnique({ where: { userId: user.id } }),
     db.campaign.findMany({ where: { advertiserId: user.id }, orderBy: { createdAt: "desc" } }),
+    isIdentityApproved(user.id),
   ]);
   const ids = campaigns.map((c) => c.id);
   const [escrows, daily, spent, pendingApps, deposited, clips, spentByCampaign] = await Promise.all(
@@ -70,10 +72,10 @@ export default async function AnunciantePage() {
   const steps = [
     { label: "Cuenta creada", done: true },
     {
-      label: "Completa tu información fiscal",
-      hint: "Obligatoria para fondear y para tu factura. Se guarda cifrada.",
-      href: "/anunciante/fiscal",
-      done: !!profile?.fiscalCompletedAt,
+      label: "Verifica tu identidad",
+      hint: "Trámite único, obligatorio para fondear. Tus datos se guardan cifrados.",
+      href: "/anunciante/verificacion",
+      done: identityApproved,
     },
     {
       label: "Crea tu primera campaña",

@@ -53,6 +53,7 @@ export type WizardInitial = {
   confidential: boolean;
   publicTitle: string;
   publicBrief: string;
+  communityChat: boolean;
 };
 
 type BriefDraft = {
@@ -165,6 +166,7 @@ export function CampaignWizard({
       confidential: form.confidential,
       publicTitle: form.confidential ? form.publicTitle : "",
       publicBrief: form.confidential ? form.publicBrief : "",
+      communityChat: form.communityChat,
       aiBrief: brief ? draftToBrief(brief) : null,
     }),
     [form, brief, political],
@@ -373,6 +375,21 @@ export function CampaignWizard({
                 <span className="text-muted-foreground">
                   Los cliperos verán solo un título y una descripción generales. Para ver la marca,
                   el material y el brief deben postularse, y tú decides a quién admites.
+                </span>
+              </span>
+            </label>
+            <label className="flex cursor-pointer items-start gap-3">
+              <input
+                type="checkbox"
+                className="accent-primary mt-0.5 size-5 shrink-0"
+                checked={form.communityChat}
+                onChange={(e) => set("communityChat", e.target.checked)}
+              />
+              <span className="text-sm">
+                <strong className="block">Solicitar chat de campaña para la comunidad</strong>
+                <span className="text-muted-foreground">
+                  El equipo de Cliply crea y modera un chat de tu campaña donde los cliperos hacen
+                  preguntas y tú compartes novedades.
                 </span>
               </span>
             </label>
@@ -898,6 +915,7 @@ export function CampaignWizard({
                 "Confidencial",
                 form.confidential ? `Sí · se publica como «${form.publicTitle}»` : "No",
               ],
+              ["Chat de campaña", form.communityChat ? "Solicitado al equipo de Cliply" : "No"],
               political
                 ? ["Declaración política", form.politicalAck ? "Aceptada" : "Pendiente"]
                 : ["Declaración no política", form.declaration ? "Confirmada" : "Pendiente"],

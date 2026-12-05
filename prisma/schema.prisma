@@ -164,6 +164,8 @@ model User {
   showInRanking       Boolean   @default(true)
   /// Hasta cuándo leyó los anuncios de Cliply (para el contador de no leídos).
   announcementsReadAt DateTime?
+  /// Recibir por correo el aviso de cada campaña nueva (se puede desactivar en Ajustes).
+  campaignEmails      Boolean   @default(true)
   onboardedAt         DateTime?
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
@@ -194,6 +196,10 @@ model User {
   identity           IdentityVerification?  @relation("IdentityUser")
   reviewedIdentities IdentityVerification[] @relation("IdentityReviewer")
   sentMessages       Message[]              @relation("MessageSender")
+  channelMessages    ChannelMessage[]       @relation("ChannelMessageSender")
+  channelMemberships ChannelMember[]
+  supportTickets     SupportTicket[]
+  supportMessages    SupportMessage[]
 }
 
 // Cuentas de proveedores de login (Google). NO es la cuenta de TikTok del clipero.
@@ -323,6 +329,12 @@ model Campaign {
   confidential            Boolean        @default(false)
   publicTitle             String?
   publicBrief             String?        @db.Text
+  /// El anunciante pidió un chat de campaña para la comunidad (lo crea un admin).
+  communityChatRequested  Boolean        @default(false)
+  /// Cuándo el bot publicó la campaña en "Anuncios de campaña" (una sola vez).
+  announcedAt             DateTime?
+  /// Cuándo se tomó el envío del correo de campaña nueva a los cliperos (una sola vez).
+  announcementEmailedAt   DateTime?
   createdAt               DateTime       @default(now())
   updatedAt               DateTime       @updatedAt
 
@@ -331,6 +343,7 @@ model Campaign {
   deposits      Deposit[]
   applications  CampaignApplication[]
   conversations Conversation[]
+  channel       Channel?
 
   @@index([status])
   @@index([advertiserId])
@@ -651,6 +664,8 @@ model Message {
   conversationId String
   senderId       String
   body           String   @db.VarChar(2000)
+  /// GIF de GIPHY (URL validada); el texto puede ir vacío si hay GIF.
+  gifUrl         String?  @db.VarChar(500)
   createdAt      DateTime @default(now())
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
@@ -718,4 +733,113 @@ model IdentityVerification {
   reviewer User? @relation("IdentityReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
 
   @@index([status])
+}
+
+// ── Comunidad ────────────────────────────────────────────────────────────────
+
+enum ChannelKind {
+  GENERAL
+  NEWCOMERS
+  CAMPAIGN_FEED
+  CAMPAIGN
+}
+
+/// Canal de la comunidad. Los generales son de cliperos; los de campaña los crea un admin.
+model Channel {
+  id          String      @id @default(cuid())
+  kind        ChannelKind
+  slug        String      @unique @db.VarChar(60)
+  name        String      @db.VarChar(80)
+  description String?     @db.VarChar(280)
+  /// Solo lectura para usuarios (escriben el bot y los admins).
+  readOnly    Boolean     @default(false)
+  campaignId  String?     @unique
+  archivedAt  DateTime?
+  createdAt   DateTime    @default(now())
+
+  campaign Campaign?        @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  messages ChannelMessage[]
+  members  ChannelMember[]
+}
+
+/// Primera visita y última lectura de cada usuario en un canal.
+model ChannelMember {
+  channelId  String
+  userId     String
+  joinedAt   DateTime @default(now())
+  lastReadAt DateTime @default(now())
+
+  channel Channel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([channelId, userId])
+  @@index([userId])
+}
+
+model ChannelMessage {
+  id          String    @id @default(cuid())
+  channelId   String
+  /// null = el bot de Cliply.
+  senderId    String?
+  body        String    @db.VarChar(2000)
+  gifUrl      String?   @db.VarChar(500)
+  /// Tarjeta de campaña (mensajes del bot en "Anuncios de campaña").
+  campaignId  String?
+  createdAt   DateTime  @default(now())
+  deletedAt   DateTime?
+  deletedById String?
+
+  channel Channel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  sender  User?   @relation("ChannelMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([channelId, createdAt])
+}
+
+// ── Soporte ──────────────────────────────────────────────────────────────────
+
+enum TicketCategory {
+  PAYMENTS
+  CAMPAIGNS
+  ACCOUNT
+  TECHNICAL
+  OTHER
+}
+
+enum TicketStatus {
+  OPEN
+  RESOLVED
+}
+
+model SupportTicket {
+  id              String         @id @default(cuid())
+  userId          String
+  category        TicketCategory
+  subject         String         @db.VarChar(120)
+  status          TicketStatus   @default(OPEN)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  resolvedAt      DateTime?
+  userLastReadAt  DateTime       @default(now())
+  staffLastReadAt DateTime?
+
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages SupportMessage[]
+
+  @@index([userId, status])
+  @@index([status, updatedAt])
+}
+
+model SupportMessage {
+  id            String   @id @default(cuid())
+  ticketId      String
+  senderId      String
+  fromStaff     Boolean  @default(false)
+  body          String   @db.VarChar(4000)
+  attachmentKey String?
+  createdAt     DateTime @default(now())
+
+  ticket SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  sender User          @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
 }

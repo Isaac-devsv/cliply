@@ -3,13 +3,13 @@ import Link from "next/link";
 import { BadgeCheck, CalendarDays, Hash } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { initials } from "@/lib/account/initials";
 import { requireUser } from "@/lib/auth/guards";
 import { ROLE_LABELS } from "@/lib/auth/roles";
 import { formatDate } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { formatNumber, formatUSD } from "@/lib/money";
 import { getClipperStats } from "@/server/stats/service";
+import { AvatarForm } from "./avatar-form";
 import { ProfileForm } from "./profile-form";
 
 export const metadata: Metadata = { title: "Perfil" };
@@ -63,12 +63,7 @@ export default async function PerfilPage() {
 
       <Card>
         <CardContent className="flex flex-col gap-5 pt-6 sm:flex-row sm:items-center">
-          <span
-            aria-hidden="true"
-            className="bg-brand text-brand-foreground font-heading grid size-20 shrink-0 place-items-center rounded-2xl text-2xl font-bold"
-          >
-            {initials(user.name, user.email)}
-          </span>
+          <AvatarForm image={user.image ?? null} name={display ?? "?"} />
           <div className="min-w-0 flex-1 space-y-2">
             <div>
               <h2 className="font-heading truncate text-2xl font-bold">{display}</h2>

@@ -4,14 +4,22 @@ import { Download } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth/guards";
-import { DeletionForm, RankingSwitch } from "./privacy-forms";
+import { DeletionForm, PreferenceSwitch, RankingSwitch } from "./privacy-forms";
 
 export const metadata: Metadata = { title: "Privacidad" };
 export const dynamic = "force-dynamic";
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({
+  title,
+  id,
+  children,
+}: {
+  title: string;
+  id?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <section className="border-border bg-card rounded-2xl border p-5">
+    <section id={id} className="border-border bg-card rounded-2xl border p-5">
       <h2 className="mb-3 font-semibold">{title}</h2>
       {children}
     </section>
@@ -31,6 +39,17 @@ export default async function PrivacidadPage() {
       {isClipper && (
         <Section title="Visibilidad">
           <RankingSwitch initial={user.showInRanking} />
+        </Section>
+      )}
+
+      {isClipper && (
+        <Section id="correos" title="Correos">
+          <PreferenceSwitch
+            field="campaignEmails"
+            initial={user.campaignEmails}
+            label="Avisarme por correo de cada campaña nueva"
+            hint="Te escribimos cuando se publica una campaña en Cliply. Nunca vendemos ni compartimos tu correo."
+          />
         </Section>
       )}
 

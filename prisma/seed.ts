@@ -1,5 +1,5 @@
 /**
- * Datos de demostración: 2 anunciantes (con información fiscal), 10 cliperos, 4 campañas
+ * Datos de demostración: 2 anunciantes (con identidad verificada), 10 cliperos, 4 campañas
  * fondeadas (una confidencial con postulaciones), clips en varios estados, 10 días de
  * snapshots, ganancias (retenidas y liberadas), un retiro pagado, uno pendiente, una alerta
  * de fraude y 3 solicitudes de beta pendientes (una de campaña electoral).
@@ -17,7 +17,7 @@ import type { TikTokClient } from "@/lib/tiktok/types";
 import { canonicalVideoUrl, makeVideoId } from "@/lib/tiktok/url";
 import { createCampaign } from "@/server/campaigns/service";
 import { applyToCampaign, decideApplication } from "@/server/campaigns/applications";
-import { saveFiscalInfo } from "@/server/advertiser/fiscal";
+import { encrypt } from "@/lib/crypto";
 import { submitAccessRequest } from "@/server/access/service";
 import { accessRequestSchema } from "@/lib/access/schema";
 import { confirmDeposit, createDeposit } from "@/server/deposits/service";
@@ -293,24 +293,20 @@ async function main() {
         },
       }),
     );
-    await saveFiscalInfo(advertisers.at(-1)!.id, {
-      personType: "COMPANY",
-      legalName: `${a.company}, S.A. de C.V.`,
-      incorporationCountry: "SV",
-      taxIdType: "NIT",
-      taxIdNumber: "0614-010190-101-1",
-      nrc: "123456-7",
-      repName: a.name,
-      repDocType: "DUI",
-      repDocNumber: "00000000-0",
-      repPosition: "Representante legal",
-      country: "SV",
-      department: "San Salvador",
-      city: "San Salvador",
-      street: "Colonia Escalón, calle demo 123",
-      email: a.email,
-      phone: "+503 2200-0000",
-      postalCode: undefined,
+    // Identidad ya verificada (demo): así pueden fondear sin pasar por el KYC.
+    await db.identityVerification.create({
+      data: {
+        userId: advertisers.at(-1)!.id,
+        status: "APPROVED",
+        fullName: a.name,
+        docType: "DUI",
+        docNumberEnc: encrypt("00000000-0"),
+        docLast4: "0000",
+        birthDate: new Date("1990-01-01"),
+        docFrontKey: "identity/demo-front",
+        selfieKey: "identity/demo-selfie",
+        reviewedAt: START,
+      },
     });
   }
 

@@ -40,7 +40,7 @@ En Privacidad puedes ocultarte del ranking, descargar tus datos (JSON) o pedir l
 
 ### Flujo completo
 
-1. Entra como **Anunciante** (ya tiene información fiscal en el seed) y crea una campaña en `/anunciante/campanas/nueva`
+1. Entra como **Anunciante** (ya tiene la identidad verificada en el seed) y crea una campaña en `/anunciante/campanas/nueva`
    (asistente de 6 pasos con brief de IA).
 2. En **Continuar al fondeo** verás los datos bancarios y el concepto `CLP-XXXXXXXX`; sube el comprobante.
 3. Entra como **Admin** → `/admin/depositos`, revisa el comprobante y confirma con la referencia bancaria.
@@ -119,7 +119,7 @@ vistas, clips aprobados, seguidores de TikTok y de Cliply, temas y cuentas conec
 
 ### Panel del anunciante
 
-Lista "Pon tu cuenta en marcha" (información fiscal → primera campaña → fondeo → primer clip aprobado),
+Lista "Pon tu cuenta en marcha" (verificación de identidad → primera campaña → fondeo → primer clip aprobado),
 ocho métricas con su explicación (CPM efectivo, vistas pagadas, escrow, campañas activas, depositado,
 pagado a cliperos, comisión de Cliply y clips aprobados), vistas por día y el presupuesto usado de cada
 campaña reciente.
@@ -137,35 +137,63 @@ campaña reciente.
 - **Anuncios**: el admin publica avisos (para todos, cliperos o anunciantes, con opción de fijarlos) en
   `/admin/anuncios`; cada rol los lee en su sección _Anuncios_ con contador de no leídos.
 
-### Verificación de identidad
+### Verificación de identidad (sin datos fiscales)
 
-Antes del primer retiro el clipero verifica su identidad en `/clipero/verificacion`: nombre, DUI (con
-dígito verificador) o pasaporte, fecha de nacimiento (18+), fotos del documento y una selfie. Las fotos y
-el número se guardan **cifrados**; solo un admin los ve en `/admin/verificaciones`, donde aprueba o
-rechaza con motivo (el clipero puede reenviar). Sin identidad aprobada, pedir un retiro falla con
-`IDENTITY_REQUIRED`.
+Es lo único que Cliply pide para operar. El clipero la hace en `/clipero/verificacion` antes de su
+primer retiro y el anunciante en `/anunciante/verificacion` antes de fondear una campaña: nombre, DUI
+(con dígito verificador) o pasaporte, fecha de nacimiento (18+), fotos del documento y una selfie. Las
+fotos y el número se guardan **cifrados**; solo un admin los ve en `/admin/verificaciones`, donde
+aprueba o rechaza con motivo (se puede reenviar). Sin identidad aprobada, pedir un retiro o subir un
+comprobante de depósito se rechaza.
+
+### Fotos de perfil
+
+Cualquier usuario sube su foto en **Perfil** (PNG, JPG o WebP, máx. 2 MB). Se ve en el menú, los
+mensajes, la comunidad, el ranking y el perfil público.
+
+### Comunidad
+
+En `/clipero/comunidad` los cliperos tienen tres canales: **Anuncios de campaña** (solo lectura: el
+_Cliply Bot_ publica cada campaña nueva apenas se activa, también las confidenciales con su cara
+pública), **Chat general** y **Hola, soy nuevo** (al entrar por primera vez se publica tu saludo y el bot
+responde con la bienvenida, el enlace a Aprende a clipear y las mentorías de los viernes). Además, cada
+campaña nueva se avisa por correo a todos los cliperos (se puede desactivar en Privacidad → Correos; en
+local los correos llegan a Mailpit).
+
+**Chats de campaña:** el anunciante marca _Solicitar chat de campaña para la comunidad_ al crear la
+campaña o en su detalle; el admin lo crea y modera en `/admin/comunidad`. Entran el anunciante y los
+cliperos que pueden ver la campaña.
+
+Todos los chats (canales y mensajes directos) admiten **emojis y GIFs**. Los GIFs usan GIPHY: define
+`GIPHY_API_KEY` (gratis en developers.giphy.com); sin ella, el selector avisa que no están activados.
+
+### Soporte
+
+Cliperos y anunciantes abren tickets en **Soporte** (categoría, asunto, mensaje y captura opcional) y
+los siguen en las pestañas _Abiertos_ / _Resueltos_. El equipo responde, resuelve o reabre en
+`/admin/soporte`. Hay contador de respuestas nuevas en el menú.
 
 ## Scripts
 
-| Script                                                 | Qué hace                                    |
-| ------------------------------------------------------ | ------------------------------------------- |
-| `pnpm dev`                                             | Servidor de desarrollo                      |
-| `pnpm build`                                           | Build de producción                         |
-| `pnpm build:prod`                                      | Migraciones + build (para el hosting)       |
-| `pnpm db:seed [--reset]`                               | Datos de demostración                       |
-| `pnpm test:e2e`                                        | Flujo completo en el navegador (Playwright) |
-| `pnpm lint` / `pnpm typecheck`                         | ESLint / TypeScript                         |
-| `pnpm test`                                            | Tests unitarios y de integración (Vitest)   |
-| `pnpm ledger:check`                                    | Verifica que el ledger cuadre (suma 0)      |
-| `pnpm jobs:run [snapshots\|close\|release\|all]`       | Corre los jobs en local (ver abajo)         |
-| `pnpm email:preview`                                   | Envía a Mailpit una muestra de cada correo  |
-| `pnpm format`                                          | Prettier                                    |
-| `pnpm db:up` / `db:migrate` / `db:reset` / `db:studio` | Base de datos                               |
+| Script                                                   | Qué hace                                    |
+| -------------------------------------------------------- | ------------------------------------------- |
+| `pnpm dev`                                               | Servidor de desarrollo                      |
+| `pnpm build`                                             | Build de producción                         |
+| `pnpm build:prod`                                        | Migraciones + build (para el hosting)       |
+| `pnpm db:seed [--reset]`                                 | Datos de demostración                       |
+| `pnpm test:e2e`                                          | Flujo completo en el navegador (Playwright) |
+| `pnpm lint` / `pnpm typecheck`                           | ESLint / TypeScript                         |
+| `pnpm test`                                              | Tests unitarios y de integración (Vitest)   |
+| `pnpm ledger:check`                                      | Verifica que el ledger cuadre (suma 0)      |
+| `pnpm jobs:run [snapshots\|close\|release\|notify\|all]` | Corre los jobs en local (ver abajo)         |
+| `pnpm email:preview`                                     | Envía a Mailpit una muestra de cada correo  |
+| `pnpm format`                                            | Prettier                                    |
+| `pnpm db:up` / `db:migrate` / `db:reset` / `db:studio`   | Base de datos                               |
 
 ## Jobs
 
-En producción, Vercel Cron llama a `/api/cron/snapshots` (cada 6 h), `/api/cron/close` y `/api/cron/release`
-(diarios), según `vercel.json` (en Vercel Hobby usa `.github/workflows/cron.yml`), con `Authorization: Bearer $CRON_SECRET`. Sin `CRON_SECRET` las rutas responden 503.
+En producción, Vercel Cron llama a `/api/cron/snapshots` (cada 6 h), `/api/cron/close`, `/api/cron/release`
+y `/api/cron/notify` (diarios; `notify` reenvía los correos de campañas nuevas que no salieron al activarse), según `vercel.json` (en Vercel Hobby usa `.github/workflows/cron.yml`), con `Authorization: Bearer $CRON_SECRET`. Sin `CRON_SECRET` las rutas responden 503.
 En local:
 
 ```bash

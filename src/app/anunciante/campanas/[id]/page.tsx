@@ -25,6 +25,7 @@ import { ApplicationList } from "@/components/campaigns/application-list";
 import { Lock } from "lucide-react";
 import { TopClips } from "@/components/campaigns/top-clips";
 import { getTopClips } from "@/server/campaigns/top-clips";
+import { CampaignChatCard } from "@/components/community/campaign-chat-card";
 
 export const metadata: Metadata = { title: "Campaña" };
 export const dynamic = "force-dynamic";
@@ -41,7 +42,10 @@ export default async function CampanaDetallePage({
   const { fondeo } = await searchParams;
   const campaign = await db.campaign.findFirst({
     where: { id, advertiserId: user.id },
-    include: { deposits: { orderBy: { createdAt: "desc" } } },
+    include: {
+      deposits: { orderBy: { createdAt: "desc" } },
+      channel: { select: { slug: true, archivedAt: true } },
+    },
   });
   if (!campaign) notFound();
 
@@ -332,6 +336,14 @@ export default async function CampanaDetallePage({
           clips={topClips}
           showEarnings={false}
           emptyText="Cuando haya clips aprobados con vistas verificadas, los mejores aparecerán aquí."
+        />
+      )}
+
+      {campaign.status !== "DRAFT" && campaign.status !== "CANCELLED" && (
+        <CampaignChatCard
+          campaignId={campaign.id}
+          requested={campaign.communityChatRequested}
+          channel={campaign.channel}
         />
       )}
 

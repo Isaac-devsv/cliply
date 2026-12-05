@@ -41,6 +41,7 @@ async function visibleClipper(clipperId: string, viewerId: string, client: Prism
     select: {
       id: true,
       name: true,
+      image: true,
       bio: true,
       roles: true,
       publicCode: true,
@@ -97,6 +98,7 @@ export async function getPublicClipperProfile(
     id: user.id,
     displayName: tiktok ? `@${tiktok.username}` : (user.name ?? user.publicCode),
     name: user.name,
+    image: user.image,
     publicCode: user.publicCode,
     bio: user.bio,
     memberSince: user.createdAt,

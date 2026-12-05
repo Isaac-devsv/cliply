@@ -1,6 +1,7 @@
 import type { CampaignStatus, Conversation, Message, PrismaClient } from "@prisma/client";
 import { audit } from "@/lib/audit";
 import { CONFIDENTIAL_ADVERTISER_LABEL, publicCampaignView } from "@/lib/campaigns/confidential";
+import { normalizeGifUrl } from "@/lib/chat/gif";
 import { db } from "@/lib/db";
 import { DomainError, NotFoundError } from "@/lib/errors";
 import {
@@ -228,11 +229,20 @@ async function clipperStillAllowed(
 }
 
 export async function sendMessage(
-  input: { conversationId: string; senderId: string; side: ChatSide; body: string; now?: Date },
+  input: {
+    conversationId: string;
+    senderId: string;
+    side: ChatSide;
+    body: string;
+    gifUrl?: string | null;
+    now?: Date;
+  },
   client: PrismaClient = db,
 ): Promise<Message> {
-  const body = normalizeMessageBody(input.body);
-  if (!body)
+  const gifUrl = input.gifUrl ? normalizeGifUrl(input.gifUrl) : null;
+  if (input.gifUrl && !gifUrl) throw new DomainError("INVALID_GIF", "Ese GIF no es válido");
+  const body = input.body.trim() || !gifUrl ? normalizeMessageBody(input.body) : "";
+  if (body === null)
     throw new DomainError("INVALID_MESSAGE", "Escribe un mensaje de hasta 2,000 caracteres");
   const { conv, slot } = await participantConversation(
     input.conversationId,
@@ -249,7 +259,7 @@ export async function sendMessage(
   const now = input.now ?? new Date();
   return client.$transaction(async (tx) => {
     const msg = await tx.message.create({
-      data: { conversationId: conv.id, senderId: input.senderId, body, createdAt: now },
+      data: { conversationId: conv.id, senderId: input.senderId, body, gifUrl, createdAt: now },
     });
     await tx.conversation.update({
       where: { id: conv.id },
@@ -317,12 +327,13 @@ const campaignSelect = {
   publicTitle: true,
   publicBrief: true,
   status: true,
-  advertiser: { select: { advertiserProfile: { select: { companyName: true } } } },
+  advertiser: { select: { image: true, advertiserProfile: { select: { companyName: true } } } },
 } as const;
 
 const clipperSelect = {
   id: true,
   name: true,
+  image: true,
   publicCode: true,
   clipperProfile: {
     select: {
@@ -343,11 +354,12 @@ type CampaignRow = {
   confidential: boolean;
   publicTitle: string | null;
   publicBrief: string | null;
-  advertiser: { advertiserProfile: { companyName: string } | null };
+  advertiser: { image: string | null; advertiserProfile: { companyName: string } | null };
 };
 type ClipperRow = {
   id: string;
   name: string | null;
+  image: string | null;
   publicCode: string;
   clipperProfile: { socialAccounts: { username: string }[] } | null;
 };
@@ -373,13 +385,14 @@ function counterpart(
   conv: ConvRow,
   slot: Slot,
   admitted: boolean,
-): { name: string; detail: string | null; campaignTitle: string | null } {
+): { name: string; image: string | null; detail: string | null; campaignTitle: string | null } {
   if (conv.kind === "DIRECT") {
     const other = slot === "clipper" ? conv.peer : conv.clipper;
-    if (!other) return { name: "Clipero", detail: null, campaignTitle: null };
+    if (!other) return { name: "Clipero", image: null, detail: null, campaignTitle: null };
     const { tiktok, name } = clipperLabel(other);
     return {
       name: tiktok ? `@${tiktok}` : name,
+      image: other.image,
       detail: `Clipero · ${other.publicCode}`,
       campaignTitle: null,
     };
@@ -391,6 +404,7 @@ function counterpart(
       name: hidden
         ? CONFIDENTIAL_ADVERTISER_LABEL
         : (campaign.advertiser.advertiserProfile?.companyName ?? "Anunciante"),
+      image: hidden ? null : campaign.advertiser.image,
       detail: "Anunciante",
       campaignTitle: hidden ? publicCampaignView(campaign).title : campaign.title,
     };
@@ -398,6 +412,7 @@ function counterpart(
   const { tiktok, name } = clipperLabel(conv.clipper);
   return {
     name,
+    image: conv.clipper.image,
     detail: tiktok ? `@${tiktok} · ${conv.clipper.publicCode}` : conv.clipper.publicCode,
     campaignTitle: campaign.title,
   };
@@ -433,7 +448,7 @@ export async function listConversations(userId: string, side: ChatSide, client: 
         messages: {
           orderBy: { createdAt: "desc" },
           take: 1,
-          select: { body: true, senderId: true, createdAt: true },
+          select: { body: true, gifUrl: true, senderId: true, createdAt: true },
         },
       },
     }),
@@ -455,7 +470,7 @@ export async function listConversations(userId: string, side: ChatSide, client: 
       kind: c.kind,
       ...counterpart(c, slot, !!c.campaignId && admitted.has(c.campaignId)),
       lastMessage: last
-        ? { preview: messagePreview(last.body), mine: last.senderId === userId, at: last.createdAt }
+        ? { preview: last.body ? messagePreview(last.body) : "GIF", mine: last.senderId === userId, at: last.createdAt }
         : null,
       lastMessageAt: c.lastMessageAt,
       unread: unread.get(c.id) ?? 0,
@@ -477,7 +492,7 @@ export async function getConversation(
       messages: {
         orderBy: { createdAt: "desc" },
         take: MESSAGES_PAGE,
-        select: { id: true, body: true, senderId: true, createdAt: true },
+        select: { id: true, body: true, gifUrl: true, senderId: true, createdAt: true },
       },
     },
   });
@@ -503,6 +518,7 @@ export async function getConversation(
     messages: conv.messages.reverse().map((m) => ({
       id: m.id,
       body: m.body,
+      gifUrl: m.gifUrl,
       mine: m.senderId === userId,
       createdAt: m.createdAt,
     })),

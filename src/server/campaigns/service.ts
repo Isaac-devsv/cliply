@@ -40,6 +40,7 @@ function toData(input: CampaignInput, intent: CampaignIntent, ctx: CampaignConte
     confidential: input.confidential,
     publicTitle: input.confidential ? input.publicTitle : null,
     publicBrief: input.confidential ? input.publicBrief : null,
+    communityChatRequested: input.communityChat,
     aiBrief: (input.aiBrief ?? undefined) as Prisma.InputJsonValue | undefined,
     status: (intent === "submit" ? "PENDING_FUNDING" : "DRAFT") as CampaignStatus,
   };

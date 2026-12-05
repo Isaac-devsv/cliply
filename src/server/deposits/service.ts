@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { DomainError, NotFoundError } from "@/lib/errors";
 import { accounts, getBalance, recordDeposit, withLedgerTx } from "@/lib/ledger";
 import { getFundingStatus } from "@/server/campaigns/service";
+import { announceCampaign } from "@/server/community/service";
 
 /**
  * Depósitos de anunciantes.
@@ -93,7 +94,7 @@ export async function confirmDeposit(
     );
   }
   try {
-    return await withLedgerTx(client, async (tx) => {
+    const result = await withLedgerTx(client, async (tx) => {
       await lockDeposit(tx, input.depositId);
       const deposit = await tx.deposit.findUnique({
         where: { id: input.depositId },
@@ -156,6 +157,14 @@ export async function confirmDeposit(
       );
       return { deposit: confirmed, created: true, activated };
     });
+    // Campaña recién activada: el bot la publica en "Anuncios de campaña" (el correo a los
+    // cliperos sale aparte, con sendPendingCampaignEmails). Si falla, no deshace el depósito.
+    if (result.activated) {
+      await announceCampaign(result.deposit.campaignId, client).catch((e) =>
+        console.error("[announce]", (e as Error).message),
+      );
+    }
+    return result;
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
       throw new DomainError(

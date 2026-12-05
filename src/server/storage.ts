@@ -1,14 +1,18 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { decrypt, encrypt } from "@/lib/crypto";
 import {
+  AVATAR_KEY_RE,
   IDENTITY_KEY_RE,
+  MAX_AVATAR_BYTES,
   STORAGE_KEY_RE,
+  SUPPORT_KEY_RE,
   validateIdentityImage,
+  validateImage,
   validateProof,
 } from "@/lib/uploads";
 import { DomainError } from "@/lib/errors";
@@ -55,6 +59,34 @@ export async function readIdentityFile(key: string): Promise<Buffer> {
   return Buffer.from(decrypt(raw.toString("utf8")), "base64");
 }
 
+/** Foto de perfil (visible para usuarios con sesión). */
+export async function saveAvatar(file: File): Promise<string> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const check = validateImage(bytes, { label: "una foto", maxBytes: MAX_AVATAR_BYTES });
+  if (!check.ok) throw new DomainError("INVALID_FILE", check.error);
+  const key = `avatars/${randomUUID()}.${check.ext}`;
+  await writeStored(key, bytes);
+  return key;
+}
+
+/** Captura adjunta a un ticket de soporte (la ven su autor y los admins). */
+export async function saveSupportFile(file: File): Promise<string> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const check = validateImage(bytes, { label: "una captura", allowGif: true });
+  if (!check.ok) throw new DomainError("INVALID_FILE", check.error);
+  const key = `support/${randomUUID()}.${check.ext}`;
+  await writeStored(key, bytes);
+  return key;
+}
+
+/** Lee avatares o capturas de soporte (sin cifrar). */
+export async function readImageFile(key: string): Promise<Buffer> {
+  if (!AVATAR_KEY_RE.test(key) && !SUPPORT_KEY_RE.test(key)) {
+    throw new DomainError("INVALID_KEY", "Archivo inválido");
+  }
+  return readRaw(key);
+}
+
 export async function saveProof(file: File): Promise<string> {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const check = validateProof(bytes);
@@ -82,4 +114,15 @@ async function readRaw(key: string): Promise<Buffer> {
     // Si se cambió de driver, los archivos viejos siguen en disco.
   }
   return readFile(path.join(root(), key));
+}
+
+/** Borra un avatar (mejor esfuerzo: si ya no existe, no pasa nada). */
+export async function deleteAvatarFile(key: string): Promise<void> {
+  if (!AVATAR_KEY_RE.test(key)) return;
+  try {
+    if (env.STORAGE_DRIVER === "db") await db.storedFile.deleteMany({ where: { key } });
+    await rm(path.join(root(), key), { force: true });
+  } catch {
+    // Ignorado: un archivo huérfano no afecta a nadie.
+  }
 }

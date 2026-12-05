@@ -70,6 +70,7 @@ export type RankingRow = {
   userId: string;
   publicCode: string;
   name: string | null;
+  image: string | null;
   username: string | null;
   views: number;
 };
@@ -85,7 +86,7 @@ export async function getClipperRanking(
       FROM "ViewSnapshot" vs
       ORDER BY vs."submissionId", vs."capturedAt" DESC
     )
-    SELECT u.id AS "userId", u."publicCode", u.name,
+    SELECT u.id AS "userId", u."publicCode", u.name, u.image,
            (SELECT sa.username FROM "SocialAccount" sa
              WHERE sa."clipperId" = u.id AND sa.status = 'ACTIVE'
              ORDER BY sa."connectedAt" DESC LIMIT 1) AS username,

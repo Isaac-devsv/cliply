@@ -1,8 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { assertRole } from "@/lib/auth/guards";
+import { sendPendingCampaignEmails } from "@/server/community/campaign-emails";
 import { confirmDeposit, rejectDeposit } from "@/server/deposits/service";
 import { toActionError } from "./errors";
 import type { ActionState } from "./types";
@@ -25,6 +27,13 @@ export async function confirmDepositAction(_p: ActionState, fd: FormData): Promi
     revalidatePath("/admin", "layout");
     revalidatePath("/anunciante", "layout");
     revalidatePath("/campanas");
+    if (res.activated) {
+      revalidatePath("/clipero", "layout");
+      // Avisos por correo a los cliperos, después de responder al admin.
+      after(() =>
+        sendPendingCampaignEmails().catch((e) => console.error("[campaign-email]", (e as Error).message)),
+      );
+    }
     return {
       ok: true,
       message: !res.created

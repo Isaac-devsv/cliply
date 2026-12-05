@@ -8,6 +8,8 @@ import { ROLE_HOME, ROLE_LABELS } from "@/lib/auth/roles";
 import { formatUSD } from "@/lib/money";
 import { unreadAnnouncementsCount } from "@/server/announcements/service";
 import { unreadMessagesCount } from "@/server/messages/service";
+import { unreadCommunityCount } from "@/server/community/service";
+import { unreadTicketCount } from "@/server/support/service";
 import { getWallet } from "@/server/payouts/service";
 import { AccountMenu } from "./account-menu";
 import { BottomNav, SideNav } from "./app-nav";
@@ -30,18 +32,24 @@ export async function AppShell({
   const canAddRole = !(user.roles.includes("ADVERTISER") && user.roles.includes("CLIPPER"));
   const wallet = role === "CLIPPER" ? await getWallet(user.id) : null;
   const budgetCents = role === "ADVERTISER" ? await availableBudget(user.id) : null;
-  const base = role === "ADVERTISER" ? "/anunciante" : "/clipero";
-  const [unread, unreadNews] =
-    role === "ADMIN"
-      ? [0, 0]
-      : await Promise.all([
-          unreadMessagesCount(user.id, role),
-          unreadAnnouncementsCount(user, role),
-        ]);
-  const badges = { [`${base}/mensajes`]: unread, [`${base}/anuncios`]: unreadNews };
+  const base = role === "ADVERTISER" ? "/anunciante" : role === "ADMIN" ? "/admin" : "/clipero";
+  const [unread, unreadNews, unreadCommunity, unreadTickets] = await Promise.all([
+    role === "ADMIN" ? 0 : unreadMessagesCount(user.id, role),
+    role === "ADMIN" ? 0 : unreadAnnouncementsCount(user, role),
+    // El admin modera todos los canales: no se le muestra contador de comunidad.
+    role === "ADMIN" ? 0 : unreadCommunityCount(user.id, role),
+    unreadTicketCount({ id: user.id, isStaff: role === "ADMIN" }),
+  ]);
+  const badges = {
+    [`${base}/mensajes`]: unread,
+    [`${base}/anuncios`]: unreadNews,
+    [`${base}/comunidad`]: unreadCommunity,
+    [`${base}/soporte`]: unreadTickets,
+  };
   const menu = {
     name: user.name,
     email: user.email,
+    image: user.image,
     roles: user.roles,
     activeRole: role,
     moneyHref: MONEY_HREF[role],

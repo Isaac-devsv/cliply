@@ -11,6 +11,8 @@ import { formatUSD } from "@/lib/money";
 import { getDefaultPaymentProvider } from "@/lib/payments";
 import { getFundingStatus } from "@/server/campaigns/service";
 import { DepositForm } from "./deposit-form";
+import { IdentityNotice } from "@/components/advertiser/identity-notice";
+import { isIdentityApproved } from "@/server/identity/service";
 
 export const metadata: Metadata = { title: "Fondear campaña" };
 export const dynamic = "force-dynamic";
@@ -20,7 +22,10 @@ export default async function FondearPage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const campaign = await db.campaign.findFirst({ where: { id, advertiserId: user.id } });
   if (!campaign) notFound();
-  const funding = await getFundingStatus(campaign);
+  const [funding, verified] = await Promise.all([
+    getFundingStatus(campaign),
+    isIdentityApproved(user.id),
+  ]);
   if (
     campaign.status !== "PENDING_FUNDING" ||
     funding.pendingDeposit ||
@@ -88,7 +93,11 @@ export default async function FondearPage({ params }: { params: Promise<{ id: st
             <h2 id="step2" className="mb-4 text-lg font-semibold">
               2. Sube el comprobante
             </h2>
-            <DepositForm campaignId={campaign.id} />
+            {verified ? (
+              <DepositForm campaignId={campaign.id} />
+            ) : (
+              <IdentityNotice />
+            )}
           </section>
 
           <p className="text-muted-foreground text-sm">

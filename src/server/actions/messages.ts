@@ -80,7 +80,8 @@ export async function sendMessageAction(_p: ActionState, fd: FormData): Promise<
     if (!(await limit(`chat-send:${user.id}`, 60, 600_000))) {
       return { ok: false, message: "Estás enviando muchos mensajes seguidos. Espera un momento." };
     }
-    await sendMessage({ conversationId, senderId: user.id, side, body });
+    const gifUrl = (fd.get("gifUrl") as string | null) || null;
+    await sendMessage({ conversationId, senderId: user.id, side, body, gifUrl });
     revalidatePath(`${BASE[side]}/${conversationId}`);
     revalidatePath("/anunciante", "layout");
     revalidatePath("/clipero", "layout");

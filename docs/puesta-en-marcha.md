@@ -79,7 +79,7 @@ te da un `https://….trycloudflare.com`; regístralo como redirect URI y úsalo
 
 1. Entra con tu correo de `ADMIN_EMAILS` → tendrás el rol Admin.
 2. Revisa **Admin → Solicitudes**: contacta a cada persona y admítela (Gobierno y partidos: verifica identidad y autorización antes).
-3. Pide a 1–2 anunciantes admitidos que completen su **Información fiscal**, creen su campaña y suban el comprobante de transferencia.
+3. Pide a 1–2 anunciantes admitidos que verifiquen su **identidad**, creen su campaña y suban el comprobante de transferencia.
 4. Verifica cada transferencia en el banco y confírmala en **Admin → Depósitos** (activa la campaña).
 5. Los cliperos admitidos conectan TikTok y envían clips.
 6. Revisa clips en **Admin → Revisión** (nunca se aprueban solos).

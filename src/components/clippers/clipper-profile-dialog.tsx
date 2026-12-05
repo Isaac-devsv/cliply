@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState, useTransition } from "react";
+import { UserAvatar } from "@/components/user-avatar";
 import Link from "next/link";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import {
@@ -31,12 +32,6 @@ const memberSince = new Intl.DateTimeFormat("es-SV", {
   year: "numeric",
   timeZone: "America/El_Salvador",
 });
-
-function initialsOf(name: string) {
-  const clean = name.replace(/^@/, "").trim();
-  const parts = clean.split(/[\s._-]+/).filter(Boolean);
-  return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? clean[1] ?? "")).toUpperCase() || "C";
-}
 
 /**
  * Perfil público de un clipero en un widget: rango, insignias, estadísticas verificadas,
@@ -174,12 +169,11 @@ function ProfileBody({
   return (
     <div className="space-y-6">
       <div className="flex items-start gap-4">
-        <span
-          aria-hidden="true"
-          className="bg-brand/15 text-brand ring-brand/40 grid size-16 shrink-0 place-items-center rounded-full font-mono text-lg font-bold ring-2"
-        >
-          {initialsOf(p.displayName)}
-        </span>
+        <UserAvatar
+          image={p.image}
+          name={p.displayName}
+          className="ring-brand/40 size-16 text-lg ring-2"
+        />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-heading truncate text-xl font-bold">{p.displayName}</p>

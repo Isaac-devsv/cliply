@@ -1,8 +1,15 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/guards";
 import { db } from "@/lib/db";
-import { IDENTITY_KEY_RE, STORAGE_KEY_RE, mimeForKey } from "@/lib/uploads";
-import { readIdentityFile, readStored } from "@/server/storage";
+import {
+  AVATAR_KEY_RE,
+  IDENTITY_KEY_RE,
+  STORAGE_KEY_RE,
+  SUPPORT_KEY_RE,
+  imageMimeForKey,
+  mimeForKey,
+} from "@/lib/uploads";
+import { readIdentityFile, readImageFile, readStored } from "@/server/storage";
 
 const SAFE_HEADERS = {
   "X-Content-Type-Options": "nosniff",
@@ -22,6 +29,32 @@ export async function GET(_req: Request, ctx: { params: Promise<{ key: string[] 
 
   const { key: parts } = await ctx.params;
   const key = parts.join("/");
+
+  // Avatares: cualquier usuario con sesión. Capturas de soporte: su autor o un admin.
+  if (AVATAR_KEY_RE.test(key) || SUPPORT_KEY_RE.test(key)) {
+    const imgMime = imageMimeForKey(key)!;
+    if (SUPPORT_KEY_RE.test(key) && !user.roles.includes("ADMIN")) {
+      const owns = await db.supportMessage.findFirst({
+        where: { attachmentKey: key, ticket: { userId: user.id } },
+        select: { id: true },
+      });
+      if (!owns) return new NextResponse("No encontrado", { status: 404 });
+    }
+    try {
+      const data = await readImageFile(key);
+      return new NextResponse(new Uint8Array(data), {
+        headers: {
+          ...SAFE_HEADERS,
+          "Content-Type": imgMime,
+          "Content-Disposition": "inline",
+          ...(AVATAR_KEY_RE.test(key) ? { "Cache-Control": "private, max-age=86400, immutable" } : {}),
+        },
+      });
+    } catch {
+      return new NextResponse("No encontrado", { status: 404 });
+    }
+  }
+
   const mime = mimeForKey(key);
   if (!mime) return new NextResponse("No encontrado", { status: 404 });
 

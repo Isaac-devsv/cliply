@@ -102,13 +102,6 @@ export async function saveCampaignAction(input: {
         fieldErrors: { vertical: ["Elige otro tipo de anunciante"] },
       };
     }
-    if (intent === "submit" && !ctx.fiscalReady) {
-      return {
-        ok: false,
-        message:
-          "Completa tu información fiscal (menú Información fiscal) antes de enviar la campaña a fondeo. Puedes guardarla como borrador.",
-      };
-    }
     const campaign = input.campaignId
       ? await updateCampaign(idSchema.parse(input.campaignId), user.id, values, intent, undefined, {
           political: ctx.political,
@@ -185,10 +178,11 @@ export async function submitDepositAction(_p: ActionState, fd: FormData): Promis
         fieldErrors: { proof: ["Adjunta el comprobante de la transferencia"] },
       };
     }
-    if (!(await getAdvertiserContext(user.id)).fiscalReady) {
+    if (!(await getAdvertiserContext(user.id)).identityApproved) {
       return {
         ok: false,
-        message: "Completa tu información fiscal antes de fondear la campaña.",
+        message:
+          "Verifica tu identidad (menú Verificación) antes de fondear la campaña. Es un trámite único.",
       };
     }
     if (!(await limit(`deposit:${user.id}`, 10, 10 * 60_000))) {

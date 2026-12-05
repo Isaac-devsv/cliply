@@ -19,7 +19,9 @@ export type NavIcon =
   | "messages"
   | "bell"
   | "graduation"
-  | "idCard";
+  | "idCard"
+  | "hash"
+  | "lifebuoy";
 
 export type NavItem = {
   href: string;
@@ -54,16 +56,29 @@ export const NAV: Record<Role, NavItem[]> = {
       icon: "messages",
       section: "Comunidad",
     },
+    {
+      href: "/anunciante/comunidad",
+      label: "Chats de campaña",
+      icon: "hash",
+      section: "Comunidad",
+    },
     { href: "/anunciante/anuncios", label: "Anuncios", icon: "bell", section: "Comunidad" },
     { href: "/anunciante/pagos", label: "Pagos", icon: "banknote", section: "Dinero" },
-    { href: "/anunciante/fiscal", label: "Información fiscal", icon: "receipt", section: "Dinero" },
+    {
+      href: "/anunciante/verificacion",
+      label: "Verificación",
+      icon: "idCard",
+      section: "Dinero",
+    },
     { href: "/anunciante/ayuda", label: "Cómo funciona", icon: "help", section: "Soporte" },
+    { href: "/anunciante/soporte", label: "Soporte", icon: "lifebuoy", section: "Soporte" },
   ],
   CLIPPER: [
     { href: "/clipero", label: "Inicio", icon: "home", section: "Principal" },
     { href: "/clipero/campanas", label: "Explorar", icon: "compass", section: "Trabajo" },
     { href: "/clipero/clips", label: "Mis clips", icon: "clapperboard", section: "Trabajo" },
     { href: "/clipero/billetera", label: "Dinero", icon: "wallet", section: "Dinero" },
+    { href: "/clipero/comunidad", label: "Comunidad", icon: "hash", section: "Comunidad" },
     { href: "/clipero/mensajes", label: "Mensajes", icon: "messages", section: "Comunidad" },
     { href: "/clipero/anuncios", label: "Anuncios", icon: "bell", section: "Comunidad" },
     {
@@ -72,6 +87,7 @@ export const NAV: Record<Role, NavItem[]> = {
       icon: "graduation",
       section: "Aprende",
     },
+    { href: "/clipero/soporte", label: "Soporte", icon: "lifebuoy", section: "Soporte" },
   ],
   ADMIN: [
     { href: "/admin", label: "Inicio", icon: "home", section: "Principal" },
@@ -90,6 +106,8 @@ export const NAV: Record<Role, NavItem[]> = {
       section: "Personas",
     },
     { href: "/admin/anuncios", label: "Anuncios", icon: "bell", section: "Personas" },
+    { href: "/admin/comunidad", label: "Comunidad", icon: "hash", section: "Personas" },
+    { href: "/admin/soporte", label: "Soporte", icon: "lifebuoy", section: "Personas" },
   ],
 };
 

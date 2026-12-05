@@ -351,6 +351,7 @@ describe("retiros", () => {
     const clip = await approvedClip(campaign.id, admin.id, tt.client);
     tt.set(clip.videoId, Math.ceil((cents / 0.75) * (1000 / 300)));
     await runJob("all", {
+      sendEmail: async () => {},
       tiktok: tt.client,
       holdDays: 0,
       snapshotIntervalHours: 0,

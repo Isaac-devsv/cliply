@@ -4,12 +4,14 @@ import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { formatCompactNumber } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { UserAvatar } from "@/components/user-avatar";
 import { ClipperProfileDialog } from "./clipper-profile-dialog";
 
 type Row = {
   userId: string;
   publicCode: string;
   name: string | null;
+  image?: string | null;
   username: string | null;
   views: number;
 };
@@ -43,6 +45,7 @@ export function RankingList({
                 )}
               >
                 <span className="text-muted-foreground w-5 text-right tabular-nums">{i + 1}</span>
+                <UserAvatar image={r.image} name={label} className="size-7 text-[10px]" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">
                     {label}

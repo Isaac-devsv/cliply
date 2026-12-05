@@ -31,7 +31,10 @@ export default async function CampanaClipperPage({ params }: { params: Promise<{
   const campaign = await db.campaign.findFirst({
     // Solo campañas que alguna vez estuvieron abiertas; borradores y pendientes no son públicos.
     where: { id, status: { in: ["ACTIVE", "PAUSED", "COMPLETED"] } },
-    include: { advertiser: { select: { advertiserProfile: { select: { companyName: true } } } } },
+    include: {
+      advertiser: { select: { advertiserProfile: { select: { companyName: true } } } },
+      channel: { select: { slug: true, archivedAt: true } },
+    },
   });
   if (!campaign) notFound();
 
@@ -278,6 +281,29 @@ export default async function CampanaClipperPage({ params }: { params: Promise<{
         clips={topClips}
         emptyText="Todavía no hay clips aprobados con vistas. ¡El primer lugar puede ser tuyo!"
       />
+
+      {campaign.channel && (
+        <Link
+          href={`/clipero/comunidad/${campaign.channel.slug}`}
+          className="border-border bg-card hover:border-primary/50 flex items-center gap-3 rounded-2xl border p-4 transition-colors"
+        >
+          <span
+            className="bg-primary/15 text-primary grid size-10 shrink-0 place-items-center rounded-xl text-lg"
+            aria-hidden
+          >
+            💬
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">Chat de la campaña</span>
+            <span className="text-muted-foreground block text-sm">
+              {campaign.channel.archivedAt
+                ? "Archivado: puedes leer lo que se habló."
+                : "Resuelve dudas con el anunciante y otros cliperos."}
+            </span>
+          </span>
+          <span className="text-primary text-sm font-medium">Abrir →</span>
+        </Link>
+      )}
 
       <section
         id="enviar"

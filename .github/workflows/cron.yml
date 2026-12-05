@@ -7,11 +7,11 @@ name: cliply-jobs
 on:
   schedule:
     - cron: "0 */6 * * *" # snapshots + ganancias cada 6 h
-    - cron: "15 12 * * *" # cierre de campañas y liberación (06:15 en El Salvador)
+    - cron: "15 12 * * *" # cierre, liberación y correos de campañas nuevas pendientes (06:15 en El Salvador)
   workflow_dispatch:
     inputs:
       job:
-        description: "snapshots | close | release | all"
+        description: "snapshots | close | release | notify | all"
         default: "all"
 
 jobs:
@@ -25,7 +25,7 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "jobs=${{ inputs.job }}" >> "$GITHUB_OUTPUT"
           elif [ "${{ github.event.schedule }}" = "15 12 * * *" ]; then
-            echo "jobs=close release" >> "$GITHUB_OUTPUT"
+            echo "jobs=close release notify" >> "$GITHUB_OUTPUT"
           else
             echo "jobs=snapshots" >> "$GITHUB_OUTPUT"
           fi

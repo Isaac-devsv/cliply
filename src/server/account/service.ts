@@ -23,13 +23,13 @@ export async function updateProfile(
 }
 
 export async function updatePrivacy(
-  input: { userId: string; showInRanking: boolean },
+  input: { userId: string; showInRanking?: boolean; campaignEmails?: boolean },
   client: PrismaClient = db,
 ) {
   return client.$transaction(async (tx) => {
     const user = await tx.user.update({
       where: { id: input.userId },
-      data: { showInRanking: input.showInRanking },
+      data: { showInRanking: input.showInRanking, campaignEmails: input.campaignEmails },
     });
     await audit(
       {
@@ -37,7 +37,7 @@ export async function updatePrivacy(
         action: "user.privacy",
         entity: "User",
         entityId: user.id,
-        data: { showInRanking: input.showInRanking },
+        data: { showInRanking: input.showInRanking, campaignEmails: input.campaignEmails },
       },
       tx,
     );

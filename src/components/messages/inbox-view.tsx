@@ -10,7 +10,8 @@ import {
   markConversationRead,
   type ChatSide,
 } from "@/server/messages/service";
-import { ConversationList, initials } from "./conversation-list";
+import { UserAvatar } from "@/components/user-avatar";
+import { ConversationList } from "./conversation-list";
 import { Thread } from "./thread";
 
 const CONFIG: Record<ChatSide, { base: string; campaignBase: string; empty: string }> = {
@@ -96,12 +97,7 @@ export async function InboxView({
                 >
                   <ArrowLeft className="size-4" />
                 </Link>
-                <span
-                  aria-hidden="true"
-                  className="bg-muted grid size-10 shrink-0 place-items-center rounded-full font-mono text-xs font-semibold"
-                >
-                  {initials(conversation.name)}
-                </span>
+                <UserAvatar image={conversation.image} name={conversation.name} className="size-10" />
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{conversation.name}</p>
                   <p className="text-muted-foreground truncate text-xs">

@@ -24,7 +24,7 @@ export function IdentityReview({ userId }: { userId: string }) {
       <form action={action} className="space-y-2">
         <input type="hidden" name="userId" value={userId} />
         <input type="hidden" name="decision" value="REJECTED" />
-        <Label htmlFor={`reason-${userId}`}>Motivo (lo verá el clipero)</Label>
+        <Label htmlFor={`reason-${userId}`}>Motivo (lo verá el usuario)</Label>
         <Textarea
           id={`reason-${userId}`}
           name="reason"

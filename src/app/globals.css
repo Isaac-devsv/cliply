@@ -247,3 +247,27 @@
 @utility animate-marquee {
   animation: marquee 32s linear infinite;
 }
+
+/* Muro de clips del hero: columnas que suben y bajan en bucle. */
+@keyframes clip-up {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(-50% - 0.5rem));
+  }
+}
+@keyframes clip-down {
+  from {
+    transform: translateY(calc(-50% - 0.5rem));
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@utility animate-clip-up {
+  animation: clip-up 40s linear infinite;
+}
+@utility animate-clip-down {
+  animation: clip-down 40s linear infinite;
+}

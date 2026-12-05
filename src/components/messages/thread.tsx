@@ -2,16 +2,15 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { SendHorizontal } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { ChatComposer, ChatGif } from "@/components/chat/chat-composer";
 import { chatDayKey, formatChatDay, formatMessageTime } from "@/lib/messages/time";
 import { MESSAGE_MAX_LENGTH } from "@/lib/messages/rules";
 import { cn } from "@/lib/utils";
 import { sendMessageAction } from "@/server/actions/messages";
 import { initialActionState } from "@/server/actions/types";
 
-type Msg = { id: string; body: string; mine: boolean; createdAt: Date };
+type Msg = { id: string; body: string; gifUrl?: string | null; mine: boolean; createdAt: Date };
 
 const REFRESH_MS = 8000;
 
@@ -31,7 +30,6 @@ export function Thread({
 }) {
   const router = useRouter();
   const [state, formAction, pending] = useActionState(sendMessageAction, initialActionState);
-  const formRef = useRef<HTMLFormElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const lastId = messages[messages.length - 1]?.id;
 
@@ -41,8 +39,7 @@ export function Thread({
   }, [lastId]);
 
   useEffect(() => {
-    if (state.ok) formRef.current?.reset();
-    else if (state.message) toast.error(state.message);
+    if (!state.ok && state.message) toast.error(state.message);
   }, [state]);
 
   // Al abrir la conversación se marca como leída en el servidor, pero el menú lateral (layout)
@@ -94,7 +91,8 @@ export function Thread({
                       : "bg-muted text-foreground rounded-bl-md",
                   )}
                 >
-                  <p className="break-words whitespace-pre-wrap">{m.body}</p>
+                  {m.body && <p className="break-words whitespace-pre-wrap">{m.body}</p>}
+                  {m.gifUrl && <ChatGif url={m.gifUrl} />}
                   <p
                     className={cn(
                       "mt-0.5 text-right text-[10px] tabular-nums",
@@ -113,39 +111,15 @@ export function Thread({
 
       <div className="border-border border-t p-3 sm:p-4">
         {canSend ? (
-          <form ref={formRef} action={formAction} className="flex items-end gap-2">
+          <ChatComposer
+            action={formAction}
+            pending={pending}
+            maxLength={MESSAGE_MAX_LENGTH}
+            resetKey={state.ok ? state : null}
+          >
             <input type="hidden" name="conversationId" value={conversationId} />
             <input type="hidden" name="side" value={side} />
-            <label htmlFor="chat-body" className="sr-only">
-              Mensaje
-            </label>
-            <textarea
-              id="chat-body"
-              name="body"
-              required
-              rows={1}
-              maxLength={MESSAGE_MAX_LENGTH}
-              placeholder="Escribe un mensaje…"
-              className="border-input bg-background focus-visible:ring-ring/50 field-sizing-content max-h-40 min-h-11 flex-1 resize-none rounded-xl border px-3.5 py-2.5 text-sm outline-none focus-visible:ring-[3px]"
-              onKeyDown={(e) => {
-                // Enter envía; Shift+Enter hace un salto de línea.
-                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                  e.preventDefault();
-                  if (e.currentTarget.value.trim()) formRef.current?.requestSubmit();
-                }
-              }}
-            />
-            <Button
-              type="submit"
-              variant="brand"
-              size="icon"
-              disabled={pending}
-              aria-label="Enviar"
-              className="size-11 shrink-0"
-            >
-              <SendHorizontal aria-hidden="true" />
-            </Button>
-          </form>
+          </ChatComposer>
         ) : (
           <p className="text-muted-foreground text-center text-sm">
             {closedReason ?? "Ya no puedes escribir en esta conversación."}

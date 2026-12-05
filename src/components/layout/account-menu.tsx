@@ -23,6 +23,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { initials } from "@/lib/account/initials";
+import { avatarSrc } from "@/lib/uploads";
 import { ROLE_LABELS } from "@/lib/auth/roles";
 import { cn } from "@/lib/utils";
 import { signOutAction } from "@/server/actions/auth";
@@ -31,6 +32,7 @@ import { switchRoleAction } from "@/server/actions/role";
 export type AccountMenuProps = {
   name: string | null;
   email: string;
+  image: string | null;
   roles: Role[];
   activeRole: Role;
   moneyHref: string | null;
@@ -39,7 +41,27 @@ export type AccountMenuProps = {
   variant: "sidebar" | "compact";
 };
 
-function Avatar({ text, className }: { text: string; className?: string }) {
+function Avatar({
+  text,
+  image,
+  className,
+}: {
+  text: string;
+  image?: string | null;
+  className?: string;
+}) {
+  const src = avatarSrc(image);
+  if (src) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- avatar privado
+      <img
+        src={src}
+        alt=""
+        aria-hidden="true"
+        className={cn("size-9 shrink-0 rounded-full object-cover", className)}
+      />
+    );
+  }
   return (
     <span
       aria-hidden="true"
@@ -57,7 +79,7 @@ const SECTION =
   "text-muted-foreground px-1.5 pt-1 text-[10px] font-semibold tracking-wider uppercase";
 
 export function AccountMenu(props: AccountMenuProps) {
-  const { name, email, roles, activeRole, moneyHref, canAddRole, variant } = props;
+  const { name, email, image, roles, activeRole, moneyHref, canAddRole, variant } = props;
   const [pending, startTransition] = useTransition();
   const label = name?.trim() || email.split("@")[0];
   const avatar = initials(name, email);
@@ -74,7 +96,7 @@ export function AccountMenu(props: AccountMenuProps) {
             : "rounded-full",
         )}
       >
-        <Avatar text={avatar} />
+        <Avatar image={image} text={avatar} />
         {variant === "sidebar" && (
           <>
             <span className="min-w-0 flex-1">
@@ -93,7 +115,7 @@ export function AccountMenu(props: AccountMenuProps) {
         className="w-64"
       >
         <DropdownMenuLabel className="flex items-center gap-3 py-2 font-normal">
-          <Avatar text={avatar} />
+          <Avatar image={image} text={avatar} />
           <span className="min-w-0">
             <span className="block truncate text-sm font-semibold">{label}</span>
             <span className="text-muted-foreground block text-xs">{ROLE_LABELS[activeRole]}</span>

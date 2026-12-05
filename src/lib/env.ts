@@ -31,6 +31,8 @@ const schema = z.object({
   TIKTOK_SCOPES: z.string().default("user.info.basic,user.info.profile,user.info.stats,video.list"),
 
   ANTHROPIC_API_KEY: z.string().optional().default(""),
+  /** GIFs en los chats (API gratuita de GIPHY). Sin clave, el selector de GIFs se oculta. */
+  GIPHY_API_KEY: z.string().optional().default(""),
   ANTHROPIC_MODEL: z.string().default("claude-opus-5-5"),
 
   PAYMENT_PROVIDER: z.enum(["manual", "wompi"]).default("manual"),

@@ -23,6 +23,8 @@ import {
   ShieldCheck,
   Users,
   Wallet,
+  Hash,
+  LifeBuoy,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -56,6 +58,8 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   bell: Bell,
   graduation: GraduationCap,
   idCard: IdCard,
+  hash: Hash,
+  lifebuoy: LifeBuoy,
 };
 
 /** Contadores por destino (p. ej. mensajes sin leer). */

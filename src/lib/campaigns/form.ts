@@ -26,6 +26,7 @@ export function newCampaignInitial(vertical: Vertical | null, now = new Date()):
     confidential: false,
     publicTitle: "",
     publicBrief: "",
+    communityChat: false,
   };
 }
 
@@ -51,5 +52,6 @@ export function campaignToInitial(c: Campaign): WizardInitial {
     confidential: c.confidential,
     publicTitle: c.publicTitle ?? "",
     publicBrief: c.publicBrief ?? "",
+    communityChat: c.communityChatRequested,
   };
 }

@@ -11,31 +11,51 @@ import { requestDeletionAction, updatePrivacyAction } from "@/server/actions/acc
 import { initialActionState } from "@/server/actions/types";
 
 export function RankingSwitch({ initial }: { initial: boolean }) {
+  return (
+    <PreferenceSwitch
+      field="showInRanking"
+      initial={initial}
+      label="Aparecer en el ranking de cliperos"
+      hint="Se muestra tu @ de TikTok, tu código y tus vistas verificadas. Nunca tu correo ni tus ganancias."
+    />
+  );
+}
+
+export function PreferenceSwitch({
+  field,
+  initial,
+  label,
+  hint,
+}: {
+  field: "showInRanking" | "campaignEmails";
+  initial: boolean;
+  label: string;
+  hint: string;
+}) {
   const [on, setOn] = useState(initial);
   const [pending, startTransition] = useTransition();
   return (
     <div className="flex items-center justify-between gap-4">
       <div>
-        <p id="ranking-label" className="text-sm font-medium">
-          Aparecer en el ranking de cliperos
+        <p id={`${field}-label`} className="text-sm font-medium">
+          {label}
         </p>
-        <p id="ranking-hint" className="text-muted-foreground text-xs">
-          Se muestra tu @ de TikTok, tu código y tus vistas verificadas. Nunca tu correo ni tus
-          ganancias.
+        <p id={`${field}-hint`} className="text-muted-foreground text-xs">
+          {hint}
         </p>
       </div>
       <button
         type="button"
         role="switch"
         aria-checked={on}
-        aria-labelledby="ranking-label"
-        aria-describedby="ranking-hint"
+        aria-labelledby={`${field}-label`}
+        aria-describedby={`${field}-hint`}
         disabled={pending}
         onClick={() => {
           const next = !on;
           setOn(next);
           startTransition(async () => {
-            const r = await updatePrivacyAction({ showInRanking: next });
+            const r = await updatePrivacyAction({ [field]: next });
             if (r.ok) toast.success(r.message);
             else {
               setOn(!next);

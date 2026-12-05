@@ -10,10 +10,11 @@ export default function AcuerdoAnunciante() {
         Este acuerdo complementa los Términos y condiciones y regula tus campañas en Cliply.
         Borrador para revisión legal antes del lanzamiento público.
       </p>
-      <h2>1. Cuenta e información fiscal</h2>
+      <h2>1. Cuenta y verificación de identidad</h2>
       <ul>
         <li>
-          Debes registrar información fiscal veraz; es la que aparece en el contrato de servicios.
+          Antes de fondear una campaña debes verificar tu identidad con un documento válido y una
+          selfie. Los datos deben ser veraces y corresponder a la persona responsable de la cuenta.
         </li>
         <li>
           Las cuentas de Gobierno/Sector público y de Campaña electoral/partido requieren

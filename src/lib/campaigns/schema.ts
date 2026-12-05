@@ -157,6 +157,8 @@ const baseCampaignSchema = briefRequestSchema.extend({
   confidential: z.boolean().default(false),
   publicTitle: z.string().trim().max(80, { error: "Máximo 80 caracteres" }).default(""),
   publicBrief: z.string().trim().max(600, { error: "Máximo 600 caracteres" }).default(""),
+  /** Pide al equipo de Cliply un chat de campaña en la comunidad. */
+  communityChat: z.boolean().default(false),
 });
 
 export type CampaignSchemaOptions = {

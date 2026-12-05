@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { requiresManualReview } from "@/lib/access/options";
 import { accessRequestSchema, normalizeHandle, parseBirthDate } from "@/lib/access/schema";
-import { fiscalSchema, isValidDui } from "@/lib/advertiser/fiscal";
+import { isValidDui } from "@/lib/identity/dui";
 import { publicCampaignView } from "@/lib/campaigns/confidential";
 
 const today = new Date("2026-12-04T12:00:00Z");
@@ -103,58 +103,11 @@ describe("accessRequestSchema", () => {
   });
 });
 
-describe("información fiscal", () => {
-  const base = {
-    country: "SV",
-    department: "San Salvador",
-    city: "San Salvador",
-    street: "Colonia Escalón 123",
-    email: "a@b.com",
-    phone: "+503 7000-0000",
-  };
+describe("DUI", () => {
   it("valida el DUI con su dígito verificador", () => {
     expect(isValidDui("00000000-0")).toBe(true);
     expect(isValidDui("04567890-1")).toBe(false);
     expect(isValidDui("1234")).toBe(false);
-  });
-  it("persona natural y empresa", () => {
-    expect(
-      fiscalSchema.safeParse({
-        ...base,
-        personType: "NATURAL",
-        firstNames: "Ana",
-        lastNames: "Pérez",
-        docType: "DUI",
-        docNumber: "00000000-0",
-        docCountry: "SV",
-      }).success,
-    ).toBe(true);
-    expect(
-      fiscalSchema.safeParse({
-        ...base,
-        personType: "NATURAL",
-        firstNames: "Ana",
-        lastNames: "Pérez",
-        docType: "DUI",
-        docNumber: "12345678-0",
-        docCountry: "SV",
-      }).success,
-    ).toBe(false);
-    expect(
-      fiscalSchema.safeParse({
-        ...base,
-        personType: "COMPANY",
-        legalName: "Café Volcán, S.A. de C.V.",
-        incorporationCountry: "SV",
-        taxIdType: "NIT",
-        taxIdNumber: "0614-010190-101-1",
-        repName: "Roberto Martínez",
-        repDocType: "PASSPORT",
-        repDocNumber: "A1234567",
-        repPosition: "Gerente",
-      }).success,
-    ).toBe(true);
-    expect(fiscalSchema.safeParse({ ...base }).success).toBe(false);
   });
 });
 

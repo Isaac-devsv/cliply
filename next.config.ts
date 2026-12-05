@@ -47,8 +47,14 @@ const nextConfig: NextConfig = {
   // Permite correr un segundo servidor (tests e2e) sin pisar el de desarrollo.
   distDir: process.env.NEXT_DIST_DIR || ".next",
   experimental: {
-    // Los comprobantes pesan hasta 5 MB (validado en el servidor).
-    serverActions: { bodySizeLimit: "6mb" },
+    // Comprobantes y capturas hasta 5 MB; la verificación de identidad envía hasta 3 fotos.
+    serverActions: { bodySizeLimit: "16mb" },
+  },
+  async redirects() {
+    // La información fiscal se retiró: la verificación de identidad la reemplaza.
+    return [
+      { source: "/anunciante/fiscal", destination: "/anunciante/verificacion", permanent: false },
+    ];
   },
   async headers() {
     return [

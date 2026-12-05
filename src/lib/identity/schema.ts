@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isValidDui } from "@/lib/advertiser/fiscal";
+import { isValidDui } from "@/lib/identity/dui";
 
 export const ID_DOC_TYPES = ["DUI", "PASSPORT"] as const;
 export const ID_DOC_LABELS: Record<(typeof ID_DOC_TYPES)[number], string> = {

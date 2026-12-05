@@ -9,9 +9,9 @@ export const metadata: Metadata = { title: "Cómo funciona" };
 
 const STEPS = [
   {
-    title: "Completa tu información fiscal",
-    body: "Es la que aparece en el contrato de servicios de cada campaña. Se guarda cifrada.",
-    href: "/anunciante/fiscal",
+    title: "Verifica tu identidad",
+    body: "Un trámite único con tu DUI o pasaporte y una selfie. Es obligatorio para fondear campañas y tus datos se guardan cifrados.",
+    href: "/anunciante/verificacion",
   },
   {
     title: "Crea la campaña",

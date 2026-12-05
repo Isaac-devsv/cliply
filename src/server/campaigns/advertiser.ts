@@ -2,6 +2,7 @@ import "server-only";
 import type { Vertical } from "@prisma/client";
 import { ADVERTISER_TYPE_VALUES, REVIEW_VERTICALS } from "@/lib/access/options";
 import { db } from "@/lib/db";
+import { isIdentityApproved } from "@/server/identity/service";
 
 export type AdvertiserContext = {
   vertical: Vertical | null;
@@ -10,8 +11,8 @@ export type AdvertiserContext = {
   political: boolean;
   /** Tipos que puede usar en sus campañas. */
   verticals: Vertical[];
-  /** Información fiscal completa: requisito para enviar campañas a fondeo. */
-  fiscalReady: boolean;
+  /** Identidad verificada (KYC): requisito para fondear campañas. */
+  identityApproved: boolean;
 };
 
 /** Qué puede hacer el anunciante según su perfil (lo decide el servidor, nunca el formulario). */
@@ -19,10 +20,13 @@ export async function getAdvertiserContext(
   userId: string,
   currentVertical?: Vertical,
 ): Promise<AdvertiserContext> {
-  const p = await db.advertiserProfile.findUnique({
-    where: { userId },
-    select: { vertical: true, companyName: true, fiscalCompletedAt: true },
-  });
+  const [p, identityApproved] = await Promise.all([
+    db.advertiserProfile.findUnique({
+      where: { userId },
+      select: { vertical: true, companyName: true },
+    }),
+    isIdentityApproved(userId),
+  ]);
   const vertical = p?.vertical ?? null;
   const political = vertical === "POLITICAL";
   const verticals: Vertical[] = political
@@ -41,6 +45,6 @@ export async function getAdvertiserContext(
     companyName: p?.companyName ?? null,
     political,
     verticals,
-    fiscalReady: Boolean(p?.fiscalCompletedAt),
+    identityApproved,
   };
 }
