@@ -126,6 +126,25 @@ campaña reciente.
 
 - **Google:** opcional; define `AUTH_GOOGLE_ID` y `AUTH_GOOGLE_SECRET`.
 
+### Campañas, academia y anuncios (para cliperos)
+
+- **Explorar** tiene pestañas _Activas_ y _Finalizadas_. Cada tarjeta muestra el pago por mil vistas, el
+  presupuesto restante (escrow real), tipo, red (por ahora solo TikTok) y fecha de cierre.
+- En el detalle de una campaña, **Cómo participar** guía en 4 pasos (leer el brief, conectar TikTok,
+  enviar el clip, clip aprobado) y **Top clips** muestra los clips aprobados con más vistas verificadas
+  (sin el @ de quien se ocultó del ranking). El anunciante ve los mismos Top clips en su campaña.
+- **Aprende a clipear** (`/clipero/aprende`): 7 guías escritas; el avance se guarda en el navegador.
+- **Anuncios**: el admin publica avisos (para todos, cliperos o anunciantes, con opción de fijarlos) en
+  `/admin/anuncios`; cada rol los lee en su sección _Anuncios_ con contador de no leídos.
+
+### Verificación de identidad
+
+Antes del primer retiro el clipero verifica su identidad en `/clipero/verificacion`: nombre, DUI (con
+dígito verificador) o pasaporte, fecha de nacimiento (18+), fotos del documento y una selfie. Las fotos y
+el número se guardan **cifrados**; solo un admin los ve en `/admin/verificaciones`, donde aprueba o
+rechaza con motivo (el clipero puede reenviar). Sin identidad aprobada, pedir un retiro falla con
+`IDENTITY_REQUIRED`.
+
 ## Scripts
 
 | Script                                                 | Qué hace                                    |

@@ -19,7 +19,7 @@ export async function resetAll() {
   await db.$executeRawUnsafe(`TRUNCATE TABLE
     "LedgerEntry", "LedgerTransaction", "LedgerAccount",
     "FraudFlag", "Earning", "ViewSnapshot", "Submission", "Deposit", "Payout",
-    "ClipperFollow", "Message", "Conversation", "CampaignApplication", "AccessRequest",
+    "IdentityVerification", "Announcement", "ClipperFollow", "Message", "Conversation", "CampaignApplication", "AccessRequest",
     "Campaign", "SocialAccount", "ClipperProfile", "AdvertiserProfile",
     "AuditLog", "Session", "Account", "VerificationToken", "User"
     RESTART IDENTITY CASCADE`);

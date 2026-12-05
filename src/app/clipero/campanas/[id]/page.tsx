@@ -5,6 +5,9 @@ import { ArrowLeft, Clock, ExternalLink, Info, Lock } from "lucide-react";
 import { ApplyForm } from "@/components/campaigns/apply-form";
 import { CONFIDENTIAL_ADVERTISER_LABEL, publicCampaignView } from "@/lib/campaigns/confidential";
 import { BriefCard } from "@/components/campaigns/brief-card";
+import { CampaignSteps } from "@/components/campaigns/campaign-steps";
+import { TopClips } from "@/components/campaigns/top-clips";
+import { getTopClips } from "@/server/campaigns/top-clips";
 import { StartChatButton } from "@/components/messages/start-chat-button";
 import { SubmissionStatusBadge } from "@/components/submissions/status-badge";
 import { Button } from "@/components/ui/button";
@@ -137,7 +140,7 @@ export default async function CampanaClipperPage({ params }: { params: Promise<{
     );
   }
 
-  const [account, submissions] = await Promise.all([
+  const [account, submissions, topClips] = await Promise.all([
     db.socialAccount.findFirst({
       where: { clipperId: user.id, platform: "TIKTOK", status: "ACTIVE" },
       orderBy: { connectedAt: "desc" },
@@ -146,6 +149,7 @@ export default async function CampanaClipperPage({ params }: { params: Promise<{
       where: { campaignId: campaign.id, clipperId: user.id },
       orderBy: { submittedAt: "desc" },
     }),
+    getTopClips(campaign.id),
   ]);
 
   const open = campaign.status === "ACTIVE" && campaign.startsAt <= now && campaign.endsAt >= now;
@@ -209,8 +213,18 @@ export default async function CampanaClipperPage({ params }: { params: Promise<{
         </div>
       </div>
 
+      {open && (
+        <CampaignSteps
+          campaignId={campaign.id}
+          tiktokConnected={!!account}
+          hasSubmission={submissions.length > 0}
+          hasApproved={submissions.some((s) => s.status === "APPROVED")}
+        />
+      )}
+
       <section
-        className="border-border bg-card rounded-2xl border p-5"
+        id="brief"
+        className="border-border bg-card scroll-mt-20 rounded-2xl border p-5"
         aria-labelledby="desc-title"
       >
         <h2 id="desc-title" className="mb-2 text-lg font-semibold">
@@ -260,8 +274,14 @@ export default async function CampanaClipperPage({ params }: { params: Promise<{
 
       {brief.success && <BriefCard brief={brief.data} />}
 
+      <TopClips
+        clips={topClips}
+        emptyText="Todavía no hay clips aprobados con vistas. ¡El primer lugar puede ser tuyo!"
+      />
+
       <section
-        className="border-border bg-card rounded-2xl border p-5"
+        id="enviar"
+        className="border-border bg-card scroll-mt-20 rounded-2xl border p-5"
         aria-labelledby="submit-title"
       >
         <h2 id="submit-title" className="mb-1 text-lg font-semibold">

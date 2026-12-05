@@ -4,6 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Banknote,
+  Bell,
+  GraduationCap,
+  IdCard,
   BookOpen,
   Clapperboard,
   Compass,
@@ -50,6 +53,9 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   help: CircleHelp,
   userCheck: UserCheck,
   messages: MessagesSquare,
+  bell: Bell,
+  graduation: GraduationCap,
+  idCard: IdCard,
 };
 
 /** Contadores por destino (p. ej. mensajes sin leer). */

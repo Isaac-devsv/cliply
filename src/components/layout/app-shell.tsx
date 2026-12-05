@@ -6,6 +6,7 @@ import { getBalancesByOwners } from "@/lib/ledger";
 import { Logo } from "@/components/brand/logo";
 import { ROLE_HOME, ROLE_LABELS } from "@/lib/auth/roles";
 import { formatUSD } from "@/lib/money";
+import { unreadAnnouncementsCount } from "@/server/announcements/service";
 import { unreadMessagesCount } from "@/server/messages/service";
 import { getWallet } from "@/server/payouts/service";
 import { AccountMenu } from "./account-menu";
@@ -29,8 +30,15 @@ export async function AppShell({
   const canAddRole = !(user.roles.includes("ADVERTISER") && user.roles.includes("CLIPPER"));
   const wallet = role === "CLIPPER" ? await getWallet(user.id) : null;
   const budgetCents = role === "ADVERTISER" ? await availableBudget(user.id) : null;
-  const unread = role === "ADMIN" ? 0 : await unreadMessagesCount(user.id, role);
-  const badges = { [role === "ADVERTISER" ? "/anunciante/mensajes" : "/clipero/mensajes"]: unread };
+  const base = role === "ADVERTISER" ? "/anunciante" : "/clipero";
+  const [unread, unreadNews] =
+    role === "ADMIN"
+      ? [0, 0]
+      : await Promise.all([
+          unreadMessagesCount(user.id, role),
+          unreadAnnouncementsCount(user, role),
+        ]);
+  const badges = { [`${base}/mensajes`]: unread, [`${base}/anuncios`]: unreadNews };
   const menu = {
     name: user.name,
     email: user.email,

@@ -84,6 +84,18 @@ export async function createPayoutRequest(
       if (!profile.payoutMethod || !profile.payoutDetailsEnc) {
         throw new DomainError("NO_METHOD", "Agrega tus datos de pago antes de retirar");
       }
+      const identity = await tx.identityVerification.findUnique({
+        where: { userId: input.clipperId },
+        select: { status: true },
+      });
+      if (identity?.status !== "APPROVED") {
+        throw new DomainError(
+          "IDENTITY_REQUIRED",
+          identity?.status === "PENDING"
+            ? "Tu verificación de identidad está en revisión; podrás retirar cuando la aprobemos"
+            : "Verifica tu identidad antes de tu primer retiro",
+        );
+      }
       const open = await tx.payout.count({
         where: { clipperId: input.clipperId, status: { in: [...OPEN] } },
       });

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Banknote, Clock, Wallet } from "lucide-react";
+import { ArrowRight, Banknote, Clock, ShieldAlert, Wallet } from "lucide-react";
 import { DailyBarChart } from "@/components/charts/daily-bar-chart";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
@@ -10,6 +10,7 @@ import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { formatNumber, formatUSD } from "@/lib/money";
 import { maskPayoutDetails, PAYOUT_STATUS_LABELS } from "@/lib/payouts/schema";
+import { getIdentity } from "@/server/identity/service";
 import { getPayoutDetails, getWallet } from "@/server/payouts/service";
 import { getClipperStats, getDailyEarnings, getEarningsByCampaign } from "@/server/stats/service";
 import { PayoutMethodForm, PayoutRequestForm } from "./wallet-forms";
@@ -25,20 +26,27 @@ const EARNING_LABELS = {
 
 export default async function BilleteraPage() {
   const user = await requireRole("CLIPPER");
-  const [wallet, details, earnings, payouts, stats, daily, byCampaign] = await Promise.all([
-    getWallet(user.id),
-    getPayoutDetails(user.id),
-    db.earning.findMany({
-      where: { clipperId: user.id },
-      orderBy: { createdAt: "desc" },
-      take: 50,
-      include: { submission: { select: { campaign: { select: { title: true } } } } },
-    }),
-    db.payout.findMany({ where: { clipperId: user.id }, orderBy: { createdAt: "desc" }, take: 20 }),
-    getClipperStats(user.id),
-    getDailyEarnings(user.id, 30),
-    getEarningsByCampaign(user.id),
-  ]);
+  const [wallet, details, earnings, payouts, stats, daily, byCampaign, identity] =
+    await Promise.all([
+      getWallet(user.id),
+      getPayoutDetails(user.id),
+      db.earning.findMany({
+        where: { clipperId: user.id },
+        orderBy: { createdAt: "desc" },
+        take: 50,
+        include: { submission: { select: { campaign: { select: { title: true } } } } },
+      }),
+      db.payout.findMany({
+        where: { clipperId: user.id },
+        orderBy: { createdAt: "desc" },
+        take: 20,
+      }),
+      getClipperStats(user.id),
+      getDailyEarnings(user.id, 30),
+      getEarningsByCampaign(user.id),
+      getIdentity(user.id),
+    ]);
+  const identityStatus = identity?.status ?? null;
   const openPayout = payouts.find((p) => p.status === "REQUESTED" || p.status === "PROCESSING");
   const nextRelease = earnings
     .filter((e) => e.status === "HOLDING")
@@ -47,6 +55,11 @@ export default async function BilleteraPage() {
   const paidClips = byCampaign.reduce((a, c) => a + c.clips, 0);
   let disabledReason: string | null = null;
   if (!details) disabledReason = "Agrega tus datos de pago para poder retirar.";
+  else if (identityStatus !== "APPROVED")
+    disabledReason =
+      identityStatus === "PENDING"
+        ? "Estamos revisando tu identidad. Podrás retirar en cuanto la aprobemos."
+        : "Verifica tu identidad para poder retirar.";
   else if (openPayout)
     disabledReason = `Tienes un retiro de ${formatUSD(openPayout.amountCents)} en proceso. Podrás pedir otro cuando se pague.`;
   else if (wallet.availableCents < env.MIN_PAYOUT_CENTS)
@@ -65,6 +78,35 @@ export default async function BilleteraPage() {
           </Button>
         }
       />
+
+      {identityStatus !== "APPROVED" && (
+        <Link
+          href="/clipero/verificacion"
+          className="border-warning/50 bg-warning/10 hover:bg-warning/20 flex flex-col gap-3 rounded-2xl border p-4 text-sm transition-colors sm:flex-row sm:items-center"
+        >
+          <ShieldAlert className="size-5 shrink-0" aria-hidden="true" />
+          <span className="flex-1">
+            {identityStatus === "PENDING" ? (
+              <>
+                <strong>Tu identidad está en revisión.</strong> Te avisaremos cuando puedas retirar.
+              </>
+            ) : identityStatus === "REJECTED" ? (
+              <>
+                <strong>Tu verificación fue rechazada.</strong> Revisa el motivo y envíala de nuevo.
+              </>
+            ) : (
+              <>
+                <strong>Verifica tu identidad para retirar.</strong> Es una sola vez: tu DUI o
+                pasaporte y una selfie. Puedes seguir ganando mientras tanto.
+              </>
+            )}
+          </span>
+          <span className="inline-flex items-center gap-1 font-medium">
+            {identityStatus === "PENDING" ? "Ver estado" : "Verificar ahora"}
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </span>
+        </Link>
+      )}
 
       {stats.lifetimeEarnedCents === 0 && (
         <div className="border-border bg-card flex flex-col gap-3 rounded-2xl border p-4 text-sm sm:flex-row sm:items-center sm:justify-between">

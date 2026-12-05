@@ -8,6 +8,7 @@ import { createMockTikTokClient } from "@/lib/tiktok/mock";
 import type { TikTokClient } from "@/lib/tiktok/types";
 import { canonicalVideoUrl, makeVideoId } from "@/lib/tiktok/url";
 import { closeCampaign, closeExpiredCampaigns, createCampaign } from "@/server/campaigns/service";
+import { getTopClips } from "@/server/campaigns/top-clips";
 import { confirmDeposit, createDeposit } from "@/server/deposits/service";
 import {
   captureSnapshots,
@@ -327,6 +328,23 @@ describe("antifraude y liberación", () => {
 });
 
 describe("retiros", () => {
+  /** Identidad aprobada directamente (el flujo completo se prueba en identity.test.ts). */
+  async function approveIdentity(userId: string) {
+    await db.identityVerification.create({
+      data: {
+        userId,
+        status: "APPROVED",
+        fullName: "Ana Pérez",
+        docType: "DUI",
+        docNumberEnc: "x",
+        docLast4: "0000",
+        birthDate: new Date("1995-01-01T00:00:00Z"),
+        docFrontKey: "identity/00000000-0000-0000-0000-000000000000.png",
+        selfieKey: "identity/00000000-0000-0000-0000-000000000001.png",
+      },
+    });
+  }
+
   async function clipperWithAvailable(cents: number) {
     const { admin, campaign } = await fundedCampaign();
     const tt = fakeTikTok();
@@ -358,6 +376,13 @@ describe("retiros", () => {
     });
     const stored = await db.clipperProfile.findUniqueOrThrow({ where: { userId: clipperId } });
     expect(stored.payoutDetailsEnc).not.toContain("71234567");
+
+    // Sin identidad verificada no se puede retirar.
+    await expectDomain(
+      createPayoutRequest({ clipperId, amountCents: 2_500, minCents: 2_000 }),
+      "IDENTITY_REQUIRED",
+    );
+    await approveIdentity(clipperId);
 
     await expectDomain(
       createPayoutRequest({ clipperId, amountCents: 1_000, minCents: 2_000 }),
@@ -399,6 +424,7 @@ describe("retiros", () => {
       accountType: "AHORRO",
       accountNumber: "001234567890",
     });
+    await approveIdentity(clipperId);
     const before = (await getWallet(clipperId)).availableCents;
     const payout = await createPayoutRequest({ clipperId, amountCents: 2_000, minCents: 2_000 });
     await rejectPayoutRequest({
@@ -486,5 +512,25 @@ describe("cierre y reembolso", () => {
 describe("processAllEarnings", () => {
   it("no procesa envíos sin snapshots", async () => {
     expect(await processAllEarnings({ holdDays: 7 })).toMatchObject({ created: 0, skipped: 0 });
+  });
+});
+
+describe("top clips", () => {
+  it("ordena por vistas verificadas y oculta el @ de quien no está en el ranking", async () => {
+    const { admin, campaign } = await fundedCampaign();
+    const tt = fakeTikTok();
+    const a = await approvedClip(campaign.id, admin.id, tt.client);
+    const b = await approvedClip(campaign.id, admin.id, tt.client);
+    await db.user.update({ where: { id: b.clipperId }, data: { showInRanking: false } });
+    tt.set(a.videoId, 1_000);
+    tt.set(b.videoId, 5_000);
+    await captureSnapshots({ tiktok: tt.client, now: new Date() });
+    await processAllEarnings({ now: new Date(), holdDays: 7 });
+
+    const top = await getTopClips(campaign.id);
+    expect(top.map((t) => t.submissionId)).toEqual([b.submissionId, a.submissionId]);
+    expect(top[0]).toMatchObject({ views: 5_000, username: null });
+    expect(top[1]!.username).toMatch(/.+/);
+    expect(top[0]!.earnedCents).toBeGreaterThan(0);
   });
 });

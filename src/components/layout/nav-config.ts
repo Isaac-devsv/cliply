@@ -16,7 +16,10 @@ export type NavIcon =
   | "receipt"
   | "help"
   | "userCheck"
-  | "messages";
+  | "messages"
+  | "bell"
+  | "graduation"
+  | "idCard";
 
 export type NavItem = {
   href: string;
@@ -51,6 +54,7 @@ export const NAV: Record<Role, NavItem[]> = {
       icon: "messages",
       section: "Comunidad",
     },
+    { href: "/anunciante/anuncios", label: "Anuncios", icon: "bell", section: "Comunidad" },
     { href: "/anunciante/pagos", label: "Pagos", icon: "banknote", section: "Dinero" },
     { href: "/anunciante/fiscal", label: "Información fiscal", icon: "receipt", section: "Dinero" },
     { href: "/anunciante/ayuda", label: "Cómo funciona", icon: "help", section: "Soporte" },
@@ -59,8 +63,15 @@ export const NAV: Record<Role, NavItem[]> = {
     { href: "/clipero", label: "Inicio", icon: "home", section: "Principal" },
     { href: "/clipero/campanas", label: "Explorar", icon: "compass", section: "Trabajo" },
     { href: "/clipero/clips", label: "Mis clips", icon: "clapperboard", section: "Trabajo" },
-    { href: "/clipero/mensajes", label: "Mensajes", icon: "messages", section: "Comunidad" },
     { href: "/clipero/billetera", label: "Dinero", icon: "wallet", section: "Dinero" },
+    { href: "/clipero/mensajes", label: "Mensajes", icon: "messages", section: "Comunidad" },
+    { href: "/clipero/anuncios", label: "Anuncios", icon: "bell", section: "Comunidad" },
+    {
+      href: "/clipero/aprende",
+      label: "Aprende a clipear",
+      icon: "graduation",
+      section: "Aprende",
+    },
   ],
   ADMIN: [
     { href: "/admin", label: "Inicio", icon: "home", section: "Principal" },
@@ -72,6 +83,13 @@ export const NAV: Record<Role, NavItem[]> = {
     { href: "/admin/retiros", label: "Retiros", icon: "wallet", section: "Dinero" },
     { href: "/admin/ledger", label: "Ledger", icon: "book", section: "Dinero" },
     { href: "/admin/usuarios", label: "Usuarios", icon: "users", section: "Personas" },
+    {
+      href: "/admin/verificaciones",
+      label: "Verificaciones",
+      icon: "idCard",
+      section: "Personas",
+    },
+    { href: "/admin/anuncios", label: "Anuncios", icon: "bell", section: "Personas" },
   ],
 };
 

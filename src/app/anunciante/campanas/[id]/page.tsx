@@ -23,6 +23,8 @@ import { getDailyViews } from "@/server/stats/service";
 import { listApplicationsForAdvertiser } from "@/server/campaigns/applications";
 import { ApplicationList } from "@/components/campaigns/application-list";
 import { Lock } from "lucide-react";
+import { TopClips } from "@/components/campaigns/top-clips";
+import { getTopClips } from "@/server/campaigns/top-clips";
 
 export const metadata: Metadata = { title: "Campaña" };
 export const dynamic = "force-dynamic";
@@ -43,13 +45,14 @@ export default async function CampanaDetallePage({
   });
   if (!campaign) notFound();
 
-  const [funding, results, daily, applications] = await Promise.all([
+  const [funding, results, daily, applications, topClips] = await Promise.all([
     getFundingStatus(campaign),
     getCampaignResults(campaign.id),
     getDailyViews({ campaignId: campaign.id }, 14),
     campaign.confidential
       ? listApplicationsForAdvertiser(user.id, { campaignId: campaign.id })
       : Promise.resolve([]),
+    getTopClips(campaign.id),
   ]);
   const pendingApps = applications.filter((a) => a.status === "PENDING").length;
   const summary = readSummary(campaign.aiSummary);
@@ -322,6 +325,14 @@ export default async function CampanaDetallePage({
             </div>
           )}
         </section>
+      )}
+
+      {hasResults && (
+        <TopClips
+          clips={topClips}
+          showEarnings={false}
+          emptyText="Cuando haya clips aprobados con vistas verificadas, los mejores aparecerán aquí."
+        />
       )}
 
       {campaign.confidential && (

@@ -55,3 +55,17 @@ export function mimeForKey(key: string): ProofMime | null {
   );
   return found ? found[0] : null;
 }
+
+/** Documentos de identidad: solo imágenes; se guardan cifradas. */
+export const IDENTITY_KEY_RE = /^identity\/[a-f0-9-]{36}\.(png|jpg|webp)$/;
+
+export function validateIdentityImage(bytes: Uint8Array, label: string): UploadCheck {
+  if (bytes.byteLength === 0) return { ok: false, error: `Sube la foto de ${label}` };
+  if (bytes.byteLength > MAX_PROOF_BYTES)
+    return { ok: false, error: "Cada foto debe pesar menos de 5 MB" };
+  const mime = sniffProofType(bytes);
+  if (!mime || mime === "application/pdf") {
+    return { ok: false, error: `La foto de ${label} debe ser PNG, JPG o WebP` };
+  }
+  return { ok: true, mime, ext: ALLOWED_PROOF_TYPES[mime].ext };
+}
