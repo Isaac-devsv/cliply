@@ -21,6 +21,8 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      // Scripts de diseño de marketing (no son parte de la app)
+      "docs/**",
       "src/components/ui/**",
       "playwright-report/**",
     ],

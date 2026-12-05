@@ -19,8 +19,15 @@ const providers: Provider[] = [
     from: env.EMAIL_FROM,
     async sendVerificationRequest({ identifier, url, provider }) {
       const transport = createTransport(provider.server);
-      const { subject, text, html } = magicLinkEmail(url);
-      await transport.sendMail({ to: identifier, from: provider.from, subject, text, html });
+      const { subject, text, html, attachments } = magicLinkEmail(url);
+      await transport.sendMail({
+        to: identifier,
+        from: provider.from,
+        subject,
+        text,
+        html,
+        attachments,
+      });
     },
   }),
 ];

@@ -115,6 +115,7 @@ admitidos ven el brief y pueden enviar clips. El seed incluye una ("Anuncio sorp
 | `pnpm test`                                            | Tests unitarios y de integración (Vitest)   |
 | `pnpm ledger:check`                                    | Verifica que el ledger cuadre (suma 0)      |
 | `pnpm jobs:run [snapshots\|close\|release\|all]`       | Corre los jobs en local (ver abajo)         |
+| `pnpm email:preview`                                   | Envía a Mailpit una muestra de cada correo  |
 | `pnpm format`                                          | Prettier                                    |
 | `pnpm db:up` / `db:migrate` / `db:reset` / `db:studio` | Base de datos                               |
 

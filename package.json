@@ -19,6 +19,7 @@
     "postinstall": "prisma generate",
     "ledger:check": "tsx scripts/ledger-check.ts",
     "jobs:run": "tsx --conditions=react-server scripts/jobs.ts",
+    "email:preview": "tsx --conditions=react-server --env-file=.env scripts/email-preview.ts",
     "db:seed": "tsx --conditions=react-server prisma/seed.ts",
     "test:e2e": "playwright test",
     "build:prod": "prisma migrate deploy && next build"
