@@ -48,3 +48,6 @@ next-env.d.ts
 .next-e2e/
 test-results/
 playwright-report/
+
+# Reels exportados (pesados, se guardan fuera de git)
+docs/marketing/reels/*.mp4
