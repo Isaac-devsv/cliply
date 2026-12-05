@@ -119,7 +119,7 @@ export async function AppShell({
       </aside>
 
       {/* Barra superior (celular) */}
-      <header className="border-border/60 bg-background/90 sticky top-0 z-30 border-b backdrop-blur md:hidden">
+      <header className="border-border/60 bg-background sticky top-0 z-30 border-b md:hidden">
         <div className="flex h-14 items-center justify-between gap-3 px-4">
           <div className="flex items-center gap-2">
             <Logo href={ROLE_HOME[role]} className="text-lg" />

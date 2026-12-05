@@ -79,7 +79,7 @@ export default async function AjustesPage() {
         title="Ajustes"
         description="Configura tu cuenta, tus cuentas enlazadas, tus pagos y tus preferencias."
       />
-      <div className="grid gap-6 lg:grid-cols-[13rem_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[13rem_1fr]">
         <nav aria-label="Secciones de ajustes" className="lg:sticky lg:top-8 lg:self-start">
           <ul className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
             {SECTIONS.filter((s) => isClipper || s.id !== "pagos").map((s) => (

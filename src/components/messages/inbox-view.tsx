@@ -73,7 +73,7 @@ export async function InboxView({
           description={cfg.empty}
         />
       ) : (
-        <div className="border-border bg-card grid h-[calc(100dvh-13rem)] min-h-[28rem] overflow-hidden rounded-2xl border md:h-[calc(100dvh-12rem)] md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+        <div className="border-border bg-card grid h-[calc(100dvh-13rem)] min-h-[28rem] overflow-hidden rounded-2xl border grid-cols-1 md:h-[calc(100dvh-12rem)] md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
           <aside
             aria-label="Conversaciones"
             className={cn(

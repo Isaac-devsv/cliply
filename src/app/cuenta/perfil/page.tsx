@@ -117,7 +117,7 @@ export default async function PerfilPage() {
         </dl>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_20rem]">
         <Card>
           <CardHeader>
             <CardTitle>Editar perfil</CardTitle>

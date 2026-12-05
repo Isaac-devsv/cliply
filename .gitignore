@@ -51,3 +51,6 @@ playwright-report/
 
 # Reels exportados (pesados, se guardan fuera de git)
 docs/marketing/reels/*.mp4
+.next-prod/
+.next-pages/
+/pages-out/

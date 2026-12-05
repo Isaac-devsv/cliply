@@ -71,7 +71,7 @@ export default async function VerificacionesPage() {
         <ul className="space-y-4">
           {pending.map((v) => (
             <li key={v.userId} className="border-border bg-card rounded-2xl border p-5">
-              <div className="grid gap-5 lg:grid-cols-[minmax(0,20rem)_1fr]">
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,20rem)_1fr]">
                 <div className="space-y-3 text-sm">
                   <p className="text-muted-foreground text-xs">
                     Enviada {formatDateTime(v.submittedAt)}

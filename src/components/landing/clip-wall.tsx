@@ -18,14 +18,14 @@ const FILLS = [
 function ClipCard({ i }: { i: number }) {
   return (
     <div
-      className="relative aspect-[9/16] w-full overflow-hidden rounded-2xl border border-white/10 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.8)]"
+      className="relative aspect-[9/16] w-full overflow-hidden rounded-2xl border border-white/10"
       style={{ background: FILLS[i % FILLS.length] }}
     >
-      <span className="absolute top-2.5 left-2.5 rounded-full bg-black/40 px-2 py-0.5 text-[10px] font-medium text-white/80 backdrop-blur">
+      <span className="absolute top-2.5 left-2.5 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-medium text-white/80">
         {TAGS[i % TAGS.length]}
       </span>
       <span className="absolute inset-0 grid place-items-center">
-        <span className="grid size-10 place-items-center rounded-full bg-white/10 backdrop-blur">
+        <span className="grid size-10 place-items-center rounded-full bg-white/15">
           <Play className="size-4 fill-white/80 text-white/80" />
         </span>
       </span>
@@ -47,36 +47,44 @@ function ClipCard({ i }: { i: number }) {
   );
 }
 
+/**
+ * Rendimiento: sin backdrop-filter, sin máscaras ni sombras por tarjeta (obligan a repintar
+ * en cada cuadro). Solo se anima transform en columnas promovidas a su propia capa, así el
+ * movimiento lo hace la GPU. En celular se muestran 3 columnas; en escritorio, 5.
+ */
 export function ClipWall({ className }: { className?: string }) {
-  const columns = 6;
+  const columns = 5;
+  const perColumn = 4;
   return (
     <div
       aria-hidden="true"
       className={cn(
-        "pointer-events-none absolute inset-0 overflow-hidden [mask-image:radial-gradient(ellipse_70%_60%_at_50%_45%,transparent_15%,black_75%)]",
+        "pointer-events-none absolute inset-0 overflow-hidden [contain:strict]",
         className,
       )}
     >
-      <div className="absolute top-1/2 left-1/2 grid w-[150%] -translate-x-1/2 -translate-y-1/2 -rotate-12 grid-cols-4 gap-4 opacity-70 sm:w-[125%] md:grid-cols-6 lg:w-[115%]">
+      <div className="absolute top-1/2 left-1/2 grid w-[140%] -translate-x-1/2 -translate-y-1/2 -rotate-12 grid-cols-3 gap-4 opacity-60 sm:w-[120%] md:grid-cols-5 lg:w-[105%]">
         {Array.from({ length: columns }, (_, col) => (
-          <div key={col} className={cn("overflow-hidden", col >= 4 && "hidden md:block")}>
+          <div key={col} className={cn("overflow-hidden", col >= 3 && "hidden md:block")}>
             <div
               className={cn(
-                "flex flex-col gap-4",
+                "flex flex-col gap-4 will-change-transform",
                 col % 2 === 0 ? "animate-clip-up" : "animate-clip-down",
               )}
-              style={{ animationDuration: `${38 + col * 6}s` }}
+              style={{ animationDuration: `${44 + col * 7}s` }}
             >
               {/* Dos copias de la misma columna para que el bucle no tenga salto. */}
               {[0, 1].map((copy) =>
-                Array.from({ length: 5 }, (_, k) => (
-                  <ClipCard key={`${copy}-${k}`} i={col * 5 + k} />
+                Array.from({ length: perColumn }, (_, k) => (
+                  <ClipCard key={`${copy}-${k}`} i={col * perColumn + k} />
                 )),
               )}
             </div>
           </div>
         ))}
       </div>
+      {/* Desvanecido hacia los bordes con capas fijas (más barato que mask-image). */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_bottom,var(--ink)_0%,transparent_22%,transparent_78%,var(--ink)_100%)]" />
     </div>
   );
 }

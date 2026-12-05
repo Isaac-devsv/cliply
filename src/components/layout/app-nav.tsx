@@ -158,7 +158,7 @@ export function BottomNav({ items, badges = {} }: { items: NavItem[]; badges?: N
   return (
     <nav
       aria-label="Panel"
-      className="border-border bg-background/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="border-border bg-background fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="grid" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
         {visible.map((item) => {

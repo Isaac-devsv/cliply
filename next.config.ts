@@ -46,6 +46,11 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Permite correr un segundo servidor (tests e2e) sin pisar el de desarrollo.
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  // Vista previa estática de la portada en GitHub Pages (scripts/pages-snapshot.mjs): se sirve
+  // bajo /<repo> y sin el optimizador de imágenes, que necesita servidor.
+  ...(process.env.PAGES_BASE_PATH
+    ? { basePath: process.env.PAGES_BASE_PATH, images: { unoptimized: true } }
+    : {}),
   experimental: {
     // Comprobantes y capturas hasta 5 MB; la verificación de identidad envía hasta 3 fotos.
     serverActions: { bodySizeLimit: "16mb" },

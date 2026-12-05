@@ -54,7 +54,7 @@ export default async function DepositosPage() {
             const brief = briefSchema.safeParse(d.campaign.aiBrief);
             return (
               <li key={d.id} className="border-border bg-card rounded-2xl border p-5">
-                <div className="grid gap-5 lg:grid-cols-[1fr_minmax(0,22rem)]">
+                <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_minmax(0,22rem)]">
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <CampaignStatusBadge status={d.campaign.status} />

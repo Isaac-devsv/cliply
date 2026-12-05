@@ -213,7 +213,7 @@ export default function LandingPage() {
           aria-hidden="true"
         />
         <div className="relative mx-auto flex max-w-4xl flex-col items-center px-4 pt-20 pb-24 text-center sm:px-6 lg:pt-32 lg:pb-36">
-          <p className="glass inline-flex items-center gap-2.5 rounded-full py-1.5 pr-4 pl-2 text-xs text-white/80">
+          <p className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.06] py-1.5 pr-4 pl-2 text-xs text-white/80">
             <span className="bg-brand animate-pulse-dot size-2 rounded-full" aria-hidden="true" />
             {betaMode ? "Beta privada · El Salvador" : "Clipping verificado, desde El Salvador"}
           </p>
@@ -235,7 +235,7 @@ export default function LandingPage() {
             <Button
               asChild
               variant="ghost"
-              className="glass h-12 px-7 text-base text-white hover:bg-white/10 hover:text-white"
+              className="h-12 border border-white/10 bg-white/[0.06] px-7 text-base text-white hover:bg-white/10 hover:text-white"
             >
               <Link href="#anunciantes">Soy una marca</Link>
             </Button>
@@ -254,10 +254,19 @@ export default function LandingPage() {
         </div>
 
         {/* Para quién: cinta en movimiento */}
-        <div className="relative border-t border-white/[0.07] py-5">
-          <div className="flex overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
+        <div className="bg-ink relative z-10 border-t border-white/[0.07] py-5">
+          <div className="relative flex overflow-hidden">
+            {/* Bordes que se desvanecen en el fondo oscuro (sin mask-image: no repinta). */}
+            <span
+              className="from-ink pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r to-transparent sm:w-32"
+              aria-hidden="true"
+            />
+            <span
+              className="from-ink pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l to-transparent sm:w-32"
+              aria-hidden="true"
+            />
             <ul
-              className="animate-marquee flex shrink-0 items-center gap-10 pr-10"
+              className="animate-marquee flex shrink-0 items-center gap-10 pr-10 will-change-transform"
               aria-label="Para quién es Cliply"
             >
               {[...AUDIENCES, ...AUDIENCES].map((a, i) => (
@@ -448,7 +457,7 @@ export default function LandingPage() {
 
       {/* Anunciantes */}
       <section id="anunciantes" className="bg-secondary/60 scroll-mt-20">
-        <div className="mx-auto grid max-w-6xl gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:items-center">
           <div>
             <Eyebrow>Para marcas y creadores</Eyebrow>
             <h2 className="mt-4 text-4xl font-semibold sm:text-5xl">
@@ -527,7 +536,7 @@ export default function LandingPage() {
 
       {/* FAQ */}
       <section id="preguntas" className="bg-secondary/60 scroll-mt-20">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-24 sm:px-6 lg:grid-cols-[1fr_2fr]">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-24 sm:px-6 lg:grid-cols-[1fr_2fr]">
           <div>
             <Eyebrow>Preguntas</Eyebrow>
             <h2 className="mt-4 text-4xl font-semibold sm:text-5xl">

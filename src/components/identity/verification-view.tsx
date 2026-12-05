@@ -93,7 +93,7 @@ export async function IdentityVerificationView({
       )}
 
       {(!identity || identity.status === "REJECTED") && (
-        <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_18rem]">
           <section
             className="border-border bg-card rounded-2xl border p-5"
             aria-label="Formulario de verificación"

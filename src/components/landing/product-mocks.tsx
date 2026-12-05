@@ -35,7 +35,10 @@ export function CampaignsMock() {
     <Frame label="Vista de ejemplo · Explorar">
       <div className="grid gap-3">
         {cards.map((c) => (
-          <div key={c.title} className="glass flex items-center gap-3 rounded-2xl p-3">
+          <div
+            key={c.title}
+            className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.05] p-3"
+          >
             <span className="bg-brand/15 text-brand grid size-11 shrink-0 place-items-center rounded-xl">
               {c.locked ? <Lock className="size-5" /> : <Megaphone className="size-5" />}
             </span>
@@ -59,7 +62,7 @@ export function SubmitMock() {
     <Frame label="Vista de ejemplo · Enviar clip">
       <div className="space-y-3">
         <p className="text-sm font-medium text-white">Enlace de tu video en TikTok</p>
-        <div className="glass flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-white/55">
+        <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-3 py-2.5 text-sm text-white/55">
           <Link2 className="text-brand size-4" />
           <span className="truncate">tiktok.com/@tucuenta/video/…</span>
         </div>
@@ -100,20 +103,20 @@ export function EarningsMock() {
   return (
     <Frame label="Vista de ejemplo · Dinero">
       <div className="grid grid-cols-2 gap-3">
-        <div className="glass rounded-2xl p-3">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.05] p-3">
           <p className="flex items-center gap-1 text-[11px] text-white/50">
             <Wallet className="text-brand size-3.5" /> Disponible
           </p>
           <p className="font-heading mt-1 text-xl font-semibold text-white tabular-nums">$0.00</p>
         </div>
-        <div className="glass rounded-2xl p-3">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.05] p-3">
           <p className="flex items-center gap-1 text-[11px] text-white/50">
             <Clock className="size-3.5" /> En retención
           </p>
           <p className="font-heading mt-1 text-xl font-semibold text-white tabular-nums">$0.00</p>
         </div>
       </div>
-      <div className="glass mt-3 rounded-2xl p-3">
+      <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.05] p-3">
         <p className="text-[11px] text-white/50">Vistas verificadas por día</p>
         <div className="mt-3 flex h-24 items-end gap-1.5">
           {bars.map((h, i) => (

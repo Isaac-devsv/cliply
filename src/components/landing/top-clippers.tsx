@@ -42,7 +42,7 @@ export async function TopClippers() {
               className={
                 i === 0
                   ? "border-gradient flex items-center gap-4 rounded-2xl p-4 shadow-[0_0_50px_-20px_var(--brand)]"
-                  : "glass flex items-center gap-4 rounded-2xl p-4"
+                  : "flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.05] p-4"
               }
             >
               <span

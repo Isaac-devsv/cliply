@@ -4,7 +4,7 @@ import { Logo } from "@/components/brand/logo";
 export function SiteFooter() {
   return (
     <footer className="bg-ink border-t border-white/[0.07] text-white">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-[2fr_1fr_1fr]">
+      <div className="mx-auto grid grid-cols-1 max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-[2fr_1fr_1fr]">
         <div className="space-y-3">
           <Logo glow />
           <p className="max-w-sm text-sm text-white/55">

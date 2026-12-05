@@ -23,7 +23,7 @@ export default async function AdminAnunciosPage() {
         title="Anuncios"
         description="Publica avisos para cliperos, anunciantes o todos. Se leen en su sección «Anuncios»."
       />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
         <section className="border-border bg-card h-fit rounded-2xl border p-5">
           <h2 className="mb-4 font-semibold">Nuevo anuncio</h2>
           <AnnouncementForm />

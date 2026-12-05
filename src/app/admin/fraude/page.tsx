@@ -62,7 +62,7 @@ export default async function FraudePage() {
             const holding = s.earnings.reduce((a, e) => a + e.grossCents, 0);
             return (
               <li key={f.id} className="border-border bg-card rounded-2xl border p-5">
-                <div className="grid gap-5 lg:grid-cols-[1fr_minmax(0,22rem)]">
+                <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_minmax(0,22rem)]">
                   <div className="min-w-0 space-y-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <span

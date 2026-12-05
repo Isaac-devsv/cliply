@@ -134,7 +134,7 @@ export default async function CliperoPage({
         </dl>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_22rem]">
         <section
           className="border-border bg-card rounded-2xl border p-5"
           aria-labelledby="views-title"

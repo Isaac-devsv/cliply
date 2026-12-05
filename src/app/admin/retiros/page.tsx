@@ -70,7 +70,7 @@ export default async function RetirosPage() {
             const d = details(p.clipper.clipperProfile?.payoutDetailsEnc ?? null);
             return (
               <li key={p.id} className="border-border bg-card rounded-2xl border p-5">
-                <div className="grid gap-5 lg:grid-cols-[1fr_minmax(0,22rem)]">
+                <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_minmax(0,22rem)]">
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
                       <span className="bg-warning/20 rounded-full px-2.5 py-0.5 font-medium">

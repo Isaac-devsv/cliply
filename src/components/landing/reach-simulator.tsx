@@ -17,7 +17,7 @@ export function ReachSimulator() {
   const est = estimateReach(budgetCents, cpmCents);
 
   return (
-    <div className="border-border bg-card grid gap-6 rounded-[2rem] border p-5 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.25)] sm:p-8 lg:grid-cols-[1fr_1.1fr] lg:gap-10">
+    <div className="border-border bg-card grid grid-cols-1 gap-6 rounded-[2rem] border p-5 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.25)] sm:p-8 lg:grid-cols-[1fr_1.1fr] lg:gap-10">
       <div className="space-y-8">
         <div className="space-y-4">
           <div className="flex items-baseline justify-between">
